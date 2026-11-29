@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.38.1",
+  "version": "1.38.2",
   "description": "DeepSeek Harness plugin that brings an executable multi-agent collaboration workflow (charter, triage tiers, six-stage pipeline, audit gates, experience library): a read-only /agent-team command plus a collision-aware installer for the documents.",
   "type": "module",
   "license": "MIT",
@@ -53,12 +53,13 @@
   },
   "scripts": {
     "sync": "node scripts/sync-playbook.mjs",
-    "check": "node scripts/sync-playbook.mjs --check",
+    "check": "node scripts/sync-playbook.mjs --check && node scripts/check-docs.mjs",
     "smoke": "node scripts/smoke-install.mjs",
     "smoke:pack": "node scripts/smoke-install.mjs --pack",
     "prepack": "node scripts/sync-playbook.mjs",
-    "prepublishOnly": "node scripts/smoke-install.mjs --pack",
-    "check:dshgo": "node scripts/check-dshgo.mjs"
+    "prepublishOnly": "node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
+    "check:dshgo": "node scripts/check-dshgo.mjs",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "exports": {
     ".": "./lib/index.js",
