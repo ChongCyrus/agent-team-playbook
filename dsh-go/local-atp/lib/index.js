@@ -30,15 +30,15 @@ export function apply(ctx) {
       }
     }
 
-    /** 读冲突清单（后端服务）；返回结构化状态供视图使用。 */
+    /** 读工作区状态（后端服务 inspect：冲突 + 是否已安装）；返回结构化状态供视图使用。 */
     const readConflicts = async (scope) => {
       const svc = optional('agentTeamPlaybook')
       if (svc === undefined) return { state: 'service-missing' }
       const dir = workingDirOf(scope)
       if (dir === undefined) return { state: 'no-workspace' }
       try {
-        const conflicts = await svc.scan(dir)
-        return { state: 'ok', dir, conflicts, svc }
+        const info = typeof svc.inspect === 'function' ? await svc.inspect(dir) : { conflicts: await svc.scan(dir), installed: false }
+        return { state: 'ok', dir, conflicts: info.conflicts ?? [], installed: info.installed === true, svc }
       } catch (error) {
         return { state: 'error', message: String(error?.message ?? error) }
       }
@@ -166,18 +166,22 @@ export function apply(ctx) {
         const total = got.conflicts.length
         const pending = got.conflicts.map((c, i) => ({ ...c, index: i })).filter((c) => !entry.map.has(c.index))
         const current = pending[0]
+        const notInstalled = total === 0 && got.installed === false
+        const installedClean = total === 0 && got.installed === true
         emit({
-          headline:
-            total === 0
-              ? '没有同名冲突，可以直接安装。'
+          headline: notInstalled
+            ? '未安装：点「安装到工作区」即可写入。'
+            : installedClean
+              ? '已安装，且内容与当前版本一致——重复安装不会改动任何文件。'
               : `共 ${total} 项冲突，已决定 ${total - pending.length} 项`,
           dir: got.dir,
           remaining: `${pending.length} / ${total}`,
           current: current === undefined ? '—' : `${current.index + 1}. ${current.rel}`,
           reason: current?.reason ?? '',
-          hint:
-            total === 0
-              ? '回到「协作规程」面板点「安装到工作区」即可。'
+          hint: notInstalled
+            ? '回到「协作规程」面板点「安装到工作区」。'
+            : installedClean
+              ? '想把文件强制刷成当前版本，用「协作规程」里的「覆盖式安装」。'
               : '每点一项即定案；全部定案后自动执行 /atp apply。要改名请用命令：/atp apply 1=改名:新名字',
         })
         return () => {}
