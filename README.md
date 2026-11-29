@@ -63,7 +63,9 @@ docs/workflow/practices/      经验与做法库（按问题类型组织）
 
 ## 架构总览
 
-![架构总览](docs/assets/architecture.svg)
+![架构总览](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@main/docs/assets/architecture.svg)
+
+> 图片走 jsDelivr CDN（GitHub raw 在国内常不可达，npm 也不解析相对路径）。文件本体在 [`docs/assets/architecture.svg`](docs/assets/architecture.svg)。
 
 一张图看懂：**自反馈进化环**（顶部，全文最高原则）→ **三层结构与产物落点**（中部）→ **六阶段流水线 S0–S6**（下部）→ **问题回流与失败回环**（虚线）。
 

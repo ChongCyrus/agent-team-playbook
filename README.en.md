@@ -63,7 +63,9 @@ Details live in [`AGENTS.md`](AGENTS.md) and its §8 index.
 
 ## Architecture
 
-![Architecture](docs/assets/architecture.svg)
+![Architecture](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@main/docs/assets/architecture.svg)
+
+> Served through the jsDelivr CDN: raw.githubusercontent is often unreachable from mainland China, and npm does not resolve relative image paths. The file itself is [`docs/assets/architecture.svg`](docs/assets/architecture.svg).
 
 One picture: the **self-feedback evolution loop** (top, the highest principle) → **three-layer structure and artefacts** (middle) → **six-stage pipeline S0–S6** (bottom) → **issue reflow and failure loops** (dashed).
 
