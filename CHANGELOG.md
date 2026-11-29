@@ -4,6 +4,12 @@
 
 ## 插件包
 
+### 1.38.6
+
+- 修打包问题：`bin/cli.mjs` 在 git 里是 `100644`（不可执行），npm publish 时报警并可能丢弃 bin 入口
+  —— 已 `chmod +x` + `git update-index --chmod=+x`，并把 `bin` 写法从 `./bin/cli.mjs` 归一为 `bin/cli.mjs`
+- 顺带给 `scripts/*.mjs` 补可执行位（便于直接 `./scripts/xxx.mjs` 运行）
+
 ### 1.38.5
 
 - 新增仓库提交钩子 `.githooks/pre-commit` + `scripts/install-hooks.mjs`（`npm run hooks:install`）
