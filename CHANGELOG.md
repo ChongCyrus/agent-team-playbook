@@ -4,6 +4,14 @@
 
 ## 插件包
 
+### 1.36.0
+
+- dsh-go 原生界面加「处理同名文件」面板：逐项点 覆盖 / 备份，全部定案后自动执行 `/atp apply`
+- 原则：**只桥接、不重做逻辑** —— 冲突清单来自 Cordis 插件新提供的 `agentTeamPlaybook.scan(cwd)`，
+  apply 参数来自同服务的 `applyArgs(count, decisions)`，真正执行仍走 `/atp apply` 命令链路
+- 工作区路径取自引擎的 `agents` + `workingDirectory` 服务（按 sessionId 解析）
+- `scripts/check-dshgo.mjs` 覆盖到面板按钮：10/10 通过（桥接自己的校验器）
+
 ### 1.35.1
 
 - 修 dsh-go 插件：所有按钮**点了没反应** —— 桥接把 `command` 校验成「命令名 + 独立参数」

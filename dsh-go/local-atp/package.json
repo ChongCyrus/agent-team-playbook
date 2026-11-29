@@ -14,18 +14,48 @@
   },
   "dshGo": {
     "v": 1,
-    "title": { "zh": "协作规程", "en": "Playbook" },
+    "title": {
+      "zh": "协作规程",
+      "en": "Playbook"
+    },
     "icon": "bookmark",
     "contributes": {
       "composer.actions": [
-        { "id": "open-playbook", "label": { "zh": "协作规程", "en": "Playbook" }, "icon": "bookmark" }
+        {
+          "id": "open-playbook",
+          "label": {
+            "zh": "协作规程",
+            "en": "Playbook"
+          },
+          "icon": "bookmark"
+        }
       ],
       "panels": [
         {
           "id": "playbook",
-          "title": { "zh": "协作规程", "en": "Playbook" },
+          "title": {
+            "zh": "协作规程",
+            "en": "Playbook"
+          },
           "icon": "bookmark",
-          "placement": ["session.tab", "features", "chat.panel"]
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
+        },
+        {
+          "id": "conflicts",
+          "title": {
+            "zh": "处理同名文件",
+            "en": "Conflicts"
+          },
+          "icon": "todo",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
         }
       ]
     }
