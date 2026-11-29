@@ -1,0 +1,40 @@
+#!/bin/sh
+# 提交前检查：防止「改了根文档却忘记同步 playbook/」这类问题进仓库。
+#
+# 设计取舍：
+#   · 只跑两个本地快速检查（sync 一致性 + 文档结构），不做构建/测试——钩子要快，否则会被 --no-verify 绕过
+#   · 失败时给出明确修复命令，而不是只报错
+#   · 应急可用 `git commit --no-verify`（会跳过全部钩子）
+set -e
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$root"
+
+# 非本仓库（比如被别处复用）时静默通过
+[ -f scripts/sync-playbook.mjs ] || exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: 找不到 node，跳过检查" >&2
+  exit 0
+fi
+
+if ! node scripts/sync-playbook.mjs --check >/dev/null 2>&1; then
+  echo "" >&2
+  echo "✗ pre-commit 拦截：playbook/ 与根文档不一致" >&2
+  node scripts/sync-playbook.mjs --check >&2 || true
+  echo "" >&2
+  echo "  修复：npm run sync    然后重新 git add" >&2
+  echo "  应急：git commit --no-verify（会跳过全部钩子）" >&2
+  exit 1
+fi
+
+if ! node scripts/check-docs.mjs >/dev/null 2>&1; then
+  echo "" >&2
+  echo "✗ pre-commit 拦截：文档结构检查未通过" >&2
+  node scripts/check-docs.mjs >&2 || true
+  echo "" >&2
+  echo "  修复后重新提交；应急：git commit --no-verify" >&2
+  exit 1
+fi
+
+exit 0

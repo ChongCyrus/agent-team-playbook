@@ -4,6 +4,15 @@
 
 ## 插件包
 
+### 1.38.5
+
+- 新增仓库提交钩子 `.githooks/pre-commit` + `scripts/install-hooks.mjs`（`npm run hooks:install`）
+  - 拦截「改了根文档但忘记 `npm run sync`」：`playbook/` 不一致直接拒绝提交
+  - 同时跑文档结构检查（版本/表格/长度/机制）
+  - 只跑快速检查，构建/测试/安装自检仍留给 `prepublishOnly`；应急 `git commit --no-verify`
+- CONTRIBUTING 补「首次 clone 后装钩子」说明
+- 说明：同步策略维持「根文档为唯一事实源，`playbook/` 为提交进仓库的打包载荷」
+
 ### 1.38.4
 
 - 规程 **v1.27**：措辞与可扫读性收尾

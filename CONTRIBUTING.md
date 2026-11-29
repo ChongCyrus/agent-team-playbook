@@ -2,7 +2,23 @@
 
 面向维护者。普通使用看 [README](README.md)。
 
-## 仓库结构
+## 首次 clone 后：装提交钩子
+
+```bash
+npm run hooks:install     # 设置 git config core.hooksPath=.githooks（本仓库专用）
+```
+
+`pre-commit` 只跑两个**快速**检查，失败即拦提交：
+
+1. `playbook/` 与根文档是否一致（防止改了根文档忘记 `npm run sync`）
+2. 文档结构（版本三处一致 / 表格连续 / 核心长度 / 机制一致）
+
+检查器要快，否则会被 `--no-verify` 绕过；构建、测试、安装自检留给 `prepublishOnly`。
+应急跳过：`git commit --no-verify`。
+
+> `core.hooksPath` 是本地配置，不随仓库分发——所以每个 clone 装一次（`npm install` 时的 `prepare` 也会尝试装）。
+
+## 库存结构
 
 ```
 AGENTS.md                     规程核心（<=8k 字符，常驻注入版本）
