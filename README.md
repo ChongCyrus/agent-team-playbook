@@ -95,6 +95,8 @@ dsh plugin --profile web add dsh-agent-team-playbook
 
 **面板**（Web / 桌面端）：首页 chip 行的「协作规程」（有冲突时显示数量）+ 设置 → 协作规程。
 
+面板只读接口 `/api/agent-team-playbook/status` 走 DSH 的准入校验（同源 + loopback + 宿主认证），跨站请求一律 403；只接受 GET。
+
 遇到同名文件时不会静默覆盖：会列出冲突，让你逐项选 **覆盖 / 备份 / 改名**，处理完自动执行。
 （dsh-go 手机原生界面不加载浏览器半身，那边用命令即可。）
 
