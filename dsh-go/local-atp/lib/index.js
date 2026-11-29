@@ -58,19 +58,19 @@ export function apply(ctx) {
       actions: {
         // 执行斜杠命令：在当前对话里跑 /atp 的安装流程，冲突时会列出清单
         install: (scope, event) => ({
-          command: 'atp install',
+          command: { name: 'atp', args: 'install' },
           toast: zh(event) ? '已发起安装，冲突会在对话里列出' : 'Install started; conflicts will be listed',
         }),
         force: (scope, event) => ({
-          command: 'atp install force',
+          command: { name: 'atp', args: 'install force' },
           toast: zh(event) ? '已发起覆盖式安装（原件会暂存，可回滚）' : 'Overwrite install started (originals are stashed)',
         }),
         core: (scope, event) => ({
-          command: 'atp core',
+          command: { name: 'atp', args: 'core' },
           toast: zh(event) ? '已输出核心全文' : 'Core text printed',
         }),
         paths: (scope, event) => ({
-          command: 'atp paths',
+          command: { name: 'atp', args: 'paths' },
           toast: zh(event) ? '已列出分册路径' : 'Volume paths listed',
         }),
         copy: (scope, event) => ({

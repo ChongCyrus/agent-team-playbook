@@ -4,6 +4,14 @@
 
 ## 插件包
 
+### 1.35.1
+
+- 修 dsh-go 插件：所有按钮**点了没反应** —— 桥接把 `command` 校验成「命令名 + 独立参数」
+  （`name` 必须匹配 `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`），我们写成了整串 `'atp install'`，
+  效果被静默丢弃。改为 `{ command: { name: 'atp', args: 'install' } }`
+- 新增 `scripts/check-dshgo.mjs`（`npm run check:dshgo`）：调用桥接自己的校验器，
+  跑遍每个 handler 与面板按钮，任何 violation 即失败——防止再次出现"点了没反应"
+
 ### 1.35.0
 
 - 新增 `dsh-go/`：给 **dsh-go 手机 App 原生界面**的插件（App 插件桥，不是 Cordis bundle）
