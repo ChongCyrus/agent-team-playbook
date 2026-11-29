@@ -4,6 +4,21 @@
 
 ## 插件包
 
+### 1.35.0
+
+- 新增 `dsh-go/`：给 **dsh-go 手机 App 原生界面**的插件（App 插件桥，不是 Cordis bundle）
+  - 输入框上方「协作规程」胶囊 → 原生面板
+  - 面板按钮直接执行 `/atp install`、`/atp install force`、`/atp core`、`/atp paths`，或复制命令
+  - 浏览器半身只在 Web / 桌面端加载，手机原生界面靠这一份补齐；动作都落到同一套 `/atp` 命令
+
+### 1.34.x
+
+- 1.34.1 架构图改用 jsDelivr 绝对地址（npm 不解析相对路径；raw.githubusercontent 国内不可达）
+- 1.34.0 只读状态路由补上 DSH 准入校验（市场维护者在条目里披露的漏洞）：
+  前缀路由抢在 `connection` 准入检查之前执行，同机任意网页可调用。
+  新增 `lib/trust.js`：宿主 `admit` / 旧版 `requestRejection`，无服务时结构复刻（loopback Host、拒绝跨站、Origin/Referer 同源），
+  宿主异常 503 不跳过认证；只接受 GET。测试 H6b–H6e 共 9 项
+
 ### 1.33.0
 
 - 新增 `scripts/smoke-install.mjs`：在全新 `DSH_HOME` 里走真实 `dsh plugin add`，7 项检查

@@ -100,7 +100,7 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 The panel's read-only endpoint `/api/agent-team-playbook/status` goes through DSH's admission check (same-origin, loopback and host authentication); cross-site requests get 403, and only GET is accepted.
 
 Existing files are never overwritten silently: you get a conflict list and choose **overwrite / back up / rename** per item, and the run is applied after you finish.
-(The dsh-go native mobile UI does not load browser halves; use the command there.)
+(The dsh-go native mobile UI does not load browser halves; it gets a native capsule instead — "Playbook" above the composer opens a panel that installs and inspects, see [`dsh-go/`](dsh-go/README.md).)
 
 ### Option B: install as resident context (writes files, the real payoff)
 

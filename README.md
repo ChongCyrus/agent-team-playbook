@@ -100,7 +100,7 @@ dsh plugin --profile web add dsh-agent-team-playbook
 面板只读接口 `/api/agent-team-playbook/status` 走 DSH 的准入校验（同源 + loopback + 宿主认证），跨站请求一律 403；只接受 GET。
 
 遇到同名文件时不会静默覆盖：会列出冲突，让你逐项选 **覆盖 / 备份 / 改名**，处理完自动执行。
-（dsh-go 手机原生界面不加载浏览器半身，那边用命令即可。）
+（dsh-go 手机原生界面不加载浏览器半身，另有原生胶囊入口：输入框上方「协作规程」→ 面板里直接装/查，见 [`dsh-go/`](dsh-go/README.md)。）
 
 ### 方式 B：装成"常驻上下文"（会写文件，核心价值）
 
