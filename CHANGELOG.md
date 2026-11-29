@@ -4,6 +4,11 @@
 
 ## 插件包
 
+### 1.37.2
+
+- CONTRIBUTING 记录 dsh-go 原生界面的两个真机坑：`command` 名称不能含空格、`data` 结果被桥接缓存
+  （`refresh` 不重跑 `data`，必须自行 emit）
+
 ### 1.37.1
 
 - 修原生「处理同名文件」面板状态不更新：桥接会缓存 `data` 的结果（Feed），`refresh` 只重取视图，

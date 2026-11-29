@@ -97,7 +97,13 @@ npm run check:dshgo     # 用桥接自己的校验器跑遍每个按钮
 node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" . --load   # 视图能否被画出来
 ```
 
-踩过的坑：`{ command: 'atp install' }` 会被拒（命令名不能含空格），必须写 `{ command: { name: 'atp', args: 'install' } }`。
+**真机验证踩过的两个坑**（静态校验查不出来，只有点了才知道）：
+
+1. `{ command: 'atp install' }` 会被桥接拒掉（`COMMAND` 正则不接受空格），表现为"点了没反应"。
+   必须写 `{ command: { name: 'atp', args: 'install' } }`。
+2. 面板的 `data` 结果会被桥接**缓存**（Feed），`refresh` 效果只重取 view、不会重跑 `data`。
+   文件系统变了要面板跟着变，必须由 `data` 自己再次 `emit`（本项目用 4 秒轮询 + cleanup 停表）。
+
 
 ## 发布前检查清单
 
