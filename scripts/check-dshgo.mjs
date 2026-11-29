@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const BRIDGE = '/opt/dsh-go/dsh-go-bridge/lib/native/effects.js'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const PLUGIN = path.join(ROOT, 'dsh-go', 'local-atp')
+const PLUGIN = ROOT // 原生界面已并入主包：清单在 package.json，代码在 lib/dshgo.js
 
 if (!existsSync(BRIDGE)) {
   console.log('跳过：找不到 dsh-go 桥接（不在手机主机上）')
@@ -25,14 +25,14 @@ if (!existsSync(BRIDGE)) {
 }
 
 const { normalize } = await import(pathToFileURL(BRIDGE).href)
-const mod = await import(pathToFileURL(path.join(PLUGIN, 'lib/index.js')).href)
+const mod = await import(pathToFileURL(path.join(PLUGIN, 'lib/dshgo.js')).href)
 
 const handlers = new Map()
 const panels = new Map()
-mod.apply({
-  inject: (_services, cb) =>
-    cb({ dshGo: { on: (id, fn) => handlers.set(id, fn), panel: (id, def) => panels.set(id, def) } }),
-})
+mod.attachDshGo(
+  { dshGo: { on: (id, fn) => handlers.set(id, fn), panel: (id, def) => panels.set(id, def) }, get: () => undefined },
+  { playbookDir: path.join(ROOT, 'playbook') },
+)
 
 const opts = { panels: new Set(panels.keys()) }
 const results = []

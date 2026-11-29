@@ -12,6 +12,7 @@ playbook/                     发布用副本（由 scripts/sync-playbook.mjs �
 lib/index.js                  DSH 命令插件入口（/atp）
 lib/install.js                原子安装器（scan / inspectConflict / installAtomic）
 bin/cli.mjs                   CLI 入口（init 系列）
+lib/dshgo.js                  dsh-go 手机原生界面桥接（可选能力，见 package.json 的 dshGo）
 client.js                     浏览器半身（ModuleLoader bundle，无构建）
 scripts/sync-playbook.mjs     AGENTS.md + docs → playbook/ 同步
 scripts/smoke-install.mjs     安装自检（真实 dsh plugin add）
@@ -84,10 +85,25 @@ npm 令牌不入库：放在仓库外的 `.secrets/`，用临时 `--userconfig` 
 
 样式全用**内联 style 对象**：早期用 `<style>` 注入曾整体不生效（菜单横排、弹窗不限高），内联没有这个问题。仅保留一条 `div:has(> .atp-wrap)` 调整 chip 左对齐。
 
+## 原生界面（dshGo）
+
+同一份包同时提供三个界面：`dsh.bundle`（命令）、`dsh.client`（Web/桌面）、`dshGo`（手机原生）。
+桥接代码在 `lib/dshgo.js`，由 `lib/index.js` 里 `ctx.inject(['dshGo'], …)` 接入——Web-only 主机上永不激活。
+
+App 桥接会**静默丢弃不合法效果**（表现为"点了没反应"），所以改完必须跑：
+
+```bash
+npm run check:dshgo     # 用桥接自己的校验器跑遍每个按钮
+node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" . --load   # 视图能否被画出来
+```
+
+踩过的坑：`{ command: 'atp install' }` 会被拒（命令名不能含空格），必须写 `{ command: { name: 'atp', args: 'install' } }`。
+
 ## 发布前检查清单
 
 - [ ] `npm run check`（playbook 与源文档一致）
 - [ ] `npm run smoke:pack` 通过
+- [ ] `npm run check:dshgo` 通过（原生按钮效果合法）
 - [ ] 版本号已升，CHANGELOG 已记
 - [ ] `cordis.patch.yml` 注释与实际命令一致
 - [ ] `engines.dsh` 与实测运行时相符

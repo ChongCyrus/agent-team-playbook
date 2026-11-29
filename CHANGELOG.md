@@ -4,6 +4,15 @@
 
 ## 插件包
 
+### 1.37.0
+
+- **原生界面并入主包**：`package.json` 增加顶层 `dshGo` 清单，桥接代码移到 `lib/dshgo.js`
+  - 市场装一次即同时拥有：Web/桌面 chip + 面板、手机原生胶囊 + 两个面板、`/atp` 命令
+  - 不再需要单独安装 `local-atp`；也不再依赖主插件提供服务（直接调 `lib/install.js`）
+  - 删掉不再使用的 `agentTeamPlaybook` 服务
+- 退役 `dsh-go/local-atp`（源码删除，`dsh-go/README.md` 说明新位置）
+- `npm run check:dshgo` 改为校验主包；单测新增 H3b/H3c（dshGo 清单 + 桥接模块可加载）
+
 ### 1.36.1
 
 - 修 dsh-go「处理同名文件」面板文案误导：已装过且内容一致时，原来显示「没有同名冲突，可以直接安装」，

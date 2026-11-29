@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.36.1",
+  "version": "1.37.0",
   "description": "DeepSeek Harness plugin that brings an executable multi-agent collaboration workflow (charter, triage tiers, six-stage pipeline, audit gates, experience library): a read-only /agent-team command plus a collision-aware installer for the documents.",
   "type": "module",
   "license": "MIT",
@@ -64,5 +64,53 @@
     ".": "./lib/index.js",
     "./client": "./client.js",
     "./package.json": "./package.json"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "协作规程",
+      "en": "Playbook"
+    },
+    "icon": "bookmark",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open-playbook",
+          "label": {
+            "zh": "协作规程",
+            "en": "Playbook"
+          },
+          "icon": "bookmark"
+        }
+      ],
+      "panels": [
+        {
+          "id": "playbook",
+          "title": {
+            "zh": "协作规程",
+            "en": "Playbook"
+          },
+          "icon": "bookmark",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
+        },
+        {
+          "id": "conflicts",
+          "title": {
+            "zh": "处理同名文件",
+            "en": "Conflicts"
+          },
+          "icon": "todo",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
+        }
+      ]
+    }
   }
 }
