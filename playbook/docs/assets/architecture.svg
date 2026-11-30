@@ -17,7 +17,7 @@
 
   <!-- ============ 核心：自反馈进化环 ============ -->
   <rect x="40" y="76" width="1160" height="176" rx="16" fill="url(#gCore)"/>
-  <text x="620" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">总纲 · 自反馈进化环（每轮默认循环，全文最高原则）</text>
+  <text x="620" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">总纲 · 自反馈进化环（每轮默认循环 ＋ 执行中实时调整）</text>
 
   <g>
     <rect x="62" y="116" width="142" height="52" rx="9" fill="#ffffff" opacity="0.13" stroke="#ffffff" stroke-opacity="0.25"/>
@@ -26,7 +26,7 @@
 
     <rect x="230" y="116" width="142" height="52" rx="9" fill="#ffffff" opacity="0.13" stroke="#ffffff" stroke-opacity="0.25"/>
     <text x="301" y="137" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">② 分类归因</text>
-    <text x="301" y="155" text-anchor="middle" font-size="10" fill="#cfe3f7">五层扫描防漏</text>
+    <text x="301" y="155" text-anchor="middle" font-size="10" fill="#cfe3f7">多层扫描（默认五层）</text>
 
     <rect x="398" y="116" width="142" height="52" rx="9" fill="#ffffff" opacity="0.13" stroke="#ffffff" stroke-opacity="0.25"/>
     <text x="469" y="137" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">③ 排序</text>
@@ -61,7 +61,7 @@
   <path d="M 1128 170 C 1128 205, 700 205, 400 200 C 250 197, 133 190, 133 172"
         fill="none" stroke="#7fd1a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arG)"/>
   <text x="620" y="222" text-anchor="middle" font-size="10.5" fill="#9fe8bd">度量结果回流为下一轮反馈 —— 环不闭合，就不算进化</text>
-  <text x="620" y="240" text-anchor="middle" font-size="10" fill="#8fb4d8">对象：项目本身 ＋ 工作流本身　|　动作：消除·减弱 / 调整 / 优化改进（先策划，再执行）</text>
+  <text x="620" y="240" text-anchor="middle" font-size="10" fill="#8fb4d8">对象：项目本身 ＋ 工作流本身　|　动作：消除·减弱 / 调整 / 优化改进（先策划，再执行）　|　执行中：可再策划（护栏：可回退·不跳验收·非试错）</text>
 
   <!-- ============ 三栏 ============ -->
   <!-- 左：三层结构 -->
@@ -126,7 +126,7 @@
   <!-- ============ 流水线 ============ -->
   <rect x="40" y="536" width="1160" height="296" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="561" font-size="14.5" font-weight="700" fill="#12243a">六阶段流水线　S0 – S6</text>
-  <text x="58" y="579" font-size="10" fill="#6b7f96">进入：开场声明（目标+可测验收 / 档位+时间盒 / 分工与写范围）　·　退出：目的达成自评 + 证据 + 遗留</text>
+  <text x="58" y="579" font-size="10" fill="#6b7f96">进入：开场声明（目标+可测验收 / 档位+时间盒 / 分工与写范围）　·　退出：目的达成自评 + 证据 + 遗留　·　执行中可再策划（改动后 A/B 须对新版本重跑）</text>
 
   <!-- S0 -->
   <rect x="58" y="598" width="150" height="140" rx="9" fill="#f3f8fd" stroke="#9dbfdd"/>
@@ -169,7 +169,7 @@
   <!-- S4 -->
   <rect x="736" y="592" width="190" height="152" rx="9" fill="#fdf1ec" stroke="#cf7f5f" stroke-width="2"/>
   <text x="750" y="614" font-size="12.5" font-weight="700" fill="#7c2f1a">S4 · 审计（必须有终点）</text>
-  <text x="750" y="635" font-size="9.6" fill="#5e3a2b">· 全面系统 &gt; 抽样（12 项）</text>
+  <text x="750" y="635" font-size="9.6" fill="#5e3a2b">· 全面系统 &gt; 抽样（12 项，可增删）</text>
   <text x="750" y="651" font-size="9.6" fill="#5e3a2b">· 追根因，防同类隐藏 bug</text>
   <text x="750" y="667" font-size="9.6" fill="#5e3a2b">· 影响传播分析 + 正反例</text>
   <text x="750" y="688" font-size="9.8" font-weight="700" fill="#a8442a">问题分三级：高 / 中 / 低</text>
@@ -258,7 +258,7 @@
   <text x="626" y="903" font-size="10.5" font-weight="600" fill="#1f5a8f">合理性　优越性　健壮性　完整性　必要的完善与防御性　用户视角　需求补全</text>
   <text x="626" y="924" font-size="9.8" fill="#5b7189">合理性 = 对得住目的本身（没偏离、没过度）＋ 经得起用户真实体验检验（不别扭、不困惑）；</text>
   <text x="626" y="942" font-size="9.8" fill="#5b7189">两视角冲突时以用户真实体验为先；缺的部分主动补全，拿不准就问用户。</text>
-  <text x="626" y="960" font-size="9.3" fill="#8a9bad">其余：优越（非凑合）· 健壮（不崩不脏数据）· 完整（含失败路径与回滚）· 完善（幂等/可诊断/可维护）</text>
+  <text x="626" y="960" font-size="9.3" fill="#8a9bad">其余：优越（非凑合）· 健壮（不崩/不脏/失败能恢复或降级）· 完整（失败路径/回滚/验收逐条对应）· 完善（幂等/可诊断/可维护）</text>
 
   <!-- 图例 -->
   <text x="620" y="996" text-anchor="middle" font-size="9.5" fill="#9aabbd">实线 = 阶段推进　　▪ 红虚线 = 高等级回流 S3　　▪ 橙虚线 = 中低等级出轮　　▪ 绿虚线 = 失败回环与度量回流</text>
