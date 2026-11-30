@@ -1,4 +1,4 @@
-# Agent Team Playbook · Multi-Agent Collaboration Workflow
+# Agent Team Playbook · Self-Evolving Multi-Agent Collaboration Workflow
 
 [中文](README.md) | English
 
