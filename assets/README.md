@@ -24,9 +24,11 @@
 vim docs/assets/architecture.svg
 # 2. 重新渲染展示图（尺寸固定 2480×2020）
 python3 -c "import cairosvg;cairosvg.svg2png(url='docs/assets/architecture.svg',write_to='assets/screenshots/architecture-2480.png',output_width=2480,output_height=2020)"
-# 3. README 的图片 URL 换 ?v=（与 AGENTS.md 文档版本一致），否则 GitHub camo 一直显示旧图
-#    例：.../architecture.svg?v=v1.28
-# 4. 同步 playbook + 检查（F 项会校验截图/图标/README 引用与版本参数）
+# 3. 打不可变文档标签（jsDelivr 对标签解析为固定提交，@main 会被边缘节点缓存成旧版）
+git tag -f playbook-v1.28 && git push origin refs/tags/playbook-v1.28
+# 4. README 的图片 URL 钉到该标签（中/英两份都要改）
+#    .../agent-team-playbook@playbook-v1.28/docs/assets/architecture.svg
+# 5. 同步 playbook + 检查（F13–F16 会校验标签、版本与图内容是否一致）
 npm run sync && npm run check
 ```
 
@@ -36,6 +38,7 @@ npm run sync && npm run check
 - `assets/icon-180.png` 缺失、不是 PNG、不是正方形
 - `docs/assets/architecture.svg` 缺失
 - README 里的 jsDelivr 图片指向仓库中不存在的文件
+- **F13–F16**：README 架构图必须钉 `@playbook-v<文档版本>`（不许 `@main`）、标签与文档版本一致、标签内 SVG 与当前文件一致、本地存在该标签
 - `package.json` 的 `files` 漏了 `assets` 或 `playbook`
 
 > 图标尺寸固定为 180×180；更换时保持文件名与尺寸不变，否则市场条目需要同步改（PR 在别人仓库）。

@@ -6,7 +6,7 @@
 
 | 目录 | 角色 | 谁引用 |
 |---|---|---|
-| `docs/assets/` | **图源**：`architecture.svg`（矢量） | README 经 jsDelivr CDN 引用；`sync-playbook.mjs` 同步进 `playbook/` 随包发布 |
+| `docs/assets/` | **图源**：`architecture.svg`（矢量） | README 经 jsDelivr 引用（**必须钉 `@playbook-v<文档版本>` 标签**：`@main` 会被边缘缓存成旧图；npm 不解析相对路径，raw.githubusercontent 国内不可达）；`sync-playbook.mjs` 同步进 `playbook/` 随包发布 |
 | `assets/` | **发布产物**：市场图标 `icon-180.png`、渲染截图 `screenshots/*.png` | 市场条目 `icon:`、仓库根 `screenshots.json`（市场夜间探测读取）、npm `files` 白名单 |
 
 改名/移动根 `assets/` 会直接造成市场图标与截图 404，而且修它要提 PR 到 `awesome-dsh-plugin` 仓库。

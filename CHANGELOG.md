@@ -4,6 +4,13 @@
 
 ## 插件包
 
+### 1.38.14
+
+- 文档对齐（图片引用方式最终定为「jsDelivr + 不可变标签」）：
+  - `assets/README.md` 的改图流程从旧的 `?v=` 改为「打 `playbook-v<文档版本>` 标签 → README 钉该标签 → F13–F16 校验」
+  - `CONTRIBUTING.md` 说明为什么必须用 CDN + 标签：`@main` 会被边缘缓存成旧图、npm 不解析相对路径、`raw.githubusercontent` 国内不可达（实测本机 0/5 可达）
+- 决策依据（实测）：GitHub 上相对路径最好但 npm 页图会裂；raw 绝对 URL 的 Content-Type 正确（`image/svg+xml`）但国内不可达；jsDelivr 标签方案两平台都能看图且可钉死版本
+
 ### 1.38.13
 
 - **彻底修 GitHub 显示旧架构图**：README 图片从 `@main?...` 改为钉到不可变标签 **`@playbook-v1.28`**
