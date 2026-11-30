@@ -126,11 +126,22 @@ const svgFile = path.join(ROOT, 'docs', 'assets', 'architecture.svg')
 if (!existsSync(svgFile)) fail('F10', 'docs/assets/architecture.svg 不存在（README 图片源）')
 
 // README 里的 CDN 图片必须指向仓库内真实存在的文件，否则图静默变空白
+// 且图片 URL 必须带 ?v=<当前文档版本>：GitHub 的 camo 按完整 URL 缓存，
+// URL 不变时图会长期停在旧版本（实测踩过：SVG 已更新、GitHub 页面仍显示旧图）
 for (const readme of ['README.md', 'README.en.md']) {
   const text = readFileSync(path.join(ROOT, readme), 'utf8')
   for (const match of text.matchAll(/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^@]+@[^/]+\/([^)\s]+)/g)) {
-    const rel = decodeURIComponent(match[1])
+    const raw = match[1]
+    const [pathPart, query] = raw.split('?')
+    const rel = decodeURIComponent(pathPart)
     if (!existsSync(path.join(ROOT, rel))) fail('F11', `${readme} 引用的 CDN 文件在仓库中不存在：${rel}`)
+    if (pathPart.endsWith('architecture.svg')) {
+      const want = titleVersion ?? ''
+      const got = new URLSearchParams(query ?? '').get('v')
+      if (got !== want) {
+        fail('F13', `${readme} 的架构图 URL 需带 ?v=${want}（当前 ${got ?? '缺失'}）——否则 GitHub camo 会一直显示旧图；改过 SVG 就要更新此版本号`)
+      }
+    }
   }
 }
 

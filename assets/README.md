@@ -24,7 +24,9 @@
 vim docs/assets/architecture.svg
 # 2. 重新渲染展示图（尺寸固定 2480×2020）
 python3 -c "import cairosvg;cairosvg.svg2png(url='docs/assets/architecture.svg',write_to='assets/screenshots/architecture-2480.png',output_width=2480,output_height=2020)"
-# 3. 同步 playbook + 检查（F 项会校验截图/图标/README 引用是否仍成立）
+# 3. README 的图片 URL 换 ?v=（与 AGENTS.md 文档版本一致），否则 GitHub camo 一直显示旧图
+#    例：.../architecture.svg?v=v1.28
+# 4. 同步 playbook + 检查（F 项会校验截图/图标/README 引用与版本参数）
 npm run sync && npm run check
 ```
 

@@ -65,7 +65,7 @@ Details live in [`AGENTS.md`](AGENTS.md) and its §8 index.
 
 ## Architecture
 
-![Architecture](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@main/docs/assets/architecture.svg)
+![Architecture](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@main/docs/assets/architecture.svg?v=v1.28)
 
 > Served through the jsDelivr CDN: raw.githubusercontent is often unreachable from mainland China, and npm does not resolve relative image paths. The file itself is [`docs/assets/architecture.svg`](docs/assets/architecture.svg).
 

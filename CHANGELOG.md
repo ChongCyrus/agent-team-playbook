@@ -4,6 +4,15 @@
 
 ## 插件包
 
+### 1.38.12
+
+- **修 GitHub 页面显示旧架构图**：README 的图片 URL 加版本参数 `?v=v1.28`
+  - 根因：GitHub 用 camo 代理外部图片并按**完整 URL** 缓存；`@main` 路径不变时，SVG 更新后页面仍显示旧图
+  - 实测证据：jsDelivr 原地址已是新版（21254 字节、含「执行中实时调整」），但 GitHub 渲染停留在旧版
+  - 以后改 SVG 只要换 `?v=` 值（与 `AGENTS.md` 的文档版本一致），camo 即按新 URL 重取
+- `check-docs.mjs` 的 F 检查新增 **F13**：README 中/英的架构图 URL 必须带 `?v=<当前文档版本>`，否则报错并说明原因
+- `assets/README.md` 的改图流程补「更新 README 的 ?v=」一步
+
 ### 1.38.11
 
 - 新增 `scripts/check-docs.mjs` 的 **F 检查：外部资源引用**
