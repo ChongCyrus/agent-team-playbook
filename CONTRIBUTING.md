@@ -130,3 +130,4 @@ node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" . --load   # 视图能�
 - [ ] `cordis.patch.yml` 注释与实际命令一致
 - [ ] `engines.dsh` 与实测运行时相符
 - [ ] README 面向用户的描述仍然准确（改过行为就要改 README）
+- [ ] **对外描述（README 首段 / 市场条目）先讲总纲再讲机制**——只写"档位/流水线/门禁"会让读者以为这是流程官僚；必须点出「反馈驱动的自我进化环」才是核心，机制只是执行细则

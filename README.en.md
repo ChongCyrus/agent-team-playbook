@@ -6,9 +6,11 @@
 > [![license](https://img.shields.io/npm/l/dsh-agent-team-playbook)](LICENSE)
 > ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-2f6f4f)
 
-A complete collaboration protocol for teams of one Lead plus several AI teammates: how to size a task, split the work, write a brief, audit, accept, and retro.
+A collaboration protocol for a team of one Lead plus several AI teammates.
 
-Not a prompt collection — **executable process and gates**: every rule maps to a checkable action and a file where its result lands.
+**At its core is a feedback-driven self-evolution loop**: keep collecting feedback while working, then use it (negative, positive, improvement directions — and more) to remove or weaken obstacles, adjust the approach, and codify what worked — for both *the project* and *the workflow itself*. Tiers, pipeline, audit gates and the experience library are merely how that loop is executed, not the goal.
+
+Not a prompt collection — **executable process and gates**: every rule maps to a checkable action and a file where its result lands, and the rules themselves keep being revised by feedback.
 
 ```
 dsh plugin --profile web add dsh-agent-team-playbook   # command + web panel (writes nothing)
