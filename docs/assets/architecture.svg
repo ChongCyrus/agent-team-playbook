@@ -58,7 +58,7 @@
     <line x1="1044" y1="142" x2="1064" y2="142"/>
   </g>
 
-  <path d="M 1128 170 C 1128 205, 700 205, 400 200 C 250 197, 133 190, 133 172"
+  <path d="M 1128 170 C 1128 205, 700 205, 400 200 C 250 198, 205 192, 150 177"
         fill="none" stroke="#7fd1a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arG)"/>
   <text x="620" y="222" text-anchor="middle" font-size="10.5" fill="#9fe8bd">度量结果回流为下一轮反馈 —— 环不闭合，就不算进化</text>
   <text x="620" y="240" text-anchor="middle" font-size="10" fill="#8fb4d8">对象：项目本身 ＋ 工作流本身　|　动作：消除·减弱 / 调整 / 优化改进（先策划，再执行）　|　执行中：可再策划（护栏：可回退·不跳验收·非试错）</text>

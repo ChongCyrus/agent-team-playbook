@@ -28,7 +28,7 @@ if ! node scripts/sync-playbook.mjs --check >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! node scripts/check-docs.mjs >/dev/null 2>&1; then
+if ! ATP_ALLOW_MISSING_TAG=1 node scripts/check-docs.mjs >/dev/null 2>&1; then
   echo "" >&2
   echo "✗ pre-commit 拦截：文档结构检查未通过" >&2
   node scripts/check-docs.mjs >&2 || true

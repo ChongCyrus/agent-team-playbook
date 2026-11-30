@@ -157,7 +157,14 @@ for (const readme of ['README.md', 'README.en.md']) {
             fail('F15', `标签 ${tag} 里的 architecture.svg 与当前文件不一致——改图后要新建 playbook-${want} 标签`)
           }
         } catch {
-          fail('F16', `本地找不到标签 ${tag}（先 git fetch --tags，或创建该标签）`)
+          // 提交时标签还不可能存在（tag 只能指向已存在的提交）：
+          // pre-commit 钩子会带 ATP_ALLOW_MISSING_TAG=1，把它降级为提示；
+          // npm run check / prepublishOnly 不带这个变量，仍然强制。
+          if (process.env.ATP_ALLOW_MISSING_TAG === '1') {
+            warnings.push(`${readme}: 标签 ${tag} 尚未创建——本次提交后再 git tag -f ${tag} 并推送（发布门禁会强制检查）`)
+          } else {
+            fail('F16', `本地找不到标签 ${tag}（先 git fetch --tags，或创建该标签）`)
+          }
         }
       }
     }
