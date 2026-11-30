@@ -14,7 +14,7 @@
  *
  * 退出码 0 = A–D 全过（E 只是提示）。
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -81,6 +81,65 @@ const retro07 = volumes.get('07-用户交互与度量.md') ?? ''
 if (/复盘/.test(retro07) && !/最慢/.test(retro07)) fail('D3', '07 复盘三问未与核心/03 对齐（缺「最慢」）')
 if (/五层扫描/.test(core)) fail('D4', '核心仍在用「五层扫描」硬叫法，应写「多层扫描（默认五层）」')
 
+// ── F 外部资源引用（改路径 = 断市场/README 图，最常见的静默破坏）──────────
+// 两类 assets 分工：
+//   docs/assets/  = 图源（SVG，README 经 jsDelivr 引用、随 playbook 进包）
+//   assets/       = 发布产物（市场图标 icon-180.png、渲染截图；screenshots.json 与市场条目引用）
+function pngSize(abs) {
+  const buf = readFileSync(abs)
+  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return undefined
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+}
+
+const shotsFile = path.join(ROOT, 'screenshots.json')
+if (!existsSync(shotsFile)) {
+  fail('F1', 'screenshots.json 不存在（市场详情页截图来源）')
+} else {
+  let shots
+  try {
+    shots = JSON.parse(readFileSync(shotsFile, 'utf8'))
+  } catch {
+    fail('F2', 'screenshots.json 不是合法 JSON')
+  }
+  if (Array.isArray(shots)) {
+    if (shots.length === 0 || shots.length > 8) fail('F3', `screenshots.json 需 1–8 张，当前 ${shots.length}`)
+    for (const rel of shots) {
+      const abs = path.join(ROOT, rel)
+      if (!existsSync(abs)) fail('F4', `screenshots.json 指向的文件不存在：${rel}`)
+      if (!/\.(png|jpe?g|webp)$/i.test(rel)) fail('F5', `screenshots.json 只接受栅格图（png/jpg/webp）：${rel}`)
+    }
+  } else {
+    fail('F6', 'screenshots.json 顶层应为数组')
+  }
+}
+
+const iconFile = path.join(ROOT, 'assets', 'icon-180.png')
+if (!existsSync(iconFile)) {
+  fail('F7', 'assets/icon-180.png 不存在（市场条目 icon 引用此路径）')
+} else {
+  const size = pngSize(iconFile)
+  if (size === undefined) fail('F8', 'assets/icon-180.png 不是 PNG')
+  else if (size.width !== size.height) fail('F9', `市场图标应为正方形，当前 ${size.width}×${size.height}`)
+}
+
+const svgFile = path.join(ROOT, 'docs', 'assets', 'architecture.svg')
+if (!existsSync(svgFile)) fail('F10', 'docs/assets/architecture.svg 不存在（README 图片源）')
+
+// README 里的 CDN 图片必须指向仓库内真实存在的文件，否则图静默变空白
+for (const readme of ['README.md', 'README.en.md']) {
+  const text = readFileSync(path.join(ROOT, readme), 'utf8')
+  for (const match of text.matchAll(/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^@]+@[^/]+\/([^)\s]+)/g)) {
+    const rel = decodeURIComponent(match[1])
+    if (!existsSync(path.join(ROOT, rel))) fail('F11', `${readme} 引用的 CDN 文件在仓库中不存在：${rel}`)
+  }
+}
+
+// 发布产物必须真的被打进 npm 包
+for (const needed of ['assets', 'playbook']) {
+  const files = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).files ?? []
+  if (!files.includes(needed)) fail('F12', `package.json files 未包含 ${needed}/（发布包会缺发布产物或 playbook）`)
+}
+
 // ── E 开放词提示（仅警告） ────────────────────────────────────────────────
 const OPEN = ['等', '至少', '默认', '不限于', '可增删', '可按', '例如', '如：', '示范', '软上限']
 for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
@@ -98,7 +157,7 @@ for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
 // ── 输出 ──────────────────────────────────────────────────────────────────
 console.log('文档结构检查')
 for (const problem of problems) console.log(`  ✗ ${problem}`)
-if (problems.length === 0) console.log('  ✓ A 版本一致 / B 表格连续 / C 核心长度 / D 机制一致')
+if (problems.length === 0) console.log('  ✓ A 版本一致 / B 表格连续 / C 核心长度 / D 机制一致 / F 外部资源引用')
 if (warnings.length > 0) {
   console.log(`\n提示（不影响通过，共 ${warnings.length} 条，建议人工复核前 10 条）：`)
   for (const warning of warnings.slice(0, 10)) console.log(`  · ${warning}`)

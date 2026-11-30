@@ -4,6 +4,17 @@
 
 ## 插件包
 
+### 1.38.11
+
+- 新增 `scripts/check-docs.mjs` 的 **F 检查：外部资源引用**
+  - `screenshots.json`：文件必须存在、必须是栅格图、张数 1–8
+  - `assets/icon-180.png`：存在、PNG、正方形（市场条目 icon 指向此处，改名即 404）
+  - `docs/assets/architecture.svg`：存在（README 图片源）
+  - README（中/英）里的 jsDelivr 图片必须指向仓库内真实文件
+  - `package.json` 的 `files` 必须包含 `assets` 与 `playbook`
+- 新增 `assets/README.md`：写明两个 assets 目录的分工（`docs/assets/` = 图源，`assets/` = 被外部引用的发布产物）与改图流程、禁止随意改名
+- 起因：根 `assets/` 与 `docs/assets/` 同名不同职责，容易被当成重复目录清理/改名，而市场条目与 `screenshots.json` 都直接引用路径
+
 ### 1.38.10
 
 - 架构图同步到规程 v1.28（原图停留在 v1.27 之前的概念）：
