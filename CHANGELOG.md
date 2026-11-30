@@ -4,6 +4,14 @@
 
 ## 插件包
 
+### 1.38.13
+
+- **彻底修 GitHub 显示旧架构图**：README 图片从 `@main?...` 改为钉到不可变标签 **`@playbook-v1.28`**
+  - 为什么 `?v=` 不够：jsDelivr 的 `@main` 在各边缘缓存不同步（本地取到新图、GitHub camo 取到旧图），换 query 仍可能命中旧缓存
+  - 标签 `playbook-v1.28` 已在远端创建（指向含新 SVG 的提交），jsDelivr 对标签解析为固定提交，永不漂移
+- `check-docs` 的 F 检查升级：**F13** 架构图 URL 必须钉到 `@playbook-v<文档版本>`；**F14** 标签与文档版本不一致；**F15** 标签内 SVG 与当前文件不一致（改图后忘打标签）；**F16** 本地缺标签
+- 流程固化：以后改架构图 = 改 SVG → 重渲染 → 打 `playbook-v<新版本>` 标签 → 更新 README 引用 → `npm run check`
+
 ### 1.38.12
 
 - **修 GitHub 页面显示旧架构图**：README 的图片 URL 加版本参数 `?v=v1.28`

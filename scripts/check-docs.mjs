@@ -14,6 +14,7 @@
  *
  * 退出码 0 = A–D 全过（E 只是提示）。
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -131,15 +132,33 @@ if (!existsSync(svgFile)) fail('F10', 'docs/assets/architecture.svg 不存在（
 for (const readme of ['README.md', 'README.en.md']) {
   const text = readFileSync(path.join(ROOT, readme), 'utf8')
   for (const match of text.matchAll(/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^@]+@[^/]+\/([^)\s]+)/g)) {
+    const full = match[0]
     const raw = match[1]
     const [pathPart, query] = raw.split('?')
     const rel = decodeURIComponent(pathPart)
     if (!existsSync(path.join(ROOT, rel))) fail('F11', `${readme} 引用的 CDN 文件在仓库中不存在：${rel}`)
     if (pathPart.endsWith('architecture.svg')) {
+      // GitHub 的 camo 按完整 URL 缓存；@main 会被 jsDelivr 边缘节点缓存成不同年代的版本
+      // （实测：本地取到新图、camo 取到旧图）。唯一可靠的是钉到不可变 ref：
+      //   .../@playbook-v<文档版本>/docs/assets/architecture.svg
       const want = titleVersion ?? ''
-      const got = new URLSearchParams(query ?? '').get('v')
-      if (got !== want) {
-        fail('F13', `${readme} 的架构图 URL 需带 ?v=${want}（当前 ${got ?? '缺失'}）——否则 GitHub camo 会一直显示旧图；改过 SVG 就要更新此版本号`)
+      const tag = /@(playbook-v[\d.]+)\//.exec(full)?.[1]
+      if (tag === undefined) {
+        fail('F13', `${readme} 的架构图 URL 必须钉到不可变标签 @playbook-v${want.replace(/^v/, '')}（当前不是）——@main 会被 jsDelivr 边缘缓存，GitHub camo 可能长期显示旧图`)
+      } else {
+        if (tag !== `playbook-${want}`) {
+          fail('F14', `${readme} 的架构图标签是 ${tag}，但文档版本是 ${want}（应为 playbook-${want}）`)
+        }
+        // 标签必须存在且其 SVG 与当前工作区一致，否则图与文档脱节
+        try {
+          const tagged = execFileSync('git', ['show', `${tag}:docs/assets/architecture.svg`], { cwd: ROOT, encoding: 'utf8' })
+          const current = readFileSync(path.join(ROOT, 'docs', 'assets', 'architecture.svg'), 'utf8')
+          if (tagged !== current) {
+            fail('F15', `标签 ${tag} 里的 architecture.svg 与当前文件不一致——改图后要新建 playbook-${want} 标签`)
+          }
+        } catch {
+          fail('F16', `本地找不到标签 ${tag}（先 git fetch --tags，或创建该标签）`)
+        }
       }
     }
   }
