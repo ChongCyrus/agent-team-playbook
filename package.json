@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.38.8",
+  "version": "1.38.9",
   "description": "DeepSeek Harness plugin that installs a self-evolving multi-agent collaboration protocol: a charter that turns feedback into obstacle removal, adjustment and codification, executed through triage tiers, a six-stage pipeline with audit gates, and an experience library, plus an /atp command and web / native dsh-go panels that settle file collisions item by item with atomic install and rollback.",
   "type": "module",
   "license": "MIT",
