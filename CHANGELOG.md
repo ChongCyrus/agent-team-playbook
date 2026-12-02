@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.39.0
+
+**中文**
+
+- 英文 README 现在配英文版架构图（以前是中文图配英文说明，割裂）
+- 架构图修正：自反馈进化环的回流箭头方向原来不对，现在顺着流向指向起点
+- 文档补齐了一节：「执行中发现做法不合适，可以当场改流程」的许可与边界
+- 「目的实现」的举例改得更开放（不再让读者以为只有那几项）
+
+**English**
+
+- The English README now ships its own English architecture diagram (it used to pair an English text with a Chinese image)
+- Diagram fix: the feedback-loop arrow now points along the flow back to the start
+- New section: permission and guardrails for changing the process mid-work when evidence says so
+- The "delivering the goal" examples no longer read as an exhaustive list
+
 ### 1.38.15
 
 - 架构图修正：自反馈进化环的「度量回流」箭头原来**竖直向上**（路径末段切线垂直），

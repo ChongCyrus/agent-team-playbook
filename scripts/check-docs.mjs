@@ -177,6 +177,48 @@ for (const needed of ['assets', 'playbook']) {
   if (!files.includes(needed)) fail('F12', `package.json files 未包含 ${needed}/（发布包会缺发布产物或 playbook）`)
 }
 
+// ── G 对外文案（Release / 市场条目 / 仓库描述）──────────────────────────────
+// 规则见 docs/RELEASE-TEMPLATE.md：面向使用者、先中文后英文、禁内部术语。
+// 这里只做能机械判定的部分——真正的读者视角仍需人过一遍。
+const INTERNAL_TERMS = [
+  'S0–S6', 'S0-S6', 'S1-B', 'S4 审计', 'S5 真机', '任务书', '任务板',
+  'Lead 独占', '队友', '分册', '评审四问', '实时自反馈控制', '铁律',
+  'docs/workflow', 'AGENTS.md §', '本轮审计', '升档',
+]
+function checkPublicText(label, text) {
+  if (text === undefined || text === null || String(text).trim() === '') {
+    fail('G1', `${label} 为空`)
+    return
+  }
+  const body = String(text)
+  const hits = INTERNAL_TERMS.filter((term) => body.includes(term))
+  if (hits.length > 0) {
+    fail('G2', `${label} 出现内部术语（读者是使用者，不是开发者）：${hits.join(' / ')}`)
+  }
+  if (body.length < 20) fail('G3', `${label} 过短，无法让读者判断这是什么`)
+}
+
+// 仓库描述的镜像文件（供检查使用；改 GitHub 仓库描述时同步这里）
+const repoDescFile = path.join(ROOT, 'docs', 'repo-description.json')
+if (existsSync(repoDescFile)) {
+  const desc = JSON.parse(readFileSync(repoDescFile, 'utf8'))
+  checkPublicText('docs/repo-description.json → zh', desc.zh)
+  checkPublicText('docs/repo-description.json → en', desc.en)
+  // 先中后英在 JSON 里体现为 zh 在 en 之前（对象键顺序即书写顺序）
+  const keys = Object.keys(desc)
+  if (keys.indexOf('zh') > keys.indexOf('en')) fail('G4', 'docs/repo-description.json 必须 zh 在 en 之前')
+} else {
+  fail('G5', 'docs/repo-description.json 缺失（GitHub 仓库描述的事实源）')
+}
+
+// README 首段：不能一上来就讲内部流程
+for (const readme of ['README.md', 'README.en.md']) {
+  const text = readFileSync(path.join(ROOT, readme), 'utf8')
+  const head = text.split('\n').slice(0, 30).join('\n')
+  const hits = ['S0–S6', '任务书', '分册', '铁律'].filter((term) => head.includes(term))
+  if (hits.length > 0) fail('G6', `${readme} 开头 30 行出现内部术语：${hits.join(' / ')}（读者第一眼要看到"它能帮我做什么"）`)
+}
+
 // ── E 开放词提示（仅警告） ────────────────────────────────────────────────
 const OPEN = ['等', '至少', '默认', '不限于', '可增删', '可按', '例如', '如：', '示范', '软上限']
 for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
@@ -194,7 +236,7 @@ for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
 // ── 输出 ──────────────────────────────────────────────────────────────────
 console.log('文档结构检查')
 for (const problem of problems) console.log(`  ✗ ${problem}`)
-if (problems.length === 0) console.log('  ✓ A 版本一致 / B 表格连续 / C 核心长度 / D 机制一致 / F 外部资源引用')
+if (problems.length === 0) console.log('  ✓ A 版本一致 / B 表格连续 / C 核心长度 / D 机制一致 / F 外部资源引用 / G 对外文案')
 if (warnings.length > 0) {
   console.log(`\n提示（不影响通过，共 ${warnings.length} 条，建议人工复核前 10 条）：`)
   for (const warning of warnings.slice(0, 10)) console.log(`  · ${warning}`)

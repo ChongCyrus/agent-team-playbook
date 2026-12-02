@@ -27,6 +27,7 @@ const CHECK = process.argv.includes('--check')
 const SOURCES = [
   'AGENTS.md',
   'docs/assets/architecture.svg',
+  'docs/assets/architecture.en.svg',
 ]
 
 /** 需要同步的源目录（递归取其中所有 .md），保持目录结构。 */
