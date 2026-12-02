@@ -4,6 +4,16 @@
 
 ## 插件包
 
+### 1.39.2
+
+**中文**
+
+- 记录了两项对外展示的决定，避免以后反复讨论：npm 页面保持中文 README（顶部有英文链接）、架构图按语言分两份
+
+**English**
+
+- Two display decisions recorded so they are not re-litigated: the npm page keeps the Chinese README (with an English link at the top), and architecture diagrams are maintained per language
+
 ### 1.39.1
 
 **中文**

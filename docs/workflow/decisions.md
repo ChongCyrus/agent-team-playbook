@@ -19,4 +19,28 @@
 
 ## 记录
 
-（暂无——本文件在首次出现不可逆决策或流程变更时开始记录。）
+### 2026-12-02 · npm 页面只放中文 README
+
+- **背景/证据**：npm 只渲染 package 的单个 `readme` 字段，取根 `README.md`（中文）。
+  英文读者在 npmjs.com 看到的是中文说明，但顶部有 `[English](README.en.md)` 链接可跳到 GitHub 英文版。
+- **选项**：
+  1. 保持现状——npm 显示中文，零维护；
+  2. `prepack` 时生成"中文+英文拼接"的 npm 专用 README——npm 页面中英都有，但要新增生成脚本、
+     并保证生成物与两份源 README 同步（否则又是一处漂移源）。
+- **决定**：**保持现状**（用户 2026-12-02 确认）。理由：npm 本来就是开发者渠道，中英切换链接可用；
+  为页面语言引入第三条 README 副本，维护成本高于收益。
+- **影响面**：`README.md` / `README.en.md` / `package.json` 的 `readme`（隐式取根 README）；
+  npm 页面语言、npm 包内 `playbook/` 两份文档不受影响。
+- **回退方式**：若后续确有英文用户反馈，再加 `prepack` 生成脚本，无需撤销任何现有内容。
+- **验证**：npm `dsh-agent-team-playbook` 页面显示中文 README 且首屏有 `[English](README.en.md)` 链接。
+
+### 2026-12-02 · 架构图按语言分两份，README 各引各的
+
+- **背景/证据**：英文 README 曾引用中文版 SVG，出现"英文说明配中文图"；英文标签比中文宽，
+  直接复用中文版会溢出。
+- **决定**：维护 `docs/assets/architecture.svg`（中文）与 `architecture.en.svg`（英文）两份，
+  同布局、标签各自语言、按英文长度重排字号；门禁加 **F17**（README 与图语言必须一致）。
+- **影响面**：改图需同时改两份并各渲染一张展示图；`screenshots.json` 收录两张（市场展示中英）。
+- **回退方式**：若只要一种语言，删掉一份 SVG 并让两份 README 指向同一张，同时移除 F17。
+- **验证**：`npm run check` 的 F17 通过；GitHub 与 npm 页面各显示对应语言版本。
+
