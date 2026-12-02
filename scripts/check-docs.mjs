@@ -123,8 +123,19 @@ if (!existsSync(iconFile)) {
   else if (size.width !== size.height) fail('F9', `市场图标应为正方形，当前 ${size.width}×${size.height}`)
 }
 
-const svgFile = path.join(ROOT, 'docs', 'assets', 'architecture.svg')
-if (!existsSync(svgFile)) fail('F10', 'docs/assets/architecture.svg 不存在（README 图片源）')
+for (const [label, rel] of [['中文', 'docs/assets/architecture.svg'], ['英文', 'docs/assets/architecture.en.svg']]) {
+  if (!existsSync(path.join(ROOT, rel))) fail('F10', `${rel} 不存在（${label} README 图片源）`)
+}
+// 语言必须各配各的图：英文 README 引英文图，中文 README 引中文图
+const expectByReadme = { 'README.md': 'architecture.svg', 'README.en.md': 'architecture.en.svg' }
+for (const [readme, expected] of Object.entries(expectByReadme)) {
+  const text = readFileSync(path.join(ROOT, readme), 'utf8')
+  const refs = [...text.matchAll(/cdn\.jsdelivr\.net\/gh\/[^)\s]*\/(architecture[\w.-]*\.svg)/g)].map((m) => m[1])
+  if (refs.length === 0) fail('F17', `${readme} 没有引用架构图`)
+  for (const ref of refs) {
+    if (ref !== expected) fail('F17', `${readme} 引用了 ${ref}，应为 ${expected}（语言与图必须一致）`)
+  }
+}
 
 // README 里的 CDN 图片必须指向仓库内真实存在的文件，否则图静默变空白
 // 且图片 URL 必须带 ?v=<当前文档版本>：GitHub 的 camo 按完整 URL 缓存，

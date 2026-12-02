@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.39.1
+
+**中文**
+
+- 英文 README 现在有专门的英文版架构图（`docs/assets/architecture.en.svg`），不再是中文图配英文说明
+- 市场详情页会同时展示中英两张架构图
+- 改图的检查更严了：中英文 README 各引自己语言的图，引错会被拦下
+
+**English**
+
+- The English README now has its own English architecture diagram (`docs/assets/architecture.en.svg`) instead of pairing English text with a Chinese image
+- The marketplace detail page shows both the Chinese and English diagrams
+- Stricter image checks: each README must reference its own language's diagram
+
 ### 1.39.0
 
 **中文**
