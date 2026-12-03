@@ -230,6 +230,15 @@ if (pkgJson.description !== undefined && /[\u4e00-\u9fa5]/.test(pkgJson.descript
   fail('G7', 'package.json description 应为英文（npm 页面主语言；中文描述放在 README 与 repo-description.json）')
 }
 
+// CHANGELOG 最新一条（用户会在 GitHub / npm 上读到）同样是外语文案
+const changelogText = readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')
+const latestBlock = /\n### ([^\n]+)\n([\s\S]*?)(?=\n### |\n## |$)/.exec(changelogText)
+if (latestBlock === null) {
+  fail('G8', 'CHANGELOG.md 里找不到形如「### <版本>」的最新版本块')
+} else {
+  checkPublicText(`CHANGELOG.md → ${latestBlock[1].trim()}`, latestBlock[2])
+}
+
 // README 首段：不能一上来就讲内部流程
 for (const readme of ['README.md', 'README.en.md']) {
   const text = readFileSync(path.join(ROOT, readme), 'utf8')

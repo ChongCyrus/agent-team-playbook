@@ -75,8 +75,8 @@ npm run sync && npm run check
 npm publish --access public
 # 6. 建 GitHub Release（tag = vX.Y.Z），正文**按 docs/RELEASE-TEMPLATE.md 写**：
 #    面向使用者、先中文后英文、先说"对用户有什么用"
-# 7. 改了仓库描述的话，同步到 GitHub
-node scripts/sync-repo-description.mjs
+# 7. 改了仓库描述的话，同步到 GitHub（需要 GITHUB_TOKEN；只比对用 --check）
+GITHUB_TOKEN=... npm run sync:desc
 ```
 
 > **对外文案模板**：`docs/RELEASE-TEMPLATE.md`（Release / 市场条目 / 更新说明都适用）。
