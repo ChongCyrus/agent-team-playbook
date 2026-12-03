@@ -4,6 +4,16 @@
 
 ## 插件包
 
+### 1.39.4
+
+**中文**
+
+- 评审的五问里，每一问「看什么」原来写得像穷举清单，现在标明是**举例**——实际评审范围不限于列出的那几句
+
+**English**
+
+- The "what to look at" hints under the five review questions were listed in a way that read like an exhaustive list; they are now marked as **examples** — the actual scope of review is not limited to them
+
 ### 1.39.3
 
 **中文**
