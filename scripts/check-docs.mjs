@@ -9,7 +9,7 @@
  *   A 版本一致：AGENTS.md 标题 / 09 尾注 / 09 变更记录最后一行 三者版本相同
  *   B 表格连续：表格中间不能空行（会导致渲染断裂）
  *   C 核心长度：AGENTS.md ≤ 8000 字符
- *   D 机制一致：评审四问含「完整性」、复盘三问口径统一、扫描层叫法统一
+ *   D 机制一致：评审五问含「完整性/可维护性」、复盘三问口径统一、扫描层叫法统一
  *   E 开放词提示（仅警告）：顿号列表 ≥3 项却无「等/至少/默认/不限于/可增删」——人工复核
  *
  * 退出码 0 = A–D 全过（E 只是提示）。
@@ -74,9 +74,10 @@ if (coreChars > 8000) fail('C1', `AGENTS.md 已 ${coreChars} 字符，超过 8k 
 
 // ── D 机制一致 ────────────────────────────────────────────────────────────
 const reviewQuestions = volumes.get('03-流水线.md') ?? ''
-if (!/[评審]审四问|评审四问/.test(reviewQuestions)) fail('D1', '03 缺少「评审四问」')
+if (!/评审五问/.test(reviewQuestions)) fail('D1', '03 缺少「评审五问」')
+if (!/可维护性/.test(reviewQuestions)) fail('D1b', '03 的评审问题里缺少「可维护性」')
 if ((volumes.get('06-协作细则.md') ?? '').includes('审可行性/合理性/优越性') && !(volumes.get('06-协作细则.md') ?? '').includes('完整性')) {
-  fail('D2', '06 Lead 评审仍是旧三问（缺完整性），应统一为评审四问')
+  fail('D2', '06 Lead 评审仍是旧三问（缺完整性/可维护性），应统一为评审五问')
 }
 const retro07 = volumes.get('07-用户交互与度量.md') ?? ''
 if (/复盘/.test(retro07) && !/最慢/.test(retro07)) fail('D3', '07 复盘三问未与核心/03 对齐（缺「最慢」）')
@@ -193,7 +194,7 @@ for (const needed of ['assets', 'playbook']) {
 // 这里只做能机械判定的部分——真正的读者视角仍需人过一遍。
 const INTERNAL_TERMS = [
   'S0–S6', 'S0-S6', 'S1-B', 'S4 审计', 'S5 真机', '任务书', '任务板',
-  'Lead 独占', '队友', '分册', '评审四问', '实时自反馈控制', '铁律',
+  'Lead 独占', '队友', '分册', '评审五问', '评审四问', '实时自反馈控制', '铁律',
   'docs/workflow', 'AGENTS.md §', '本轮审计', '升档',
 ]
 function checkPublicText(label, text) {

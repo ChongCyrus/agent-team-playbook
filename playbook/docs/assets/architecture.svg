@@ -150,12 +150,13 @@
   <!-- S2 -->
   <rect x="424" y="598" width="140" height="140" rx="9" fill="#f3f8fd" stroke="#9dbfdd"/>
   <text x="438" y="620" font-size="12.5" font-weight="700" fill="#14375c">S2 · 评审打磨</text>
-  <text x="438" y="640" font-size="9.8" fill="#4a637c">四问：</text>
-  <text x="438" y="657" font-size="9.6" fill="#274259">· 可行性</text>
-  <text x="438" y="673" font-size="9.6" fill="#274259">· 合理性</text>
-  <text x="438" y="689" font-size="9.6" font-weight="700" fill="#a8442a">· 完整性</text>
-  <text x="438" y="705" font-size="9.6" fill="#274259">· 优越性</text>
-  <text x="438" y="727" font-size="9" fill="#8a9bad">红队：找方案怎么失败</text>
+  <text x="438" y="638" font-size="9" fill="#4a637c">五问（由粗到细）：</text>
+  <text x="438" y="653" font-size="9.2" fill="#274259">· 可行性</text>
+  <text x="438" y="668" font-size="9.2" fill="#274259">· 合理性</text>
+  <text x="438" y="683" font-size="9.2" font-weight="700" fill="#a8442a">· 完整性</text>
+  <text x="438" y="698" font-size="9.2" font-weight="700" fill="#a8442a">· 可维护性</text>
+  <text x="438" y="713" font-size="9.2" fill="#274259">· 优越性</text>
+  <text x="438" y="730" font-size="8.6" fill="#8a9bad">红队：找方案怎么失败</text>
 
   <!-- S3 -->
   <rect x="580" y="598" width="140" height="140" rx="9" fill="#f3f8fd" stroke="#9dbfdd"/>

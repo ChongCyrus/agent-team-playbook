@@ -58,14 +58,14 @@ docs/workflow/practices/      经验与做法库（按问题类型组织）
 1. **总纲：反馈驱动** —— 过程中不断获取反馈，按实际反馈做障碍消除/减弱、调整、优化改进；对象同时包括「项目本身」与「工作流本身」；先策划，再执行。
 2. **流程档位** —— 快速（单点可逆，15–30 分钟）/ 标准（常规功能与修复，半天）/ 严格（数据、支付、安全、不可逆，1–2 天）。升档触发：动数据、改对外契约、触共享文件、同一处两次修不好、新增依赖、真机失败原因不明。
 3. **反馈三类** —— 负面定根因消除；正向提炼放大（写进模板/检查项/测试）；优化方向评估价值与成本。
-4. **六阶段流水线** —— S0 目标与验收 → S1 调查与策划 → S2 评审四问 → S3 实现 → S4 审计（全面系统 + 追根因，问题按高/中/低分级）→ S5 CI/CD 门禁与真机验证（可并行，判定为 AND）→ S6 复盘固化。S4/S5 也可并行。
+4. **六阶段流水线** —— S0 目标与验收 → S1 调查与策划 → S2 评审五问 → S3 实现 → S4 审计（全面系统 + 追根因，问题按高/中/低分级）→ S5 CI/CD 门禁与真机验证（可并行，判定为 AND）→ S6 复盘固化。S4/S5 也可并行。
 5. **经验要落地** —— 按使用频率分流到核心条款 / 分册 / 经验库，每条必须写「已固化到」具体位置。
 
 细则见 [`AGENTS.md`](AGENTS.md) 与其 §8 索引；架构图见下。
 
 ## 架构总览
 
-![架构总览](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@playbook-v1.30/docs/assets/architecture.svg)
+![架构总览](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@playbook-v1.31/docs/assets/architecture.svg)
 
 > 图片走 jsDelivr CDN（GitHub raw 在国内常不可达，npm 也不解析相对路径）。文件本体在 [`docs/assets/architecture.svg`](docs/assets/architecture.svg)。
 
@@ -89,7 +89,7 @@ dsh plugin --profile web add dsh-agent-team-playbook
 
 | 命令 | 作用 |
 |---|---|
-| `/atp` | 规程摘要（档位、四问、收尾三问）+ 安装方式 |
+| `/atp` | 规程摘要（档位、五问、收尾三问）+ 安装方式 |
 | `/atp core` | 输出核心全文，读完即在本轮按它协作 |
 | `/atp paths` | 各分册的绝对路径，按需查阅 |
 | `/atp install` | 把 playbook 原子安装进当前工作区 |

@@ -4,6 +4,26 @@
 
 ## 插件包
 
+### 1.39.3
+
+**中文**
+
+- **方案评审多了一问：可维护性。** 通过评审不只看"能不能做、做得对不对、有没有漏"，还要看"以后好不好改"——分层是否清楚、职责是否交叉、日后加功能要动多少地方
+- **评审和审计都改成"由粗到细"**：先看整体结构和设计，再看模块与接口，最后再看具体实现与细节；避免一上来逐行抠代码，却漏掉结构上的大问题
+- **策划阶段就要定结构**：整体分层、职责边界、模块接口、数据流，以及日后扩展的成本，都在写方案时定下来；结构不系统的方案会在评审被打回
+- **审计清单的两处澄清**：
+  - 「不做范围外的事」不再和「必要的完善与防御性」冲突——后者属于交付基线，本来不算多做
+  - 「代码卫生」扩成「结构与可维护性」，明确要求日后增改的牵连面小
+
+**English**
+
+- **Review gains a fifth question: maintainability.** Passing review is not only "can it be built, is it designed well, is anything missing" but "will it be pleasant to change later" — clear layering, no crossed responsibilities, small blast radius for future work
+- **Review and audit now go coarse to fine**: overall structure and design first, then modules and interfaces, then implementation and details — so a structural mess is not hidden behind line-by-line reading
+- **Planning must settle the structure**: layering, responsibility boundaries, module interfaces, data flow and future extension cost are decided when writing the plan; a structurally unsound plan is sent back at review
+- **Two clarifications in the audit checklist**:
+  - "No out-of-scope work" no longer conflicts with "necessary polish and defensiveness" — the latter is part of the delivery baseline
+  - "Code hygiene" becomes "structure and maintainability", explicitly requiring a small blast radius for future changes
+
 ### 1.39.2
 
 **中文**

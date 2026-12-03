@@ -58,14 +58,14 @@ Design rule: **the core file only does three things — state principles, give q
 1. **Charter: feedback-driven** — keep collecting feedback while working, then remove or weaken obstacles, adjust and improve according to it; the object includes both *the project* and *the workflow itself*; plan first, then execute.
 2. **Flow tiers** — Quick (single point, reversible, 15–30 min) / Standard (regular features and fixes, half a day) / Strict (data, payments, security, irreversible, 1–2 days). Escalate on: touching data, changing an external contract, touching shared files, failing twice in the same place, adding a dependency, unexplained real-device failure.
 3. **Three kinds of feedback** — negative: find the root cause and remove it; positive: distil and amplify (into templates, checklist items, tests); direction: weigh value against cost.
-4. **Six-stage pipeline** — S0 goal and acceptance → S1 investigation and planning → S2 review (four questions) → S3 implementation → S4 audit (systematic + root cause, issues graded high/medium/low) → S5 CI gate and real-device verification (parallel, AND-joined) → S6 retro and codification.
+4. **Six-stage pipeline** — S0 goal and acceptance → S1 investigation and planning → S2 review (five questions) → S3 implementation → S4 audit (systematic + root cause, issues graded high/medium/low) → S5 CI gate and real-device verification (parallel, AND-joined) → S6 retro and codification.
 5. **Experience must land** — route by frequency into core clauses / volumes / experience library; every entry must name *where it was codified*.
 
 Details live in [`AGENTS.md`](AGENTS.md) and its §8 index.
 
 ## Architecture
 
-![Architecture](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@playbook-v1.30/docs/assets/architecture.en.svg)
+![Architecture](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@playbook-v1.31/docs/assets/architecture.en.svg)
 
 > Served through the jsDelivr CDN: raw.githubusercontent is often unreachable from mainland China, and npm does not resolve relative image paths. The file itself is [`docs/assets/architecture.en.svg`](docs/assets/architecture.en.svg).
 
@@ -89,7 +89,7 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 
 | Command | Purpose |
 |---|---|
-| `/atp` | Protocol summary (tiers, four review questions, three retro questions) plus install options |
+| `/atp` | Protocol summary (tiers, five review questions, three retro questions) plus install options |
 | `/atp core` | Print the full core text and follow it for the current turn |
 | `/atp paths` | Absolute paths of the volumes, to read on demand |
 | `/atp install` | Install the playbook into the current workspace, atomically |
