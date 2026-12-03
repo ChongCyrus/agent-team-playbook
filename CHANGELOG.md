@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.39.5
+
+**中文**
+
+- **任务书多了两栏必填**：结构设计（分层与职责边界、模块划分、数据流）和扩展与维护成本（日后加功能要动哪里、牵连面多大）。以前评审要求"看结构"，但任务书里没地方写，评审时容易只能看代码
+- 审计摘要里补上「由粗到细」：先整体结构与设计，再模块接口，最后实现细节——避免一上来逐行读代码而漏掉结构性问题
+- 仓库描述改成自动同步：改一处文件就能同步到 GitHub，避免两边说法不一致
+
+**English**
+
+- **The task brief gains two required sections**: structural design (layering, responsibility boundaries, module split, data flow) and extension/maintenance cost (what future work would touch, how wide the blast radius is). Review used to ask for structure while the brief had nowhere to record it
+- The audit summary now says "coarse to fine": overall structure and design first, then modules and interfaces, then implementation details
+- The repository description is now synced from one file, so GitHub and this repo cannot drift apart
+
 ### 1.39.4
 
 **中文**

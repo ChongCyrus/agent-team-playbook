@@ -223,6 +223,13 @@ if (existsSync(repoDescFile)) {
   fail('G5', 'docs/repo-description.json 缺失（GitHub 仓库描述的事实源）')
 }
 
+// package.json description：npm 页面标题下第一行，同样面向使用者
+const pkgJson = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+checkPublicText('package.json → description', pkgJson.description)
+if (pkgJson.description !== undefined && /[\u4e00-\u9fa5]/.test(pkgJson.description)) {
+  fail('G7', 'package.json description 应为英文（npm 页面主语言；中文描述放在 README 与 repo-description.json）')
+}
+
 // README 首段：不能一上来就讲内部流程
 for (const readme of ['README.md', 'README.en.md']) {
   const text = readFileSync(path.join(ROOT, readme), 'utf8')

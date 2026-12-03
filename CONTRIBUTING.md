@@ -73,8 +73,15 @@ npm run sync && npm run check
 # 4. 提交推送
 # 5. 发布（prepublishOnly 自动跑自检）
 npm publish --access public
-# 6. 建 GitHub Release（tag = vX.Y.Z），正文写本次变更
+# 6. 建 GitHub Release（tag = vX.Y.Z），正文**按 docs/RELEASE-TEMPLATE.md 写**：
+#    面向使用者、先中文后英文、先说"对用户有什么用"
+# 7. 改了仓库描述的话，同步到 GitHub
+node scripts/sync-repo-description.mjs
 ```
+
+> **对外文案模板**：`docs/RELEASE-TEMPLATE.md`（Release / 市场条目 / 更新说明都适用）。
+> 核心三条：面向使用者（不出现分册编号、S0–S6、任务书等内部术语）；先中文后英文；
+> 第一段让非开发者看懂"解决什么问题"。`npm run check` 的 G 检查会拦下可机械判定的违规。
 
 npm 令牌不入库：放在仓库外的 `.secrets/`，用临时 `--userconfig` 文件传入并立刻销毁。
 
@@ -140,4 +147,6 @@ node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" . --load   # 视图能�
 - [ ] `cordis.patch.yml` 注释与实际命令一致
 - [ ] `engines.dsh` 与实测运行时相符
 - [ ] README 面向用户的描述仍然准确（改过行为就要改 README）
+- [ ] **发布文案按 `docs/RELEASE-TEMPLATE.md` 写**：面向使用者、先中文后英文、第一段说清"解决什么问题"
+- [ ] 若改了仓库描述：`node scripts/sync-repo-description.mjs`（否则 GitHub 侧还是旧的）
 - [ ] **对外描述（README 首段 / 市场条目）先讲总纲再讲机制**——只写"档位/流水线/门禁"会让读者以为这是流程官僚；必须点出「反馈驱动的自我进化环」才是核心，机制只是执行细则
