@@ -268,10 +268,37 @@ for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
   })
 }
 
+// ── H 口径一致（防止"改了规则没改引用"的失真）────────────────────────────────
+// 教训：v1.41-1.45 期间多次出现「规则已删，但 /atp 摘要、README 数字还在说旧话」。
+// H1 尺寸声明：文档里写的"约 Nk 字符"必须和核心实际字符数对得上（±15%）。
+// H2 已废弃机制：当前模型里不存在的词，不得出现在面向用户/产品代码里（历史记录除外）。
+const sizeClaims = []
+for (const rel of ['README.md', 'README.en.md', 'lib/index.js', 'bin/cli.mjs']) {
+  const text = readFileSync(path.join(ROOT, rel), 'utf8')
+  // 只认「约 Nk 字符 / ~Nk chars」这类**声明**，不把「≤8k 字符」这种上限当声明
+  for (const m of text.matchAll(/约\s*([\d.]+)\s*k\s*字符|~\s*([\d.]+)\s*k\s*chars/g)) {
+    const value = Number(m[1] ?? m[2]) * 1000
+    sizeClaims.push({ rel, value })
+  }
+}
+for (const claim of sizeClaims) {
+  if (Math.abs(claim.value - coreChars) / coreChars > 0.15) {
+    fail('H1', `${claim.rel} 写着约 ${claim.value / 1000}k 字符，但核心实际是 ${coreChars} 字符（差 >15%）`)
+  }
+}
+
+const RETIRED = ['档位', '定档', '升档', '降档', '快速档', '标准档', '严格档', '回流深度', '强度分级']
+for (const rel of ['AGENTS.md', 'README.md', 'README.en.md', 'lib/index.js', 'bin/cli.mjs', 'client.js']) {
+  const text = readFileSync(path.join(ROOT, rel), 'utf8')
+  for (const word of RETIRED) {
+    if (text.includes(word)) fail('H2', `${rel} 仍出现已废弃的说法「${word}」——当前模型是「事件 → 任务 → 调度器」`)
+  }
+}
+
 // ── 输出 ──────────────────────────────────────────────────────────────────
 console.log('文档结构检查')
 for (const problem of problems) console.log(`  ✗ ${problem}`)
-if (problems.length === 0) console.log('  ✓ A 版本一致 / B 表格连续 / C 核心长度 / D 机制一致 / F 外部资源引用 / G 对外文案')
+if (problems.length === 0) console.log('  ✓ A 版本一致 / B 表格连续 / C 核心长度 / D 机制一致 / F 外部资源引用 / G 对外文案 / H 口径一致')
 if (warnings.length > 0) {
   console.log(`\n提示（不影响通过，共 ${warnings.length} 条，建议人工复核前 10 条）：`)
   for (const warning of warnings.slice(0, 10)) console.log(`  · ${warning}`)
