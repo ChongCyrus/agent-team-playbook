@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.39.12
+
+**中文**
+
+- **说清了「规模」到底有什么用**：它是一套预先配好的「要做哪些步骤 + 检查多深 + 验证多广 + 大概多久」，选一个就等于一次选定这套要求，不用每个任务重新商量做多深
+- 它的价值在于三件事：让决策变简单、让所有人对"标准"有共同预期、以及发现风险变高时能自动知道自己该补哪些步骤
+- 文档里也明确写了：它不负责决定"从哪一步开始、回哪一步"，那部分只看调度表
+
+**English**
+
+- **Explained what the size tier is actually for**: it is a pre-packed set of "which steps to do + how deep to review + how broadly to verify + roughly how long", so picking one settles all of that at once instead of re-negotiating depth per task
+- Its value is threefold: simpler decisions, a shared expectation of what "standard" means, and an automatic list of what to add when risk turns out higher
+- The docs now also state clearly that it does **not** decide which stage to start from or return to; that is the scheduling table's job
+
 ### 1.39.11
 
 **中文**
