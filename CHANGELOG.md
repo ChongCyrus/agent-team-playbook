@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.39.8
+
+**中文**
+
+- **时间到点不再"自动截断"**：时间盒是开场约定，到点先问你「继续做完 / 延长多少 / 先交付」，把选择权留给你，而不是默默记一笔就交付
+- **审计问题先分级、再决定怎么处理**：以前写着"发现问题就回到实现改"，和后面的分级规则矛盾；现在先判定等级，再选「本轮修 / 下一轮 / 放弃」，中等问题会先给你建议、由你确认
+- **「回流最多一层」不再意味着"发现了也不修"**：同一交付目标内的高等级问题并入当前任务一起修，其余登记到下一轮，交付时必须列出未决项
+- **任务记录更完整**：每条任务带上档位、父任务与来源、断点，可以沿父子关系一路追溯；长任务会留进展快照，中断后能接着做
+- 术语澄清：「能构建就触发 CI」——只要能构建就跑，不要求功能做完，看到的是早期的编译/检查问题
+
+**English**
+
+- **The timebox no longer cuts work off by itself**: it is an opening agreement; when it is reached, you are asked "finish it / extend / deliver now" instead of the work being silently wrapped up
+- **Audit findings are graded before anything else happens**: it used to say "go back and fix" while a grading rule said otherwise; now the grade decides between fix-now / next-round / accept, and medium findings come with a recommendation for you to confirm
+- **"One level of rework" no longer means "found but unfixed"**: high-severity findings inside the same goal are fixed in the current task, the rest are logged for the next round, and open items must be listed at delivery
+- **Task records are more complete**: each task carries its tier, parent, source and resume point, so it can be traced up the parent chain; long tasks keep progress snapshots so work can be resumed
+- Clearer wording: "trigger CI as soon as it builds" — the code only needs to build, not be finished; what you get is early feedback on compile and static checks
+
 ### 1.39.7
 
 **中文**
