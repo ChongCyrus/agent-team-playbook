@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.39.10
+
+**中文**
+
+- **消除了"两张表都能决定用哪档"的歧义**：现在分工明确——一张表说明「每个档位要求什么」（必做项、可简化、审计强度、时间盒），另一张表是「调度总表」，说明「哪个任务走哪一档、然后去哪、结果记在哪」。只有后者能决定定档，前者的场景列只是举例
+- 三处都写明了这个分工和「以谁为准」，避免读者拿两边互相打架
+
+**English**
+
+- **Removed the ambiguity of "two tables both decide the tier"**: one table now says what each tier requires (what's mandatory, what can be simplified, audit depth, timebox); the other is the scheduling table, saying which task goes to which tier, where it goes next, and where the result is recorded. Only the latter decides the tier; the scenario column in the former is just an example
+- All three places state this division and which one prevails, so the two can't be read as conflicting
+
 ### 1.39.9
 
 **中文**
