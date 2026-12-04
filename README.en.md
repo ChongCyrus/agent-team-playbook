@@ -61,6 +61,8 @@ Design rule: **the core file only does three things — state principles, give q
 4. **Six-stage pipeline** — S0 goal and acceptance → S1 investigation and planning → S2 review (five questions) → S3 implementation → S4 audit (systematic + root cause, issues graded high/medium/low) → S5 CI gate and real-device verification (parallel, AND-joined) → S6 retro and codification.
 5. **Experience must land** — route by frequency into core clauses / volumes / experience library; every entry must name *where it was codified*.
 
+> **All of the above are defaults, not mandatory process**: adapt, trim or deviate for your project; if a mechanism itself is a poor fit, change it — the rules keep evolving from feedback (that is part of the self-evolution loop).
+
 Details live in [`AGENTS.md`](AGENTS.md) and its §8 index.
 
 ## Architecture

@@ -237,7 +237,7 @@
 
   <!-- ============ 底部 ============ -->
   <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
-  <text x="58" y="880" font-size="11.6" font-weight="700" fill="#12243a">调度器 · 事件 → 任务 → 安排（唯一调度入口）</text>
+  <text x="58" y="880" font-size="10.6" font-weight="700" fill="#12243a">调度器 · 事件 → 任务 → 安排（唯一入口 · 默认非强制）</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
   <text x="70" y="909" font-size="10.5" font-weight="700" fill="#1f5c3d">① 事件 · 触发点</text>
