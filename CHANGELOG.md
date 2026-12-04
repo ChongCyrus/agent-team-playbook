@@ -4,6 +4,30 @@
 
 ## 插件包
 
+### 1.40.0
+
+**中文**
+
+- **工作方式整体重整：不再预先给任务分类，改成「事件 → 任务 → 调度器」**
+  - 事件（新需求、检查发现的问题、验证失败、复盘结论、卡住的地方）不等于工作，事件先变成任务
+  - 每个任务先过调度器，由它给出安排：从哪一步开始、覆盖哪些步骤、检查多深、验证多广、给多长时间
+  - 安排怎么定：**最小够用 + 风险加码**——动数据、改对外承诺、碰共享文件、同一处两次没修好、加新依赖、原因不明，都自动加严；但质量底线不可裁（验收逐条、必要完善、检查全面、有证据）
+- **这套机制是「默认」，不是强制**：发现不合适可以自行变通，只要求三件事——想清楚、写明为什么偏离和影响、不裁质量底线；机制本身也可以改
+- **新增跨轮交接与中断续做**：任务能沿父子关系追溯；状态变化留「时间｜完成项｜下一步｜风险」快照，长任务另留策划手稿，中断后能接着做
+- **没有自动检查的项目也有替代验证**（脚本 / 清单 / 真实路径回放），不会因为缺 CI 就跳过验证
+- 修掉了几处自相矛盾，例如"发现问题一律回到实现改"与分级规则冲突、"必须清零才能交付"与"时间到点可以先交付"冲突
+
+**English**
+
+- **Reworked how work is organised: no pre-set task classes — instead "event → task → scheduler"**
+  - Events (new requests, findings from checks, failed verification, retro conclusions, blockers) are not work; they turn into tasks
+  - Every task first goes through the scheduler, which produces a plan: where to start, which steps to cover, how deep to check, how broadly to verify, and a timebox
+  - How the plan is set: **smallest sufficient + risk add-ons** — touching data, changing promises to others, touching shared files, failing twice in the same place, adding a dependency, or an unknown cause all make it stricter; the quality floor never gets cut (acceptance item by item, necessary hardening, thorough checks, evidence)
+- **The mechanism is a default, not a mandate**: deviate when it does not fit — just think it through, write down why and what it affects, and keep the quality floor; the mechanism itself can also be changed
+- **New: hand-over and resume** — tasks are traceable up their parent chain; state changes leave a "time | done | next | risk" snapshot, long tasks also keep a planning note, so work can resume after a break
+- **Projects without automated checks get an equivalent verification** (scripts / checklist / replaying the real path); missing CI never means skipping verification
+- Fixed several self-contradictions, e.g. "findings always go back to implementation" vs the grading rule, and "must be cleared before delivery" vs "you may deliver when the timebox is reached"
+
 ### 1.39.12
 
 **中文**
