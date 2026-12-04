@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.40.2
+
+**中文**
+
+- **新增一个默认习惯：记时间**。关键命令与脚本的耗时、每条任务的实际用时（含等待与返工），都默认记下来，回填到任务清单与复盘
+- 目的：让「多久算合理」有数据支撑——校准时间盒、发现慢环节（构建 / 测试 / 安装 / 上传）、判断某个成员的任务是不是被等待拖长了
+- **纪律**：不编数字——没测就写「未测」，估的标「估」；只做同类任务之间的趋势比较，不做绝对值考核
+- 另外：任务清单新增「实际用时」一列；复盘固定加一项「时间账目」
+
+**English**
+
+- **New default habit: track time** — durations of key commands/scripts and of each task (including waiting and rework) are recorded and fed back into the task list and the retro
+- Why: makes "how long is reasonable" data-backed — calibrate timeboxes, find slow steps (build / test / install / upload), and tell whether a member's task was dragged by waiting
+- **Discipline**: no invented numbers — write "not measured" when unmeasured, mark estimates as estimates; compare trends within similar tasks only, never grade absolutes
+- Also: the task list gains an "actual time" column, and the retro always includes a "time account" item
+
 ### 1.40.1
 
 **中文**
