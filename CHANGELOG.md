@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.40.1
+
+**中文**
+
+- **「安排」多了一行速记格式**：`从哪步开始→到哪步结束 | 检查多深 | 验证多广 | 多久 | 什么情况下重排`——写在任务清单里可以横向对比，复盘时也好统计
+- **英文架构图修了几处表述问题**（箭头写成连字符、一句语法不通的说明、终止条件的断行、编号与中文版不一致），现在中英两版结构完全对齐
+- 自检清单写明了新增的口径校验：文档里"约多少字符"的说法要和实际一致，已废弃的旧说法不得再出现在文档和产品文案里
+- 写作约定：举例统一用「如：」，避免"列了一串但读者不知道是不是穷举"
+
+**English**
+
+- **Plan shorthand added**: `start→end | review depth | verification breadth | timebox | when to re-plan` — comparable across tasks and easy to count in retros
+- **English diagram wording fixed** (a hyphenated arrow, one ungrammatical line, a badly wrapped stop condition, numbering not matching the Chinese version); both diagrams now line up structurally
+- The pre-release checklist now spells out the new consistency checks: "about Nk chars" claims must match reality, and retired phrasings must not reappear in docs or product copy
+- Writing convention: examples always use "如：" ("e.g.") so a list is never mistaken for an exhaustive one
+
 ### 1.40.0
 
 **中文**
