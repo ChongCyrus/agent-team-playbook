@@ -4,6 +4,16 @@
 
 ## 插件包
 
+### 1.39.7
+
+**中文**
+
+- 把「边做边跑 CI」这条规则按阶段说清楚：**实现阶段**讲"什么时候开始跑"，**审计阶段**补了一句"审计不用等 CI"，**验证阶段**讲"怎么判定"。以前它整段写在实现阶段，读者容易以为审计要等 CI 跑完
+
+**English**
+
+- Clarified the "start CI early" rule by stage: **implementation** says *when to start it*, **audit** now says *audit does not wait for it*, and **verification** says *how the verdict combines*. It used to live entirely in implementation, which read as if audit had to wait for CI
+
 ### 1.39.6
 
 **中文**

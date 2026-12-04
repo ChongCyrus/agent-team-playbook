@@ -65,7 +65,7 @@ docs/workflow/practices/      经验与做法库（按问题类型组织）
 
 ## 架构总览
 
-![架构总览](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@playbook-v1.33/docs/assets/architecture.svg)
+![架构总览](https://cdn.jsdelivr.net/gh/ChongCyrus/agent-team-playbook@playbook-v1.34/docs/assets/architecture.svg)
 
 > 图片走 jsDelivr CDN（GitHub raw 在国内常不可达，npm 也不解析相对路径）。文件本体在 [`docs/assets/architecture.svg`](docs/assets/architecture.svg)。
 
