@@ -170,7 +170,10 @@ for (const readme of ['README.md', 'README.en.md']) {
           const tagged = execFileSync('git', ['show', `${tag}:docs/assets/architecture.svg`], { cwd: ROOT, encoding: 'utf8' })
           const current = readFileSync(path.join(ROOT, 'docs', 'assets', 'architecture.svg'), 'utf8')
           if (tagged !== current) {
-            fail('F15', `标签 ${tag} 里的 architecture.svg 与当前文件不一致——改图后要新建 playbook-${want} 标签`)
+            const msg = `标签 ${tag} 里的 architecture.svg 与当前文件不一致——架构图已改但尚未发布新标签（发布时打 playbook-${want} 并更新 README）`
+            // 平时只提示（日常提交推送不发布）；发布前由 ATP_STRICT_IMAGE=1 强制
+            if (process.env.ATP_STRICT_IMAGE === '1') fail('F15', msg)
+            else warnings.push(`F15 ${msg}`)
           }
         } catch {
           // 提交时标签还不可能存在（tag 只能指向已存在的提交）：

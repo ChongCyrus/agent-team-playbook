@@ -70,7 +70,7 @@
 
   <rect x="58" y="310" width="300" height="56" rx="9" fill="#e9f2fb" stroke="#a8c8e4"/>
   <text x="72" y="331" font-size="12" font-weight="700" fill="#14375c">AGENTS.md · resident core</text>
-  <text x="72" y="350" font-size="9" fill="#3f5a75">Charter / rules / tiers / index</text>
+  <text x="72" y="350" font-size="9" fill="#3f5a75">Charter / rules / event-task-scheduler</text>
   <text x="72" y="361" font-size="8.8" fill="#7b90a6">≤8k chars (soft cap, adjustable)</text>
 
   <rect x="58" y="376" width="300" height="56" rx="9" fill="#f1f7fd" stroke="#c2d8ea"/>
@@ -106,7 +106,7 @@
 
   <rect x="830" y="310" width="176" height="104" rx="9" fill="#fff9e8" stroke="#e3c96b"/>
   <text x="844" y="330" font-size="11.2" font-weight="700" fill="#7a5716">Lead · keeps team moving</text>
-  <text x="844" y="350" font-size="8.8" fill="#5c4a20">Sets goal / tier / team</text>
+  <text x="844" y="350" font-size="8.8" fill="#5c4a20">Sets goal / plan / team</text>
   <text x="844" y="366" font-size="8.8" fill="#5c4a20">Reviews / critical path</text>
   <text x="844" y="382" font-size="8.8" fill="#5c4a20">Clears blockers / gates</text>
   <text x="844" y="398" font-size="8.8" fill="#5c4a20">Retrospectives / shares</text>
@@ -126,7 +126,7 @@
   <!-- ============ 流水线 ============ -->
   <rect x="40" y="536" width="1160" height="296" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="561" font-size="13.4" font-weight="700" fill="#12243a">Six-stage pipeline　S0 – S6</text>
-  <text x="58" y="579" font-size="8.2" fill="#6b7f96">Enter: goal + testable acceptance / tier + timebox / roles + scopes　·　Exit: self-check + evidence + follow-ups　·　Mid-work re-plan allowed (re-run CI and device checks)</text>
+  <text x="58" y="579" font-size="8.2" fill="#6b7f96">Enter: goal + testable acceptance / plan + timebox / roles + scopes　·　Exit: self-check + evidence + follow-ups　·　Mid-work re-plan allowed (re-run CI and device checks)</text>
 
   <!-- S0 -->
   <rect x="58" y="598" width="150" height="140" rx="9" fill="#f3f8fd" stroke="#9dbfdd"/>
@@ -237,22 +237,22 @@
 
   <!-- ============ 底部 ============ -->
   <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
-  <text x="58" y="880" font-size="10.2" font-weight="700" fill="#12243a">Tiers · by risk, not by impatience · every task gets a tier first</text>
+  <text x="58" y="880" font-size="10.2" font-weight="700" fill="#12243a">Scheduler · event → task → plan (single entry)</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
-  <text x="70" y="909" font-size="11" font-weight="700" fill="#1f5c3d">Quick · 15–30 min</text>
-  <text x="70" y="928" font-size="8.8" fill="#2c5a44">Reversible · self-review · minimal repro</text>
-  <text x="70" y="946" font-size="8.8" fill="#8a5a2b">Fixes still get a minimum look</text>
+  <text x="70" y="909" font-size="10" font-weight="700" fill="#1f5c3d">1 Event / trigger</text>
+  <text x="70" y="928" font-size="8.6" fill="#2c5a44">user / audit / verify / retro</text>
+  <text x="70" y="946" font-size="8.8" fill="#8a5a2b">an event is not work</text>
 
   <rect x="236" y="890" width="168" height="66" rx="8" fill="#e9f2fb" stroke="#a8c8e4"/>
-  <text x="248" y="909" font-size="11" font-weight="700" fill="#14375c">Standard · half a day</text>
-  <text x="248" y="928" font-size="9" fill="#33526e">S0–S6 · source review + short tests</text>
-  <text x="248" y="946" font-size="8.8" fill="#4a637c">Cross-audit when teammates exist</text>
+  <text x="248" y="909" font-size="10" font-weight="700" fill="#14375c">2 Task</text>
+  <text x="248" y="928" font-size="8.6" fill="#33526e">smallest schedulable unit</text>
+  <text x="248" y="946" font-size="8.6" fill="#4a637c">independently accepted</text>
 
   <rect x="414" y="890" width="168" height="66" rx="8" fill="#fdf6e8" stroke="#e3c96b"/>
-  <text x="426" y="909" font-size="11" font-weight="700" fill="#7a5716">Strict · 1–2 days per sub-task</text>
-  <text x="426" y="928" font-size="8.8" fill="#5c4a20">Full pipeline + red team + double audit</text>
-  <text x="426" y="946" font-size="9" fill="#5c4a20">+ failure paths + rollback drill</text>
+  <text x="426" y="909" font-size="10" font-weight="700" fill="#7a5716">3 Scheduler → plan</text>
+  <text x="426" y="928" font-size="8.6" fill="#5c4a20">entry / scope / audit / verify</text>
+  <text x="426" y="946" font-size="8.6" fill="#5c4a20">smallest sufficient + risk</text>
 
   <rect x="608" y="856" width="592" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="626" y="880" font-size="10.6" font-weight="700" fill="#12243a">"Delivering the goal": seven common dimensions · missing one means half-done (not exhaustive)</text>

@@ -32,7 +32,7 @@ This repository turns those lessons into clauses, templates and checklists.
 ## Structure
 
 ```
-AGENTS.md                     resident core (<=8k chars): charter, iron rules, tier table, hard clauses, index
+AGENTS.md                     resident core (<=8k chars): charter, iron rules, event→task→scheduler, hard clauses, index
 docs/workflow/rules/          detail volumes, read on demand (9 of them)
 docs/workflow/practices/      experience library, organised by problem type
 ```
@@ -44,7 +44,7 @@ Design rule: **the core file only does three things — state principles, give q
 | # | Contents |
 |---|---|
 | 01 | Charter in detail |
-| 02 | Efficiency and tiering |
+| 02 | Scheduling and pacing |
 | 03 | Pipeline S0–S6 (incl. S1 investigation, S4 severity and reflow), audit checklist, incident aftermath |
 | 04 | Task brief template |
 | 05 | Task board |
@@ -56,7 +56,7 @@ Design rule: **the core file only does three things — state principles, give q
 ## Core mechanics
 
 1. **Charter: feedback-driven** — keep collecting feedback while working, then remove or weaken obstacles, adjust and improve according to it; the object includes both *the project* and *the workflow itself*; plan first, then execute.
-2. **Flow tiers** — Quick (single point, reversible, 15–30 min) / Standard (regular features and fixes, half a day) / Strict (data, payments, security, irreversible, 1–2 days). Escalate on: touching data, changing an external contract, touching shared files, failing twice in the same place, adding a dependency, unexplained real-device failure.
+2. **Event → task → scheduler** — events (user, audit, failed verification, retro, blocker) are not work; they spawn tasks, and **every task goes through the scheduler** first. It decides the *plan*: which stage to enter, which stages to cover, how deep to audit, how broadly to verify, and the timebox. Principle: **smallest sufficient plan + risk add-ons** (touching data, breaking a contract, shared files, failing twice in the same place, new dependency, unknown cause → the plan must be stricter).
 3. **Three kinds of feedback** — negative: find the root cause and remove it; positive: distil and amplify (into templates, checklist items, tests); direction: weigh value against cost.
 4. **Six-stage pipeline** — S0 goal and acceptance → S1 investigation and planning → S2 review (five questions) → S3 implementation → S4 audit (systematic + root cause, issues graded high/medium/low) → S5 CI gate and real-device verification (parallel, AND-joined) → S6 retro and codification.
 5. **Experience must land** — route by frequency into core clauses / volumes / experience library; every entry must name *where it was codified*.
@@ -75,7 +75,7 @@ One picture: the **self-feedback evolution loop** (top, the highest principle) �
 
 **Fits**: multi-file changes, parallel teammates, data or release risk, work handed across rounds.
 
-**Does not fit**: one-off scripts and exploratory spikes — use the Quick tier and do not add process for its own sake.
+**Does not fit**: one-off scripts and exploratory spikes — use the smallest sufficient plan and do not add process for its own sake.
 
 ## Install
 
@@ -89,7 +89,7 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 
 | Command | Purpose |
 |---|---|
-| `/atp` | Protocol summary (tiers, five review questions, three retro questions) plus install options |
+| `/atp` | Protocol summary (scheduling, five review questions, three retro questions) plus install options |
 | `/atp core` | Print the full core text and follow it for the current turn |
 | `/atp paths` | Absolute paths of the volumes, to read on demand |
 | `/atp install` | Install the playbook into the current workspace, atomically |

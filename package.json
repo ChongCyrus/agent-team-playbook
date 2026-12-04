@@ -57,7 +57,7 @@
     "smoke": "node scripts/smoke-install.mjs",
     "smoke:pack": "node scripts/smoke-install.mjs --pack",
     "prepack": "node scripts/sync-playbook.mjs",
-    "prepublishOnly": "node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
+    "prepublishOnly": "ATP_STRICT_IMAGE=1 node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
     "check:dshgo": "node scripts/check-dshgo.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "hooks:install": "node scripts/install-hooks.mjs",

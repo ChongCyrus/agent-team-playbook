@@ -70,7 +70,7 @@
 
   <rect x="58" y="310" width="300" height="56" rx="9" fill="#e9f2fb" stroke="#a8c8e4"/>
   <text x="72" y="331" font-size="12" font-weight="700" fill="#14375c">AGENTS.md · 常驻核心</text>
-  <text x="72" y="350" font-size="10.5" fill="#3f5a75">总纲 / 铁律 / 档位 / 硬条款 / 索引</text>
+  <text x="72" y="350" font-size="10.5" fill="#3f5a75">总纲 / 铁律 / 事件→任务→调度 / 硬条款</text>
   <text x="72" y="361" font-size="9.5" fill="#7b90a6">目标 ≤8k 字符（默认上限，可调）</text>
 
   <rect x="58" y="376" width="300" height="56" rx="9" fill="#f1f7fd" stroke="#c2d8ea"/>
@@ -106,7 +106,7 @@
 
   <rect x="830" y="310" width="176" height="104" rx="9" fill="#fff9e8" stroke="#e3c96b"/>
   <text x="844" y="330" font-size="12" font-weight="700" fill="#7a5716">Lead · 让团队跑顺</text>
-  <text x="844" y="350" font-size="10" fill="#5c4a20">翻译目标 / 定档 / 组队</text>
+  <text x="844" y="350" font-size="10" fill="#5c4a20">翻译目标 / 调度 / 组队</text>
   <text x="844" y="366" font-size="10" fill="#5c4a20">评审裁决 / 压关键路径</text>
   <text x="844" y="382" font-size="10" fill="#5c4a20">扫阻塞 / 守质量门</text>
   <text x="844" y="398" font-size="10" fill="#5c4a20">复盘进化 / 信息不藏</text>
@@ -126,7 +126,7 @@
   <!-- ============ 流水线 ============ -->
   <rect x="40" y="536" width="1160" height="296" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="561" font-size="14.5" font-weight="700" fill="#12243a">六阶段流水线　S0 – S6</text>
-  <text x="58" y="579" font-size="10" fill="#6b7f96">进入：开场声明（目标+可测验收 / 档位+时间盒 / 分工与写范围）　·　退出：目的达成自评 + 证据 + 遗留　·　执行中可再策划（改动后 A/B 须对新版本重跑）</text>
+  <text x="58" y="579" font-size="10" fill="#6b7f96">进入：开场声明（目标+可测验收 / 调度安排+时间盒 / 分工与写范围）　·　退出：目的达成自评 + 证据 + 遗留　·　执行中可再策划（改动后 A/B 须对新版本重跑）</text>
 
   <!-- S0 -->
   <rect x="58" y="598" width="150" height="140" rx="9" fill="#f3f8fd" stroke="#9dbfdd"/>
@@ -237,22 +237,22 @@
 
   <!-- ============ 底部 ============ -->
   <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
-  <text x="58" y="880" font-size="11.6" font-weight="700" fill="#12243a">流程档位 · 按风险选，不按「想快点」选 · 一切任务先定档</text>
+  <text x="58" y="880" font-size="11.6" font-weight="700" fill="#12243a">调度器 · 事件 → 任务 → 安排（唯一调度入口）</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
-  <text x="70" y="909" font-size="11" font-weight="700" fill="#1f5c3d">快速 · 15–30 分钟</text>
-  <text x="70" y="928" font-size="9.5" fill="#2c5a44">单点可逆 · 自审 · 最小复现</text>
-  <text x="70" y="946" font-size="9" fill="#8a5a2b">修复型也要最小调查</text>
+  <text x="70" y="909" font-size="10.5" font-weight="700" fill="#1f5c3d">① 事件 · 触发点</text>
+  <text x="70" y="928" font-size="9.2" fill="#2c5a44">用户 / 审计 / 验证 / 复盘</text>
+  <text x="70" y="946" font-size="9" fill="#8a5a2b">事件 ≠ 工作</text>
 
   <rect x="236" y="890" width="168" height="66" rx="8" fill="#e9f2fb" stroke="#a8c8e4"/>
-  <text x="248" y="909" font-size="11" font-weight="700" fill="#14375c">标准 · 半天</text>
-  <text x="248" y="928" font-size="9.5" fill="#33526e">S0–S6 · 源码级 + 短测</text>
-  <text x="248" y="946" font-size="9" fill="#4a637c">有队友时交叉审计</text>
+  <text x="248" y="909" font-size="10.5" font-weight="700" fill="#14375c">② 任务</text>
+  <text x="248" y="928" font-size="9.2" fill="#33526e">最小可调度单元</text>
+  <text x="248" y="946" font-size="9" fill="#4a637c">可独立验收 · 可追踪</text>
 
   <rect x="414" y="890" width="168" height="66" rx="8" fill="#fdf6e8" stroke="#e3c96b"/>
-  <text x="426" y="909" font-size="11" font-weight="700" fill="#7a5716">严格 · 1–2 天/子任务</text>
-  <text x="426" y="928" font-size="9.5" fill="#5c4a20">全流程 + 红队 + 双重审计</text>
-  <text x="426" y="946" font-size="9" fill="#5c4a20">+ 异常路径 + 回退演练</text>
+  <text x="426" y="909" font-size="10.5" font-weight="700" fill="#7a5716">③ 调度器 → 安排</text>
+  <text x="426" y="928" font-size="9.2" fill="#5c4a20">入口·覆盖·审计·验证</text>
+  <text x="426" y="946" font-size="9" fill="#5c4a20">最小充分 + 风险加成</text>
 
   <rect x="608" y="856" width="592" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="626" y="880" font-size="13" font-weight="700" fill="#12243a">「目的实现」常见七项展开 · 缺一即为半成品（不限于此）</text>
