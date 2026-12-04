@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.39.11
+
+**中文**
+
+- **说清"规模"与"怎么走"是两个不同的东西**：一个任务同时带「规模（快速/标准/严格）」和「从哪一步开始、回哪一步」两个信息。它们不能合并——同样是"回到调查"，小 bug 用快速档、事故根因重查用严格档；同样是标准档，可能回去对齐需求、改方案，或修实现
+- **但两者只在同一处决定**：所有决定都走调度总表，不再出现"初始规模和后来改规模"两个入口；中途升级或降级也算一次调度，要留下依据，且升级后新增的必做项要补齐才算完成
+
+**English**
+
+- **Clarified that "how big" and "where it goes" are different things**: a task carries both a size (quick / standard / strict) and a route (which stage it enters or returns to). They cannot be merged — the same "back to investigation" can be quick for a small bug or strict for an incident root-cause hunt; the same standard-tier work may return to requirements, the plan, or the implementation
+- **But both are decided in one place**: every decision goes through the scheduling table, so there are no longer two entry points for "initial size" and "later resizing"; an upgrade or downgrade during work is itself a scheduling event that must record its reason, and newly required steps must be completed before it counts as done
+
 ### 1.39.10
 
 **中文**
