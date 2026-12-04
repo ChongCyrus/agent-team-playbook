@@ -158,8 +158,12 @@ for (const readme of ['README.md', 'README.en.md']) {
       if (tag === undefined) {
         fail('F13', `${readme} 的架构图 URL 必须钉到不可变标签 @playbook-v${want.replace(/^v/, '')}（当前不是）——@main 会被 jsDelivr 边缘缓存，GitHub camo 可能长期显示旧图`)
       } else {
-        if (tag !== `playbook-${want}`) {
-          fail('F14', `${readme} 的架构图标签是 ${tag}，但文档版本是 ${want}（应为 playbook-${want}）`)
+        // 发布节奏可与文档版本解耦：文档每次改都升版本，但标签只在**发布了图**时打。
+        // 因此只要求「标签不超前于文档版本」，图片是否与文档同步由 F15 保证。
+        const tagNum = Number((/playbook-v([\d.]+)/.exec(tag)?.[1] ?? '0').split('.')[1])
+        const wantNum = Number((/v([\d.]+)/.exec(want)?.[1] ?? '0').split('.')[1])
+        if (Number.isFinite(tagNum) && Number.isFinite(wantNum) && tagNum > wantNum) {
+          fail('F14', `${readme} 的架构图标签 ${tag} 超前于文档版本 ${want}——标签只能指向已发布的旧版本`)
         }
         // 标签必须存在且其 SVG 与当前工作区一致，否则图与文档脱节
         try {

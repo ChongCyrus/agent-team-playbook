@@ -71,7 +71,7 @@ npm run smoke -- --version 1.33.0     # 从 npm 装已发布版本，验证线�
 npm run sync && npm run check
 # 3. 升版本（package.json version 与 npm 一致）
 # 4. 提交推送
-# 5. 发布（prepublishOnly 自动跑自检）
+# 5. 发布（⚠ 需仓库所有者明确允许后才执行；默认只做第 1–4 步）
 npm publish --access public
 # 6. 建 GitHub Release（tag = vX.Y.Z），正文**按 docs/RELEASE-TEMPLATE.md 写**：
 #    面向使用者、先中文后英文、先说"对用户有什么用"
@@ -82,6 +82,14 @@ GITHUB_TOKEN=... npm run sync:desc
 > **对外文案模板**：`docs/RELEASE-TEMPLATE.md`（Release / 市场条目 / 更新说明都适用）。
 > 核心三条：面向使用者（不出现分册编号、S0–S6、任务书等内部术语）；先中文后英文；
 > 第一段让非开发者看懂"解决什么问题"。`npm run check` 的 G 检查会拦下可机械判定的违规。
+
+**发布纪律（重要）**：日常改动**只提交 + 推送，不自动发布**。`npm publish`、GitHub Release、
+以及任何对外可见的发布动作，都要等仓库所有者明确允许后再做。因此：
+
+- 文档可以每轮升版本并提交，**架构图标签只在真正发布时才打**（图没变就不用打新标签）；
+- `README` 里的架构图标签指向"最近一次已发布的标签"，**不必等于当前文档版本**；
+- `npm run check` 的 F14 只拦"标签超前于文档版本"，F15 仍强制"标签里的图 == 当前图"——
+  也就是说：**改了图却没打新标签，检查会失败**（那说明发布物和文档脱节，需要发布或回退）。
 
 npm 令牌不入库：放在仓库外的 `.secrets/`，用临时 `--userconfig` 文件传入并立刻销毁。
 
