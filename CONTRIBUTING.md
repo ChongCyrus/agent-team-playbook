@@ -157,4 +157,4 @@ node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" . --load   # 视图能�
 - [ ] README 面向用户的描述仍然准确（改过行为就要改 README）
 - [ ] **发布文案按 `docs/RELEASE-TEMPLATE.md` 写**：面向使用者、先中文后英文、第一段说清"解决什么问题"
 - [ ] 若改了仓库描述：`node scripts/sync-repo-description.mjs`（否则 GitHub 侧还是旧的）
-- [ ] **对外描述（README 首段 / 市场条目）先讲总纲再讲机制**——只写"档位/流水线/门禁"会让读者以为这是流程官僚；必须点出「反馈驱动的自我进化环」才是核心，机制只是执行细则
+- [ ] **对外描述（README 首段 / 市场条目）先讲总纲再讲机制**——只写"调度/流水线/门禁"会让读者以为这是流程官僚；必须点出「反馈驱动的自我进化环」才是核心，机制只是执行细则
