@@ -91,6 +91,10 @@ GITHUB_TOKEN=... npm run sync:desc
 - `npm run check` 的 F14 只拦"标签超前于文档版本"；F15 平时**只提示**"图已改、标签待发布"，
   但在 `prepublishOnly`（`ATP_STRICT_IMAGE=1`）下**强制**——也就是说发布时若图未同步到标签，发布会被拦下。
 
+**写作约定**：举例一律写「**如：**」或「（如…）」，不要裸列示例；封闭列举要标「不限于此 / 可按项目增删」。
+
+**市场条目**（`awesome-dsh-plugin`、`dshfind` 等）在外部仓库，改文案要另提 PR；本仓库只维护 `docs/repo-description.json` 这一个事实源并同步到 GitHub 描述。
+
 npm 令牌不入库：放在仓库外的 `.secrets/`，用临时 `--userconfig` 文件传入并立刻销毁。
 
 ## DSH 兼容范围
@@ -148,7 +152,11 @@ node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" . --load   # 视图能�
 
 ## 发布前检查清单
 
-- [ ] `npm run check`（playbook 与源文档一致）
+- [ ] `npm run check`（playbook 与源文档一致）——**含 A–H 组**
+  - **H1**：文档里「约 Nk 字符」的声明必须和核心实际字符对得上（±15%）
+  - **H2**：已废弃机制词（档位 / 定档 / 升档 / 降档 / 回流深度 / 强度分级）不得出现在核心、README、产品代码里
+  - 这两项专治"规则删了、引用没改"的失真，改规则时优先看它们
+- [ ] 改了架构图：`git tag -f playbook-v<文档版本>` → 更新 README 图标签 → 发布前 `ATP_STRICT_IMAGE=1 node scripts/check-docs.mjs` 必须过
 - [ ] `npm run smoke:pack` 通过
 - [ ] `npm run check:dshgo` 通过（原生按钮效果合法）
 - [ ] 版本号已升，CHANGELOG 已记
