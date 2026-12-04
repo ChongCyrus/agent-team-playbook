@@ -216,7 +216,7 @@
 
   <rect x="58" y="756" width="548" height="26" rx="6" fill="#fdf0ec" stroke="#e8b4a2"/>
   <rect x="58" y="756" width="5" height="26" rx="2" fill="#c0563b"/>
-  <text x="72" y="773" font-size="9.8" fill="#9a3a22">① 高等级（阻断/数据/安全/需求不满足）→ 本轮立即回 S3 修 → S4 复审</text>
+  <text x="72" y="773" font-size="9.1" fill="#9a3a22">① 高等级（阻断/数据/安全/需求不满足/交付基线未达）→ 本轮内修（按证据回 S3 / S1-B / S1 / S0）→ S4 复审</text>
   <rect x="612" y="759" width="88" height="20" rx="10" fill="#c0563b"/>
   <text x="656" y="773" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="700">深度上限 1</text>
 
@@ -237,7 +237,7 @@
 
   <!-- ============ 底部 ============ -->
   <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
-  <text x="58" y="880" font-size="13" font-weight="700" fill="#12243a">流程档位 · 按风险选，不按「想快点」选</text>
+  <text x="58" y="880" font-size="11.6" font-weight="700" fill="#12243a">流程档位 · 按风险选，不按「想快点」选 · 一切任务先定档</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
   <text x="70" y="909" font-size="11" font-weight="700" fill="#1f5c3d">快速 · 15–30 分钟</text>
@@ -262,5 +262,5 @@
   <text x="626" y="960" font-size="9.3" fill="#8a9bad">其余：优越（非凑合）· 健壮（不崩/不脏/失败能恢复或降级）· 完整（失败路径/回滚/验收逐条对应）· 完善（幂等/可诊断/可维护）</text>
 
   <!-- 图例 -->
-  <text x="620" y="996" text-anchor="middle" font-size="9.5" fill="#9aabbd">实线 = 阶段推进　　▪ 红虚线 = 高等级回流 S3　　▪ 橙虚线 = 中低等级出轮　　▪ 绿虚线 = 失败回环与度量回流</text>
+  <text x="620" y="996" text-anchor="middle" font-size="9.5" fill="#9aabbd">实线 = 阶段推进　　▪ 红虚线 = 高等级回流（多为 S3，也可能回 S1/S2/S0）　　▪ 橙虚线 = 中低等级出轮　　▪ 绿虚线 = 失败回环与度量回流</text>
 </svg>

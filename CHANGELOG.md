@@ -4,6 +4,36 @@
 
 ## 插件包
 
+### 1.39.9
+
+**中文**
+
+- **所有派生工作统一按「档位」调度**：不管是新需求、审计发现的问题、验证失败要返工、还是复盘留下的待办，都先判断规模与风险（快速 / 标准 / 严格），再按对应的检查深度执行——不再每个环节各有一套说法
+- **新增一张「统一调度总表」**：12 类来源各自该走哪一步、结果记在哪里，一张表看完
+- **方案文档多了一栏「档位与调度」**：开工前就写明规模、来源与所属任务，便于追溯
+- **修了 5 处互相矛盾的表述**，例如：审计发现问题"一律回到实现改"与分级规则冲突；"高等级问题必须清零才能交付"与"时间到点可以先交付"冲突；"只有高等级本轮修"与"中等问题可并入本轮"冲突
+- 架构图同步：档位标题写明「一切任务先定档」；高等级返工改为「按证据回到对应步骤」，不再固定回实现
+- **装到项目里后不再有"死链"**：原先核心开头的「全文备份 archive/…」指向只有本仓库才有的文件，已移除；只针对本仓库的维护说明也标注了可忽略
+- 装好的项目里**能直接找到架构图**（索引里加了入口，之前图装了却没被引用）
+- **时间到点必须问你**：交互条款里补上「继续做完 / 延长 / 先交付」的询问要求，与流水线的约定对齐
+- 审计清单顺序调整为与「由粗到细」一致（目标 → 结构 → 数据/契约/安全 → 实现细节/性能）
+- 明确「新增向后兼容的接口」留在标准档，「破坏既有契约」才升严格档
+- 提供了一张可直接照抄的「任务表」表头（任务、规模、负责人、进度、证据）
+
+**English**
+
+- **All derived work is scheduled by the same tiers**: new requests, audit findings, rework after a failed verification, and follow-ups from a retrospective all start by judging size and risk (quick / standard / strict) and then follow that tier's depth — instead of each stage having its own version of the rule
+- **New "scheduling table"**: 12 sources, each with the step it goes to and where the result is recorded
+- **The plan document gains a "tier & scheduling" section**: size, origin and parent task are written down before work starts
+- **Five self-contradictions fixed**, e.g. "audit findings always go back to implementation" conflicting with the grading rule; "high-severity issues must be cleared before delivery" conflicting with "you may deliver when the timebox is reached"; "only high-severity items are fixed this round" conflicting with "medium items may join this round"
+- Diagrams updated: the tier box now says every task gets a tier first, and high-severity rework says "back to the stage the evidence points at" instead of always back to implementation
+- **No more broken links after installing**: the opening line pointed at `archive/…` files that only exist in this repository; it is gone, and repository-only maintenance notes are marked as ignorable
+- **The diagram is reachable in an installed project** (the index now points at it; before, the files shipped but nothing referenced them)
+- **Asking you when the timebox is reached** is now also in the interaction rules, matching the pipeline rule
+- The audit checklist is ordered to match "coarse to fine" (goal → structure → data/contract/security → implementation details/performance)
+- Clarified that adding a backward-compatible interface stays in the standard tier, while breaking an existing contract escalates to strict
+- The task board ships a copy-pasteable header row
+
 ### 1.39.8
 
 **中文**

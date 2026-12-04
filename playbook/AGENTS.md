@@ -1,6 +1,6 @@
-# AGENTS.md（常驻核心 · v1.35）
+# AGENTS.md（常驻核心 · v1.36）
 
-> **定位**：团队（Lead + 队友）共享的最高工作约定。本文件是**常驻最小集**；展开细则在 `docs/workflow/rules/`，按下文 §8 索引按需查阅。全文备份：`archive/AGENTS-v1.7-full.md`（拆分前最新全文）、`archive/AGENTS-v1.5-full.md`（更早快照）。
+> **定位**：团队（Lead + 队友）共享的最高工作约定。本文件是**常驻最小集**；展开细则在 `docs/workflow/rules/`，按下文 §8 索引按需查阅。
 > **同源关系**：分册是本文件的展开解释，不是另一套规则。**原则与速查以本文件为准；细则细节以分册为准**——摘要与细则不一致时，以细则为真，并立即修正本文件。
 > **总量受控**：本文件目标 **≤8k 字符（默认上限，可按实际需要调整）**；新增内容优先写进分册；分册单节 ≤12 条文字条款（软上限，超出考虑拆分）。
 
@@ -100,7 +100,7 @@
 
 ```
 docs/workflow/tasks/<id>-<slug>.md   # 任务书
-docs/workflow/board.md               # 任务板（无协作任务系统时；Lead 独占写）
+docs/workflow/board.md               # 任务板（无协作任务系统时；Lead 独占写；含档位、调用栈、断点）
 docs/workflow/feedback/<日期>.md     # 反馈登记（按人分节追加）
 docs/workflow/audit/<id>.md          # 审计结论与问题清单
 docs/workflow/decisions.md           # 决策记录（Lead 独占写）
@@ -128,10 +128,13 @@ docs/workflow/practices/             # 经验与做法库（按问题类型组�
 | 复盘、改进规则 | `docs/workflow/rules/01-总纲细则.md` + `docs/workflow/rules/07-用户交互与度量.md` |
 | 换 harness / 查版本历史 | `docs/workflow/rules/09-环境适配与变更记录.md`（§10 环境适配 / §11 变更记录） |
 | 查反模式清单、速查卡 | `docs/workflow/rules/08-反模式与速查.md` |
+| 想快速建立全局认知（一张图） | `docs/assets/architecture.svg`（中文）/ `docs/assets/architecture.en.svg`（English） |
 
 **索引是"条件必达"，不是"可选参考"**：触发条件一旦出现，先读再动手；跳过必须在收尾时写明理由。
 
 ## 9. 维护：写/改本文件前先分流（按使用占比判断）
+
+> 本节是**本仓库自身的文档维护约定**（版本快照、`archive/` 归档等）；安装到其它项目时可忽略。
 
 **先估「使用占比」，再决定写在哪**。判据是出现频率，**不是**「有没有用不到的场合」：
 
