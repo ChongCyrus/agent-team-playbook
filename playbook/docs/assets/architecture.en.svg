@@ -218,7 +218,7 @@
   <rect x="58" y="756" width="5" height="26" rx="2" fill="#c0563b"/>
   <text x="72" y="773" font-size="8.4" fill="#9a3a22">① High (blocking / data / security / baseline unmet) → fix this round (S3, S1-B, S1 or S0 by evidence) → re-audit</text>
   <rect x="612" y="759" width="88" height="20" rx="10" fill="#c0563b"/>
-  <text x="656" y="773" font-size="8.2" fill="#ffffff" text-anchor="middle" font-weight="700">depth cap 1</text>
+  <text x="656" y="773" font-size="8.2" fill="#ffffff" text-anchor="middle" font-weight="700">three options</text>
 
   <rect x="712" y="756" width="470" height="26" rx="6" fill="#fdf6e8" stroke="#e8cf95"/>
   <rect x="712" y="756" width="5" height="26" rx="2" fill="#b8862b"/>

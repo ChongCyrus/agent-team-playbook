@@ -218,7 +218,7 @@
   <rect x="58" y="756" width="5" height="26" rx="2" fill="#c0563b"/>
   <text x="72" y="773" font-size="9.1" fill="#9a3a22">① 高等级（阻断/数据/安全/需求不满足/交付基线未达）→ 本轮内修（按证据回 S3 / S1-B / S1 / S0）→ S4 复审</text>
   <rect x="612" y="759" width="88" height="20" rx="10" fill="#c0563b"/>
-  <text x="656" y="773" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="700">深度上限 1</text>
+  <text x="656" y="773" font-size="9.2" fill="#ffffff" text-anchor="middle" font-weight="700">三种处置</text>
 
   <rect x="712" y="756" width="470" height="26" rx="6" fill="#fdf6e8" stroke="#e8cf95"/>
   <rect x="712" y="756" width="5" height="26" rx="2" fill="#b8862b"/>
