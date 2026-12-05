@@ -4,6 +4,26 @@
 
 ## 插件包
 
+### 1.43.3
+
+**中文**
+
+- **修掉 user 注入的上下文膨胀（1.43.2 里引入的回归）**：1.43.2 为了修"每个 step 插一条"改成"每回合一条"，
+  但实测连续 3 轮后上下文从 3k 字符涨到 34k —— 每轮都多塞一份约 9.4k 字符的规程全文。
+  现在改成和 DSH 自带加载器同一语义：**同一份内容已经在会话上下文里就不再重复注入**；
+  上下文被压缩掉（历史里找不到）时会自动重新注入，不会永久丢失。实测 3 轮后上下文里只有 1 份规程。
+- 参数说明同步更正：user 模式不再是"每回合一条"，而是"已在上下文里就不重复"
+
+**English**
+
+- **Fixed context bloat from user-role injection (a regression introduced in 1.43.2)**: to stop the old
+  "one copy per step" behaviour, 1.43.2 switched to "one copy per turn" — but a real 3-turn run showed the
+  context growing from 3k to 34k characters, adding another ~9.4k-character playbook copy every turn.
+  It now matches DSH's built-in loader: **if identical content is already in the session context, it is not
+  injected again**; when compaction removes it from history, it is re-injected so it is never lost permanently.
+  After 3 real turns there is exactly one copy in context.
+- Help text corrected accordingly: user mode means "not repeated while already in context", not "one per turn"
+
 ### 1.43.2
 
 **中文**

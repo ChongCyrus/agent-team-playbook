@@ -116,6 +116,9 @@ UI 有两处：Web 面板（`client.js` 的 `ConfigSection`）与 dsh-go 原生�
 - **`agent/pre-step` 的 payload 是 `{ agent, messages, turn, step, signal }`，且 loop 在进 waterfall 之前
   已经把 `inbox.next-step` claim 清空**。所以「有没有注入过」不能看 inbox，要看 `payload.turn` / `payload.messages`。
 - 测试里模拟这些 payload 时要照真实形状写（含 `turn`、先把 inbox 清空）；否则假上下文会掩盖 bug。
+- **往上下文里注入内容要先查会话历史**：真实 `session` 有 `surface.nodes` + `eventAt()`，
+  内容已在上下文里就别重复塞（DSH 自带读取器 `dsh-agent-instructions` 就是这么去重的）。
+  否则每回合多塞一份约 9.4k 字符的规程，几轮就把上下文撑爆（实测 3 轮从 3k 涨到 34k）。
 
 **写作约定**：举例一律写「**如：**」或「（如…）」，不要裸列示例；封闭列举要标「不限于此 / 可按项目增删」。
 

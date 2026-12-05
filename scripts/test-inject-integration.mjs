@@ -69,19 +69,40 @@ const preStep = (handler, agent, position, next = async () => ({ kind: 'enter', 
   return handler({ agent, messages: claimed, ...position }, next)
 }
 
-/** 造一个 agent：inbox 按真实契约给出 nextStep/nextTurn 与 prepend。 */
-const makeAgent = (sink = []) => ({
-  id: 'sess-1',
-  session: { id: 'sess-1' },
-  inbox: {
-    nextStep: [],
-    nextTurn: [],
-    prepend(target, message) {
-      sink.push({ target, message })
-      this[target === 'next-step' ? 'nextStep' : 'nextTurn'].unshift(message)
+/**
+ * 造一个 agent：inbox 按真实契约；session 可选带历史 surface（默认不带 → 退化为"每个 agent 一次"）。
+ * @param {object[]} sink 注入记录
+ * @param {{ history?: boolean }} options history=true 时提供 session.surface.nodes / eventAt
+ */
+const makeAgent = (sink = [], options = {}) => {
+  const events = new Map()
+  const agent = {
+    id: 'sess-1',
+    session: { id: 'sess-1' },
+    inbox: {
+      nextStep: [],
+      nextTurn: [],
+      prepend(target, message) {
+        sink.push({ target, message })
+        this[target === 'next-step' ? 'nextStep' : 'nextTurn'].unshift(message)
+      },
     },
-  },
-})
+    _events: events,
+  }
+  if (options.history === true) {
+    agent.session.eventAt = (seq) => events.get(seq)
+    agent.session.surface = { nodes: [] }
+    agent._addHistory = (seq, message) => {
+      events.set(seq, { type: 'user/message', data: message })
+      agent.session.surface.nodes.push(seq)
+    }
+    agent._compact = () => {
+      events.clear()
+      agent.session.surface.nodes.length = 0
+    }
+  }
+  return agent
+}
 
 // ── off 模式：什么都不做 ──────────────────────────────────────────────
 await t('off 模式不挂载（不干扰内置加载器）', async () => {
@@ -203,19 +224,53 @@ await t('user 模式：同一回合多个 step 只注入一次（真机契约）
   assert.equal(injected.length, 1, `同一回合 3 个 step 应只注入 1 次，实际 ${injected.length}`)
 })
 
-await t('user 模式：下一回合再注入一次（与内置加载器同形态）', async () => {
+await t('没有历史 API 的主机：同一 agent 只注入一次（不随回合膨胀）', async () => {
   const ctx = makeCtx()
   await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
   const injected = []
   const agent = makeAgent(injected)
   const h = ctx._listeners.get('agent/pre-step')
-  // 第 1 回合有 2 个 step：第 2 个 step 会把注入的消息领走（真实实现如此）
-  await preStep(h, agent, { turn: 1, step: 1 })
-  await preStep(h, agent, { turn: 1, step: 2 })
-  assert.equal(injected.length, 1, '第 1 回合只该注入一次')
-  // 第 2 回合开始：inbox 已空 → 再注入一次
+  for (const turn of [1, 2, 3]) {
+    await preStep(h, agent, { turn, step: 1 })
+    await preStep(h, agent, { turn, step: 2 })
+  }
+  assert.equal(injected.length, 1, `3 个回合也只该注入 1 次（否则上下文线性膨胀），实际 ${injected.length}`)
+})
+
+await t('会话历史里已有同内容 → 不重复注入（与 DSH 自带加载器同语义）', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected, { history: true })
+  const h = ctx._listeners.get('agent/pre-step')
+  await preStep(h, agent, { turn: 1, step: 1 }) // 第 1 次注入
+  assert.equal(injected.length, 1)
+  // 模拟消息被领走并写进会话历史
+  const delivered = injected[0].message
+  agent.inbox.nextStep.length = 0
+  agent._addHistory(7, delivered)
   await preStep(h, agent, { turn: 2, step: 1 })
-  assert.equal(injected.length, 2, `两个回合应各注入一次，实际 ${injected.length}`)
+  assert.equal(injected.length, 1, '历史里已有同一份内容，不该再插')
+  await preStep(h, agent, { turn: 3, step: 1 })
+  assert.equal(injected.length, 1)
+})
+
+await t('上下文被压缩掉之后会重新注入（不会永久丢失）', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected, { history: true })
+  const h = ctx._listeners.get('agent/pre-step')
+  await preStep(h, agent, { turn: 1, step: 1 })
+  const delivered = injected[0].message
+  agent.inbox.nextStep.length = 0
+  agent._addHistory(7, delivered)
+  await preStep(h, agent, { turn: 2, step: 1 })
+  assert.equal(injected.length, 1)
+  // 模拟压缩：历史里那条没了
+  agent._compact()
+  await preStep(h, agent, { turn: 3, step: 1 })
+  assert.equal(injected.length, 2, '压缩后应重新注入')
 })
 
 await t('user 模式：本 step 已领到同源消息时不重复插', async () => {
