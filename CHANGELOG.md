@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.45.1
+
+**中文**
+
+- **修掉手机参数保存后数值不刷新的问题**（真机实测发现）：保存动作的刷新字段写成了字符串，而 App 只认布尔 `true`，所以提示成功、数值却停在旧值。现在保存/恢复默认后会重新拉取面板，数值立即变成新值
+- 按工作区保存后仍不触发热重载（面板不会短暂显示「插件已停用」）
+
+**English**
+
+- **Fixed the mobile settings panel showing stale values after saving** (found on a real device): the refresh field of the action result was a string, while the app only accepts boolean `true`, so the toast said saved but values stayed old. The panel is now re-fetched after save/reset and shows the new values immediately
+- Saving to a workspace still avoids hot reload (the panel does not briefly show "plugin unavailable")
+
 ### 1.45.0
 
 **中文**
