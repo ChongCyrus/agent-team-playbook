@@ -118,12 +118,12 @@ const makeAgent = (sink = [], options = {}) => {
 }
 
 // ── off 模式：什么都不做 ──────────────────────────────────────────────
-await t('off 模式不挂载（不干扰内置加载器）', async () => {
+await t('off 模式：挂载但不注入（装配时返回空串；不干扰内置加载器）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, {}, ROOT + '/playbook')
-  assert.equal(r, undefined)
-  assert.equal(ctx._sections.length, 0)
-  assert.equal(ctx._listeners.size, 0)
+  assert.ok(r && r.mode === 'dynamic')
+  assert.equal(ctx._sections.length, 1, 'section 恒定注册，是否注入由装配时参数决定（支持按工作区覆盖模式）')
+  assert.equal(ctx._sections[0].text({ agent: undefined }), '', 'off 时正文必须是空串')
 })
 
 // ── system 模式 ──────────────────────────────────────────────────────
@@ -137,7 +137,7 @@ await t('回归：未声明 inject 时 ctx.get(systemPrompt) 拿不到（真机�
 await t('system 模式注册 section', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.ok(r && r.mode === 'system', '应返回 mode=system')
+  assert.ok(r && r.mode === 'dynamic', '模式改为按会话动态判定（支持工作区覆盖）')
   assert.equal(ctx._sections.length, 1)
   assert.equal(ctx._sections[0].name, 'agent-team-playbook:instructions')
 })
@@ -191,11 +191,12 @@ await t('没有 systemPrompt 服务时降级（不抛错、不注册）', async 
   assert.ok(r !== undefined || r === undefined, '不抛错即可')
 })
 
-await t('主机不支持 ctx.inject 时降级（不抛错、返回 undefined）', async () => {
+await t('主机不支持 ctx.inject 时降级（system 不可用，但 user 监听仍可挂）', async () => {
   const ctx = makeCtx({ systemPrompt: true, reactive: false })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.equal(r, undefined)
+  assert.ok(r && r.mode === 'dynamic')
   assert.equal(ctx._sections.length, 0)
+  assert.ok(ctx._listeners.has('agent/pre-step'))
 })
 
 await t('section 的 disposer 可卸载', async () => {
@@ -210,7 +211,7 @@ await t('section 的 disposer 可卸载', async () => {
 await t('user 模式挂 pre-step 监听', async () => {
   const ctx = makeCtx()
   const r = await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
-  assert.ok(r && r.mode === 'user')
+  assert.ok(r && r.mode === 'dynamic')
   assert.ok(ctx._listeners.has('agent/pre-step'))
 })
 
@@ -320,8 +321,35 @@ await t('user 模式 reject 时不注入', async () => {
 await t('找不到 AGENTS.md 时不挂载（不注入空内容）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, '/nonexistent-dir-xyz')
-  assert.equal(r, undefined)
-  assert.equal(ctx._sections.length, 0)
+  assert.ok(r && r.mode === 'dynamic')
+  assert.equal(ctx._sections.length, 1)
+  // 内容为空时装配返回空串（不注入空内容）
+  assert.equal(ctx._sections[0].text({ agent: undefined }), '')
+})
+
+// ── 按工作区独立（全局参数 + 工作区覆盖）──────────────────────────────
+await t('按工作区独立：全局 off，本工作区覆盖 system → 只对该工作区注入', async () => {
+  const cfgFile = path.join(sandbox, 'ws-inject.json')
+  process.env.ATP_WORKSPACE_CONFIG = cfgFile
+  const W = await import(ROOT + '/lib/workspace-config.js')
+  W.resetWorkspaceConfigCache()
+  const ok = W.saveWorkspaceConfig(INSTALLED, { injectMode: 'system', injectContent: 'core', injectMaxBytes: 65536 })
+  assert.equal(ok.ok, true)
+
+  const ctx = makeCtx({ systemPrompt: true })
+  const r = await A.attachInject(ctx, { injectMode: 'off' }, ROOT + '/playbook')
+  assert.ok(r && r.mode === 'dynamic')
+
+  const installedAgent = makeAgent([], { cwd: INSTALLED })
+  const plainAgent = makeAgent([], { cwd: PLAIN })
+  const a = ctx._sections[0].text({ agent: installedAgent })
+  const b = ctx._sections[0].text({ agent: plainAgent })
+  assert.ok(a.length > 100, '本工作区覆盖 system 后应注入正文')
+  assert.equal(b, '', '没覆盖的工作区仍应按全局 off 不注入')
+
+  W.clearWorkspaceConfig(INSTALLED)
+  delete process.env.ATP_WORKSPACE_CONFIG
+  W.resetWorkspaceConfigCache()
 })
 
 // ── 作用范围（用户要求：别干扰没装规程的会话；子代理/队友可关）──────────

@@ -128,6 +128,8 @@ await t('POST /config reset → 200', async () => {
 
 // ── 边界/对抗输入 ───────────────────────────────────────────────────────
 const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-api-'))
+const baseWStatus = baseW.replace(/\/config$/, '')
+process.env.ATP_WORKSPACE_CONFIG = path.join(sandbox, 'ws-config.json')
 const aFile = path.join(sandbox, 'a-file.txt')
 writeFileSync(aFile, 'x')
 const installedDir = path.join(sandbox, 'installed')
@@ -142,8 +144,35 @@ await t('GET 已安装工作区（按内容特征识别）→ installed true', a
   if (d.installed !== true) throw new Error(`应判定已安装：${JSON.stringify(d)}`)
 })
 
+await t('按工作区保存参数：POST 带 cwd → scope=workspace，GET 读到覆盖值', async () => {
+  const r = await fetch(baseW, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ cwd: installedDir, patch: { refreshIntervalTurns: 3, applyToTeam: false } }),
+  })
+  const d = await r.json()
+  if (d.ok !== true || d.scope !== 'workspace') throw new Error(`应保存到工作区：${JSON.stringify(d)}`)
+  const g = await (await fetch(`${baseWStatus}?cwd=${encodeURIComponent(installedDir)}`)).json()
+  if (g.config.values.refreshIntervalTurns !== 3) throw new Error(`GET 应读到覆盖值：${JSON.stringify(g.config.values)}`)
+  if (g.config.scope?.hasOverride !== true) throw new Error('scope.hasOverride 应为 true')
+  const plain = await (await fetch(`${baseWStatus}?cwd=${encodeURIComponent(plainDir)}`)).json()
+  if (plain.config.values.refreshIntervalTurns === 3) throw new Error('其它工作区不应受影响（参数必须按工作区独立）')
+})
+
+await t('恢复默认（工作区）：清除覆盖，回到全局值', async () => {
+  const r = await fetch(baseW, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ cwd: installedDir, reset: true }),
+  })
+  const d = await r.json()
+  if (d.ok !== true || d.cleared !== true) throw new Error(`应清除工作区覆盖：${JSON.stringify(d)}`)
+  const g = await (await fetch(`${baseWStatus}?cwd=${encodeURIComponent(installedDir)}`)).json()
+  if (g.config.scope?.hasOverride === true) throw new Error('清除后不应再有覆盖')
+})
+
 await t('GET 未装规程的普通目录 → installed false（不误判）', async () => {
-  const r = await fetch(`${base}?cwd=${encodeURIComponent(plainDir)}`)
+  const r = await fetch(`${baseWStatus}?cwd=${encodeURIComponent(plainDir)}`)
   const d = await r.json()
   if (d.installed !== false) throw new Error(`不应判定已安装：${JSON.stringify(d)}`)
 })

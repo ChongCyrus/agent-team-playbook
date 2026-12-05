@@ -621,7 +621,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
      * - 有 configEditor 时可直接保存（后端走官方 config-editor，原子写入 + HMR 生效）
      * - 没有时退化为只读 + 「复制配置片段」
      */
-    function ConfigSection({ config, onSaved }) {
+    function ConfigSection({ config, cwd, onSaved }) {
       const specs = config?.specs ?? []
       const [draft, setDraft] = React.useState(() => ({ ...(config?.values ?? {}) }))
       const [busy, setBusy] = React.useState(false)
@@ -636,6 +636,8 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       React.useEffect(() => { setDraft({ ...(config?.values ?? {}) }) }, [config])
 
       const writable = config?.writable === true
+      const hasOverride = config?.scope?.hasOverride === true
+      const scopeCwd = typeof cwd === 'string' ? cwd : config?.scope?.cwd
 
       const copySnippet = async () => {
         const ok = await copyText(config?.snippet ?? '')
@@ -665,7 +667,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           if (!res.ok || data?.ok !== true) {
             setNote(`保存失败：${data?.error ?? `HTTP ${res.status}`}`)
           } else {
-            setNote('已保存并生效')
+            setNote(data?.scope === 'workspace' ? '已保存到本工作区（仅该项目生效，立即应用）' : '已保存并生效（全局）')
             await onSaved?.()
           }
         } catch (error) {
@@ -729,7 +731,9 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }, onClick: () => setOpen(!open) },
           h('span', { style: { fontWeight: 600 } }, `${open ? '▾' : '▸'} 参数设置`),
           h('span', { style: { ...S.muted, fontSize: 12 } },
-            writable ? '可直接修改并保存' : '只读（当前主机不支持写入）'),
+            scopeCwd
+              ? `按工作区独立：${scopeCwd}${hasOverride ? '（已覆盖全局）' : '（当前用全局值）'}${writable ? '' : '；全局写只读'}`
+              : (writable ? '无工作区：只能保存到全局' : '只读（当前主机不支持写入）')),
         ),
         open ? h('div', null,
           ...rows,
@@ -738,11 +742,22 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
             h(LinkButton, {
               primary: true,
-              disabled: !writable || busy || !changed,
-              onClick: () => void save({ patch: draft }),
+              disabled: scopeCwd ? (busy || !changed) : (!writable || busy || !changed),
+              onClick: () => void save(scopeCwd ? { cwd: scopeCwd, patch: draft, scope: 'workspace' } : { patch: draft, scope: 'global' }),
             },
-              busy ? '保存中…' : (writable ? (changed ? '保存并生效' : '无改动') : '只读')),
-            h(LinkButton, { disabled: !writable || busy, onClick: () => void save({ reset: true }) }, '恢复默认'),
+              busy
+                ? '保存中…'
+                : scopeCwd
+                  ? (changed ? '保存到本工作区' : '无改动')
+                  : (writable ? (changed ? '保存到全局' : '无改动') : '只读')),
+            h(LinkButton, {
+              disabled: !writable || busy || !changed,
+              onClick: () => void save({ patch: draft, scope: 'global' }),
+            }, '保存到全局'),
+            h(LinkButton, {
+              disabled: busy || (!hasOverride && !writable),
+              onClick: () => void save(hasOverride && scopeCwd ? { cwd: scopeCwd, reset: true } : { reset: true }),
+            }, hasOverride ? '清除本工作区覆盖' : '恢复默认'),
             h(LinkButton, { onClick: () => void copySnippet() }, copied ? '已复制 ✓' : '复制配置片段'),
           ),
           note ? h('div', { key: 'note', style: { marginTop: 6, fontSize: 12, opacity: 0.85 } }, note) : null,
@@ -920,6 +935,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       children.push(h(ConfigSection, {
         key: 'config',
         config: state.phase === 'ready' ? state.data?.config : undefined,
+        cwd: state.phase === 'ready' ? state.cwd : undefined,
         onSaved: refresh,
       }))
 

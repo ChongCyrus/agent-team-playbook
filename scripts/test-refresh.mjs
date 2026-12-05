@@ -31,8 +31,9 @@ t('提醒不强制全读', () => assert.ok(txt.includes('只读你当前需要�
 // attachRefresh：无 ctx.on 时返回 undefined
 const r = await A.attachRefresh({}, A.normalizeConfig({}))
 t('无 ctx.on 降级', () => assert.equal(r, undefined))
-const r2 = await A.attachRefresh({ on() {} }, A.normalizeConfig({ refreshEnabled: false }))
-t('禁用时不挂载', () => assert.equal(r2, undefined))
+// 开关按「工作区生效值」在回调里判定，因此恒定挂载（支持按工作区改回来）
+const r2 = await A.attachRefresh({ on() {} }, A.normalizeConfig({ refreshEnabled: false }), { refreshEnabled: false })
+t('禁用时仍挂载（返回 disposer，不提醒）', () => assert.equal(typeof r2, 'function'))
 
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)
 process.exit(fail === 0 ? 0 : 1)

@@ -158,3 +158,12 @@
 - **决定**：`saveValues` 改为 `{...(inherited ?? {}), ...deviations(values)}`：偏离项覆盖继承层，
   回到默认的项不再出现在 config 里；全默认时 config-editor 自动移除该行 config。
 - **验证**：`test-config-save` 新增「改回默认值会删掉旧值」回归用例；真机复测 false→true→删除。
+
+### 2026-12-05 · 参数按工作区独立（全局为默认，工作区可覆盖）
+
+- **背景/证据**：用户问「参数设置是否不同会话独立」，得知目前是整台主机共用一套后，选择「按工作区独立」。
+- **决定**：新增 `lib/workspace-config.js`：以工作区绝对路径为键存参数覆盖（`$DSH_HOME/agent-team-playbook/workspace-config.json`，最多 200 条、原子写、损坏 fail-open 回全局）。生效值 = 全局 config + 本工作区覆盖；注入/提醒/作用范围/面板/Web API 统一走 `resolveWorkspaceConfig()`。
+  面板默认保存到本工作区（不走 profile、不触发热重载、立即生效），可显式保存到全局（仍走官方 configEditor）；
+  恢复默认：有覆盖则清除覆盖，否则恢复全局默认。`systemOrder` 是结构性位置，仍按全局值生效。
+- **影响**：参数不再"一处改、处处变"，不同项目可各自设强度；全局默认仍然是未设置项目的基线。
+- **验证**：`npm run test:workspace`、inject/refresh/config-api/dshgo 集成回归、真机面板（保存/清除覆盖/显示范围）。

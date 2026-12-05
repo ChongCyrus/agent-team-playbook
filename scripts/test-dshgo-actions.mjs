@@ -5,13 +5,14 @@
 //   ④ 每个 action 执行完都必须带 toast（或 open/command 这类可见结果）——不能静默；
 //   ⑤ 可写 / 只读两种主机下，保存与恢复默认都要给出可读的结果提示。
 import assert from 'node:assert'
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, rmSync, mkdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const D = await import(pathToFileURL(path.join(ROOT, 'lib/dshgo.js')).href)
+const W = await import(pathToFileURL(path.join(ROOT, 'lib/workspace-config.js')).href)
 
 let pass = 0
 let fail = 0
@@ -92,6 +93,7 @@ function assertVisible(label, result) {
 }
 
 const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-dshgo-'))
+process.env.ATP_WORKSPACE_CONFIG = path.join(sandbox, 'workspace-config.json')
 mkdirSync(path.join(sandbox, 'work'), { recursive: true })
 
 try {
@@ -178,32 +180,32 @@ try {
     const json = JSON.stringify(view)
     assert.ok(!json.includes('只读'), '可写主机不应出现只读提示')
   })
-  // 写配置会触发 HMR 重载插件面板；回执照发、写盘在后台完成（否则真机上回执会丢）
+  // 默认保存到「当前工作区」（写覆盖文件，立即生效、不触发热重载）；显式 saveTarget=global 才写全局
   const flush = () => new Promise((resolve) => setTimeout(resolve, 30))
+  const workDir = path.join(sandbox, 'work')
 
-  await t('save 回执后后台走 configEditor.edit 并写入', async () => {
+  await t('save 默认保存到当前工作区（写覆盖、立即生效）', async () => {
     const result = await settings().actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 5 } })
     assertVisible('settings.save', result)
-    assert.equal(result.toast, '已保存，正在生效…')
-    await flush()
-    assert.equal(writable.edits.length, 1, '没有调用 configEditor.edit')
-    assert.equal(writable.edits[0].next.refreshIntervalTurns, 5)
-    await flush()
-    assert.ok(!JSON.stringify(settings().view({ sessionId: 's1' }, { locale: 'zh-CN' })).includes('上次保存失败'), '成功后不应残留失败提示')
+    assert.equal(result.toast, '已保存到本工作区（立即生效）')
+    const info = W.resolveWorkspaceConfig(workDir, {})
+    assert.equal(info.hasOverride, true, '应写入工作区覆盖')
+    assert.equal(info.values.refreshIntervalTurns, 5)
+    assert.equal(writable.edits.length, 0, '工作区保存不应走 profile 配置写入')
   })
-  await t('save 过滤 App 附带的非参数字段（不会因未知字段保存失败）', async () => {
-    const before = writable.edits.length
+
+  await t('save 过滤 App 附带的非参数字段（工作区覆盖只存 8 个参数）', async () => {
     const result = await settings().actions.save({ sessionId: 's1' }, {
       locale: 'zh-CN',
       data: { refreshIntervalTurns: 6, _form: { touched: true }, unknownKey: 1 },
     })
     assertVisible('settings.save(过滤)', result)
-    await flush()
-    assert.equal(writable.edits.length, before + 1)
-    const next = writable.edits[writable.edits.length - 1].next
-    assert.equal(next.refreshIntervalTurns, 6)
-    assert.equal(Object.hasOwn(next, '_form'), false, '非参数字段应被过滤')
-    assert.equal(Object.hasOwn(next, 'unknownKey'), false)
+    const info = W.resolveWorkspaceConfig(workDir, {})
+    assert.equal(info.values.refreshIntervalTurns, 6)
+    const raw = JSON.parse(readFileSync(process.env.ATP_WORKSPACE_CONFIG, 'utf8'))
+    const stored = raw.workspaces[workDir].values
+    assert.equal(Object.hasOwn(stored, '_form'), false)
+    assert.equal(Object.hasOwn(stored, 'unknownKey'), false)
   })
 
   await t('save 兼容 form 的多种数据形态（含真机 event.value.values）', async () => {
@@ -215,28 +217,44 @@ try {
       { value: { values: { 'data.refreshIntervalTurns': 9 } } }, // 真机 v2 form 的实际形态
     ]
     for (const event of events) {
-      const before = writable.edits.length
       const result = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', ...event })
       assertVisible('settings.save(form 数据)', result)
-      await flush()
-      assert.equal(writable.edits.length, before + 1, `形态 ${JSON.stringify(event)} 应写入`)
-      assert.equal(writable.edits[writable.edits.length - 1].next.refreshIntervalTurns, 9)
+      assert.equal(W.resolveWorkspaceConfig(workDir, {}).values.refreshIntervalTurns, 9, `形态 ${JSON.stringify(event)} 应写入`)
     }
   })
 
-  await t('save 非法值：后台失败，下次打开面板提示原因（不写盘）', async () => {
-    const before = writable.edits.length
+  await t('save 非法值：直接提示失败，不写覆盖', async () => {
+    const before = W.resolveWorkspaceConfig(workDir, {}).values.refreshIntervalTurns
     const result = await settings().actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 999 } })
     assertVisible('settings.save(非法)', result)
-    await flush()
-    assert.equal(writable.edits.length, before, '非法值不应该写盘')
-    const view = JSON.stringify(settings().view({ sessionId: 's1' }, { locale: 'zh-CN' }))
-    assert.ok(view.includes('上次保存失败'), `下次打开应提示失败原因：${view.slice(0, 300)}`)
+    assert.ok(result.toast.includes('保存失败'), `应提示失败：${result.toast}`)
+    assert.equal(W.resolveWorkspaceConfig(workDir, {}).values.refreshIntervalTurns, before)
   })
-  await t('reset 回执后后台走 configEditor.edit', async () => {
+
+  await t('save 选「全局」时走 configEditor 并后台写入', async () => {
     const before = writable.edits.length
+    const result = await settings().actions.save({ sessionId: 's1' }, {
+      locale: 'zh-CN',
+      data: { refreshIntervalTurns: 8, saveTarget: 'global' },
+    })
+    assertVisible('settings.save(全局)', result)
+    assert.equal(result.toast, '已保存，正在生效…')
+    await flush()
+    assert.equal(writable.edits.length, before + 1)
+    assert.equal(writable.edits[writable.edits.length - 1].next.refreshIntervalTurns, 8)
+  })
+
+  await t('reset：有工作区覆盖时清除覆盖（回到全局值）', async () => {
     const result = await settings().actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
     assertVisible('settings.reset', result)
+    assert.equal(result.toast, '已清除本工作区覆盖，回到全局值')
+    assert.equal(W.resolveWorkspaceConfig(workDir, {}).hasOverride, false)
+  })
+
+  await t('reset：没有工作区覆盖时清全局默认（后台写）', async () => {
+    const before = writable.edits.length
+    const result = await settings().actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
+    assertVisible('settings.reset(全局)', result)
     assert.equal(result.toast, '已恢复默认，正在生效…')
     await flush()
     assert.equal(writable.edits.length, before + 1)

@@ -101,6 +101,12 @@ GITHUB_TOKEN=... npm run sync:desc
 `lib/config-store.js` 负责读值、写回、恢复默认、写能力探测。**落盘必须走 DSH 官方
 `ctx.configEditor.edit()`**，不要自己拼 YAML——官方实现已保证原子写入、保留注释与
 `!!js`、写入前校验、失败回滚、与 HMR 串行。测试：`npm run test:config`。
+**工作区覆盖层**：`lib/workspace-config.js` 存「按工作区」的参数覆盖（JSON，路径
+`$DSH_HOME/agent-team-playbook/workspace-config.json`，按工作区绝对路径为键，最多 200 条，原子写）。
+读取时用 `resolveWorkspaceConfig(cwd, rawConfig)` 合并「全局 config + 本工作区覆盖」；没覆盖的工作区回退全局。
+**注入/提醒/作用范围判定都必须用它取生效值**（不要直接读 rawConfig），否则「按工作区独立」会失真；
+工作区保存不走 profile 写入、不触发热重载，保存后立即生效；全局保存仍走官方 configEditor（会 HMR）。
+测试：`npm run test:workspace`。
 **作用范围层**：`lib/scope.js` 决定"要不要对某个会话生效"，两个原则：
 ①只对**装了本规程的工作区**生效（AGENTS.md 有签名或分册存在；判定失败 fail-closed 为"不作用"），
 没装规程的项目完全不注入、不提醒；②`applyToSubagents` / `applyToTeam` 两个开关分别控制普通子代理

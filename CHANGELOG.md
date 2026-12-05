@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.45.0
+
+**中文**
+
+- **参数可以按工作区独立了**：面板默认「保存到本工作区」——不同项目各自一套参数，互不影响；想改所有项目就点「保存到全局」。没设置过的项目自动沿用全局值
+- 「恢复默认」现在按当前状态处理：本工作区有覆盖就清除覆盖（回到全局），没有才恢复全局默认；按钮文案会变成「清除本工作区覆盖」
+- 保存到本工作区立即生效（不触发热重载，手机面板也不会短暂显示「插件已停用」）；保存到全局仍走 DSH 官方配置写入
+- 注入、重读提醒、作用范围判定、Web/手机面板显示都改为读「全局 + 本工作区覆盖」后的生效值
+- 核心规程文档 v1.60 同步这一条；新增 `npm run test:workspace`
+
+**English**
+
+- **Parameters can now be per workspace**: the panel saves to the current project by default, so different projects keep their own settings; use "Save globally" to change all projects. Projects without an override fall back to the global values
+- "Reset" now depends on the current state: if this workspace has an override it is cleared (back to global values); otherwise global defaults are restored. The button label switches to "Clear workspace override"
+- Saving to the workspace applies immediately (no hot reload, so the mobile panel no longer briefly shows "plugin unavailable"); saving globally still goes through DSH's official config editor
+- Injection, re-read reminders, scope decisions and both panels now read the effective values (global + workspace override)
+- Core playbook doc bumped to v1.60; new `npm run test:workspace`
+
 ### 1.44.7
 
 **中文**
