@@ -18,7 +18,7 @@
 import { createInterface } from 'node:readline/promises'
 import os from 'node:os'
 import { stdin, stdout } from 'node:process'
-import { readFile, writeFile, mkdir, stat } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, stat, readdir, rm, rmdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -209,6 +209,7 @@ async function runGlobalMode(opts) {
 
   // 1) 复制 playbook（命名空间目录，整体刷新；不触碰用户其它文件）
   let copied = 0
+  const wanted = new Set(rels.map((rel) => rel.split(path.sep).join('/')))
   for (const rel of rels) {
     const srcAbs = path.join(SOURCE_ROOT, rel)
     const destAbs = path.join(destDir, rel)
@@ -216,6 +217,51 @@ async function runGlobalMode(opts) {
     await writeFile(destAbs, await readFile(srcAbs))
     copied += 1
   }
+  // 1.1) 清掉上一版遗留、这一版已不存在的文件（只动我们自己的命名空间目录）
+  let removedStale = 0
+  const walk = async (relDir) => {
+    const abs = path.join(destDir, relDir)
+    let entries = []
+    try {
+      entries = await readdir(abs, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      const rel = relDir === '' ? entry.name : `${relDir}/${entry.name}`
+      if (entry.isDirectory()) {
+        await walk(rel)
+        continue
+      }
+      if (!entry.isFile() || wanted.has(rel)) continue
+      await rm(path.join(destDir, rel), { force: true })
+      removedStale += 1
+    }
+  }
+  await walk('')
+  // 清掉空目录（只限我们的命名空间内）
+  const pruneEmpty = async (relDir) => {
+    const abs = path.join(destDir, relDir)
+    let entries = []
+    try {
+      entries = await readdir(abs, { withFileTypes: true })
+    } catch {
+      return false
+    }
+    let remaining = 0
+    for (const entry of entries) {
+      const rel = relDir === '' ? entry.name : `${relDir}/${entry.name}`
+      if (entry.isDirectory()) {
+        if (!(await pruneEmpty(rel))) remaining += 1
+      } else remaining += 1
+    }
+    if (remaining === 0 && relDir !== '') {
+      await rmdir(abs).catch(() => {})
+      return true
+    }
+    return false
+  }
+  await pruneEmpty('')
 
   // 2) 维护受管区块
   let next
@@ -231,6 +277,7 @@ async function runGlobalMode(opts) {
   await writeFile(instrFile, next, 'utf8')
 
   console.log(C.green(`\n✓ 完成：复制 ${copied} 个文件到 ${destDir}`))
+  if (removedStale > 0) console.log(C.dim(`  已清理上一版遗留的 ${removedStale} 个旧文件`))
   console.log(C.green(`✓ 已维护受管区块：${instrFile}`))
   console.log(C.dim('  重载/新开会话后，所有工作区都会带上这段常驻指令。'))
   console.log(C.dim('  卸载：删掉上述两个路径，或删除 AGENTS.md 里 agent-team-playbook 标记之间的内容。'))
@@ -254,6 +301,8 @@ async function main() {
     console.error(C.red(`✗ --dir 不是目录：${opts.dir}`))
     process.exit(1)
   }
+  // 统一成绝对路径：后续安全判定、并发锁、日志都基于同一路径
+  opts.dir = path.resolve(opts.dir)
   if ((await listFiles(SOURCE_ROOT, DOCS_DIR)).length === 0) {
     console.error(C.red(`✗ 包内缺少分册：${path.join(SOURCE_ROOT, DOCS_DIR)} 为空或不存在`))
     process.exit(1)
@@ -388,8 +437,15 @@ async function main() {
 
   // ── 3. 预览 ────────────────────────────────────────────────────────
   const preview = renames.length > 0 ? `（改名：${renames.map((r) => `${r.from} → ${r.to}`).join('，')}）` : ''
+  const policyLabel = renames.length > 0 && unresolved.length === 0
+    ? '按 --rename-* 改名安装'
+    : opts.force
+      ? '覆盖已有内容'
+      : backupAllConflicts
+        ? `已有项改名保留${backupSuffix ? `（后缀 ${backupSuffix}）` : ''}`
+        : '无冲突，直接安装'
   console.log(`\n${C.bold('安装计划')}${opts.dryRun ? C.dim('（--dry-run，不会写入）') : ''}${C.dim(preview)}`)
-  console.log(C.dim(`  ${CORE_FILE} + ${DOCS_DIR}/ 作为整体一起安装；冲突策略：${onConflict}${backupSuffix ? `（后缀 ${backupSuffix}）` : ''}`))
+  console.log(C.dim(`  ${CORE_FILE} + ${DOCS_DIR}/ 作为整体一起安装；冲突策略：${policyLabel}`))
 
   if (opts.dryRun) {
     console.log(C.dim('\n（dry-run 结束，未写入任何文件）'))
@@ -409,6 +465,10 @@ async function main() {
   if (!result.ok) {
     if (result.code === 'conflict') {
       console.error(C.red(`\n✗ 失败：${result.message}`))
+      process.exit(1)
+    }
+    if (result.code === 'busy') {
+      console.error(C.yellow(`\n✗ 未执行：${result.message}（本次没有改动任何文件）`))
       process.exit(1)
     }
     console.error(C.red(`\n✗ 安装失败，已回滚到安装前状态：${result.message}`))

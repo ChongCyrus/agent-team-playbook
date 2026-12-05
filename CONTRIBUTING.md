@@ -112,6 +112,12 @@ UI 有两处：Web 面板（`client.js` 的 `ConfigSection`）与 dsh-go 原生�
 （`lib/dshgo.js` 的 `settings`，视图 v2 表单）；新增 dsh-go 面板**必须在
 `package.json` 的 `dshGo.contributes.panels` 声明**，否则会被静默忽略。
 
+**安装器不变量（改 `lib/install.js` 前先看）**：①**并发安装串行**——工作区级锁
+`.atp-install.lock`（O_EXCL，崩溃残留 >10 分钟可回收），并发调用返回 `code:'busy'`，
+调用方要给出「未改动任何文件」的反馈；②**冲突编号只能有一个排序**——`sortConflicts()`（码点排序），
+install 列出、`/atp apply`、Web 状态接口、dsh-go `inspectWorkspace` 必须都用它，否则「1=覆盖 2=备份」
+会套错文件；③崩溃残留的 `.atp-stage-*`（>1 小时）每次安装前清理，新鲜的不动；④回归见 `npm run test:install`。
+
 **cordis 平台契约（踩过的坑，改注入/计数相关代码前先看）**：这几条用假 ctx 单测**测不出来**，
 都是在独立环境里跑真实 agent 回合才暴露的：
 

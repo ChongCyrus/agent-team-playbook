@@ -254,6 +254,22 @@ await t('无效间隔回落到默认 7（不崩、不刷屏）', async () => {
   assert.equal(agent._injected.length, 1, '第 7 轮应触发')
 })
 
+await t('会话计数有上限：超过 1000 个会话时淘汰最老的（不会无界增长）', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 3 }))
+  const h = ctx._listeners.get('agent/pre-step')
+  const first = makeAgent('sess-first')
+  // first 记 2 轮（差 1 轮到点）
+  await endTurn(ctx, { id: 'sess-first', cwd: INSTALLED })
+  await endTurn(ctx, { id: 'sess-first', cwd: INSTALLED })
+  // 灌 1001 个其它会话各 1 轮 → 计数表超过上限，最老的 sess-first 被淘汰
+  for (let i = 0; i < 1001; i += 1) {
+    await endTurn(ctx, { id: `sess-flood-${i}`, cwd: INSTALLED })
+  }
+  await h({ agent: first, messages: [], turn: 9, step: 1 }, async () => ({ kind: 'enter', messages: [] }))
+  assert.equal(first._injected.length, 0, '计数被淘汰后应从 0 重新累计，不该提前触发')
+})
+
 await t('无 ctx.on 时降级不抛错', async () => {
   const r = await A.attachRefresh({}, A.normalizeConfig({}))
   assert.equal(r, undefined)

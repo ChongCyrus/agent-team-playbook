@@ -43,6 +43,45 @@ try {
     S.resetScopeCache()
     assert.equal(S.isPlaybookInstalled(plainDir), false)
   })
+  await t('相对路径不认（会话 cwd 必须是绝对路径）', () => {
+    assert.equal(S.isPlaybookInstalled('relative/dir'), false)
+  })
+  await t('超大 AGENTS.md（>1 MiB）不读入内存，按未安装处理', () => {
+    const bigDir = path.join(sandbox, 'big')
+    mkdirSync(bigDir, { recursive: true })
+    // 开头放签名，但文件整体超过上限 → 也不认（fail-closed，不把大文件读进内存）
+    writeFileSync(path.join(bigDir, 'AGENTS.md'), `${OURS_SIGNATURE} 常驻核心 · vtest）\n${'x'.repeat(1024 * 1024 + 10)}`)
+    S.resetScopeCache()
+    assert.equal(S.isPlaybookInstalled(bigDir), false)
+  })
+  await t('只有同名 docs 目录、内容不是本规程 → 不算已安装（防误判）', () => {
+    const fake = path.join(sandbox, 'fake-docs')
+    mkdirSync(path.join(fake, 'docs', 'workflow', 'rules'), { recursive: true })
+    writeFileSync(path.join(fake, 'docs', 'workflow', 'rules', '01-总纲细则.md'), '# 别的项目的同名文件\n')
+    S.resetScopeCache()
+    assert.equal(S.isPlaybookInstalled(fake), false)
+  })
+  await t('改名安装也能识别：分册目录改名（team-docs/...）', () => {
+    const renamed = path.join(sandbox, 'renamed-docs')
+    mkdirSync(path.join(renamed, 'team-docs', 'workflow', 'rules'), { recursive: true })
+    writeFileSync(path.join(renamed, 'team-docs', 'workflow', 'rules', '01-总纲细则.md'), '# 01 · 总纲细则（反馈、动作、策划、进化环）\n')
+    S.resetScopeCache()
+    const info = S.detectInstallation(renamed)
+    assert.equal(info.docs, true)
+    assert.equal(info.docsDir, 'team-docs')
+    assert.equal(S.isPlaybookInstalled(renamed), true)
+  })
+  await t('改名安装也能识别：核心改名（只剩分册）', () => {
+    const renamedCore = path.join(sandbox, 'renamed-core')
+    mkdirSync(path.join(renamedCore, 'docs', 'workflow', 'rules'), { recursive: true })
+    writeFileSync(path.join(renamedCore, 'AGENTS.team.md'), '改名后的核心\n')
+    writeFileSync(path.join(renamedCore, 'docs', 'workflow', 'rules', '01-总纲细则.md'), '# 01 · 总纲细则\n')
+    S.resetScopeCache()
+    const info = S.detectInstallation(renamedCore)
+    assert.equal(info.core, false)
+    assert.equal(info.docs, true)
+    assert.equal(S.isPlaybookInstalled(renamedCore), true)
+  })
   await t('路径无效/空不抛错，返回未安装', () => {
     assert.equal(S.isPlaybookInstalled(undefined), false)
     assert.equal(S.isPlaybookInstalled(''), false)
@@ -114,6 +153,14 @@ try {
     assert.equal(S.decideScope(teammate, off, teamService).ok, false)
     assert.equal(S.decideScope(teammate, off, teamService).reason, 'team-disabled')
   })
+  await t('手写 patch 里的字符串 "false" 也能关（容错解析）', () => {
+    const sub = agent({ cwd: installedDir, origin: 'subagent' })
+    assert.equal(S.decideScope(sub, cfg({ applyToSubagents: 'false' }), undefined).reason, 'subagent-disabled')
+    const teammate = agent({ cwd: installedDir, origin: 'subagent' })
+    const teamService = { tryMembership: () => ({ role: 'teammate' }) }
+    assert.equal(S.decideScope(teammate, cfg({ applyToTeam: 'false' }), teamService).reason, 'team-disabled')
+  })
+
   await t('agentTeams 服务抛错时不影响判定（退化为 header 判定）', () => {
     const sub = agent({ cwd: installedDir, origin: 'subagent' })
     const broken = { tryMembership: () => { throw new Error('boom') } }

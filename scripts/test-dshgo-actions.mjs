@@ -163,6 +163,21 @@ try {
     assert.equal(writable.edits[0].next.refreshIntervalTurns, 5)
     assert.equal(result.toast, '已保存并生效')
   })
+  await t('save 过滤 App 附带的非参数字段（不会因未知字段保存失败）', async () => {
+    const before = writable.edits.length
+    const result = await settings().actions.save({ sessionId: 's1' }, {
+      locale: 'zh-CN',
+      data: { refreshIntervalTurns: 6, _form: { touched: true }, unknownKey: 1 },
+    })
+    assertVisible('settings.save(过滤)', result)
+    assert.equal(result.toast, '已保存并生效', `过滤后应成功：${result.toast}`)
+    assert.equal(writable.edits.length, before + 1)
+    const next = writable.edits[writable.edits.length - 1].next
+    assert.equal(next.refreshIntervalTurns, 6)
+    assert.equal(Object.hasOwn(next, '_form'), false, '非参数字段应被过滤')
+    assert.equal(Object.hasOwn(next, 'unknownKey'), false)
+  })
+
   await t('save 非法值：提示失败原因，不写盘', async () => {
     const before = writable.edits.length
     const result = await settings().actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 999 } })

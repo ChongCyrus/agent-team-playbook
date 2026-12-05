@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const { createStatusHandler } = await import(ROOT + '/lib/index.js')
 import http from 'node:http'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
 let pass = 0, fail = 0
 const t = async (name, fn) => { try { await fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
@@ -123,6 +126,55 @@ await t('POST /config reset → 200', async () => {
   if (d.ok !== true) throw new Error('应 ok:true')
 })
 
+// ── 边界/对抗输入 ───────────────────────────────────────────────────────
+const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-api-'))
+const aFile = path.join(sandbox, 'a-file.txt')
+writeFileSync(aFile, 'x')
+const installedDir = path.join(sandbox, 'installed')
+mkdirSync(path.join(installedDir, 'docs', 'workflow', 'rules'), { recursive: true })
+writeFileSync(path.join(installedDir, 'docs', 'workflow', 'rules', '01-总纲细则.md'), '# 01 · 总纲细则\n')
+const plainDir = path.join(sandbox, 'plain')
+mkdirSync(plainDir, { recursive: true })
+
+await t('GET 已安装工作区（按内容特征识别）→ installed true', async () => {
+  const r = await fetch(`${base}?cwd=${encodeURIComponent(installedDir)}`)
+  const d = await r.json()
+  if (d.installed !== true) throw new Error(`应判定已安装：${JSON.stringify(d)}`)
+})
+
+await t('GET 未装规程的普通目录 → installed false（不误判）', async () => {
+  const r = await fetch(`${base}?cwd=${encodeURIComponent(plainDir)}`)
+  const d = await r.json()
+  if (d.installed !== false) throw new Error(`不应判定已安装：${JSON.stringify(d)}`)
+})
+
+await t('GET cwd 指向文件（不是目录）→ 400 且说明原因', async () => {
+  const r = await fetch(`${base}?cwd=${encodeURIComponent(aFile)}`)
+  if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
+  const d = await r.json()
+  if (!String(d.error).includes('目录')) throw new Error(`原因应提到目录：${d.error}`)
+})
+
+await t('POST reset 非布尔 → 400（不静默当 no-op）', async () => {
+  const r = await post({ reset: 'true' })
+  if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
+})
+
+await t('POST 数组 body → 400', async () => {
+  const r = await fetch(baseW, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '[]' })
+  if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
+})
+
+await t('POST __proto__ 参数被拒绝（不会污染）', async () => {
+  // 用原始 JSON 文本：JS 字面量里的 __proto__ 只会改原型、不会成为自有属性，测不出问题
+  const r = await fetch(baseW, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"patch":{"__proto__":{"polluted":true}}}' })
+  if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
+  const d = await r.json()
+  if (!String(d.error).includes('未知参数')) throw new Error(`应提示未知参数：${d.error}`)
+  if (({}).polluted !== undefined) throw new Error('原型被污染')
+})
+
+rmSync(sandbox, { recursive: true, force: true })
 serverW.close()
 server.close()
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)

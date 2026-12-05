@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const primitives = require('@deepseek-ai/dsh-client-ui-primitives')
 
     const h = React.createElement
-    const { useCallback, useEffect, useMemo, useState } = React
+    const { useCallback, useEffect, useMemo, useState, useRef } = React
 
     const NAME = 'dsh-agent-team-playbook'
 
@@ -826,7 +826,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         children.push(h(Row, { key: 'conn', label: '接口' }, d.connected ? '已连通' : '未连通'))
         children.push(h(Row, { key: 'cwd', label: '工作区' }, d.cwd ?? '（未取到当前会话目录）'))
         children.push(
-          h(Row, { key: 'inst', label: '安装状态' }, d.installed ? '已安装（AGENTS.md + docs/ 都在）' : '未安装'),
+          h(Row, { key: 'inst', label: '安装状态' }, d.installed ? '已安装（检测到规程文件）' : '未安装'),
         )
         if (conflicts.length > 0) {
           children.push(
@@ -868,9 +868,21 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       }
 
       // 安装：无冲突直接装；有冲突**直接弹窗**（等价于"install 后自动弹 UI"）
+      // 双击保护：安装是写文件操作，连点两次会在宿主里并发跑两次安装（核心侧也有串行锁兜底）
+      const installBusyRef = useRef(false)
       const install = useCallback(async () => {
+        if (installBusyRef.current) return
+        installBusyRef.current = true
         setBusyMsg('正在安装…')
-        const result = await detectThenInstall(Panel.ctx, refresh)
+        let result
+        try {
+          result = await detectThenInstall(Panel.ctx, refresh)
+        } catch (error) {
+          // 兜底：任何意外都不能表现为"点了没反应"
+          result = { started: false, error: String(error?.message ?? error) }
+        } finally {
+          installBusyRef.current = false
+        }
         if (!result.started && result.error) {
           // 命令/检测失败 ≠ 接口连不上：用按钮旁的一行提示说清楚，不要把整块状态改成错误
           setBusyMsg(`安装失败：${result.error}`)

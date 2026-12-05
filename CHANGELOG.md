@@ -4,6 +4,32 @@
 
 ## 插件包
 
+### 1.44.1
+
+**中文**
+
+- **两个会话/面板同时安装时不会互相踩**：新增工作区级安装锁（同一工作区串行），并发时第二个会明确说「本次没有改动任何文件」；面板连点两下也不会重复发起。崩溃残留的锁 10 分钟后自动回收
+- **冲突编号在所有入口保持一致**：「第 N 项」在命令行、网页版、手机端、`/atp apply` 指向同一个文件，避免覆盖/备份套错文件
+- **长时间运行不再涨内存**：会话计数与决策状态都有上限，面板轮询异常不再冒未处理错误
+- **异常输入一律说清原因**：状态接口遇到「路径是文件/不存在」、配置接口遇到 `reset` 非布尔、数组请求体、未知参数（含 `__proto__`）都返回 400 并说明；服务端也不会被畸形请求卡住（客户端中断会正常结束请求）
+- **超大文件不硬读**：比较用户已有文件前先看大小（>2 MiB 按冲突处理并说明）；工作区里超大的 `AGENTS.md` 不会被整个读进内存
+- **改名安装也能被正确识别**：核心文件名或参考文档目录改名后，面板与作用范围判定仍认得出「已安装」，不会误判成未装
+- **同名目录不再误判**：别的项目恰好有同名参考文件但内容不是本规程时，不会被当成已安装
+- **`--global` 升级会清理旧版本遗留的文档文件**；界面「注入字节上限」说明更准确
+- 实测：并发双进程安装、对抗输入、真实 agent 回合（装了规程的工作区注入 1 份 / 没装的 0 份）、`--global` 用户内容保留
+
+**English**
+
+- **Two installs at once no longer trip over each other**: a per-workspace install lock serialises them; the second one clearly says "nothing was changed". Double-clicking the panel button no longer fires a second install. A lock left by a crash is reclaimed after 10 minutes
+- **Conflict numbering is identical everywhere**: "item N" points to the same file in the CLI, the web panel, the mobile panel and `/atp apply`, so overwrite/backup decisions can no longer land on the wrong file
+- **Long-running hosts no longer grow memory**: session counters and decision state are capped, and panel polling failures no longer surface as unhandled errors
+- **Malformed input gets a clear 400**: a status path that is a file or missing, a non-boolean `reset`, an array body, or unknown parameters (including `__proto__`) are all rejected with a reason; a client aborting mid-request no longer leaves the server waiting forever
+- **Huge files are not read blindly**: sizes are compared first (>2 MiB is reported as a conflict); an oversized workspace `AGENTS.md` is never loaded into memory
+- **Renamed installs are recognised correctly**: after renaming the core file or the docs directory, the panel and scope checks still see "installed" instead of falling back to "not installed"
+- **Same-named directories are no longer misread**: another project that happens to have a same-named reference file with different content is not treated as installed
+- **`--global` cleans up files left by older versions**; the injection byte-cap help text is now precise
+- Verified with real DSH: concurrent CLI installs, adversarial API input, real agent turns (installed workspace: one copy injected; plain workspace: zero) and `--global` preserving user content
+
 ### 1.44.0
 
 **中文**
