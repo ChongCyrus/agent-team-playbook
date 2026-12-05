@@ -57,14 +57,16 @@
     "smoke": "node scripts/smoke-install.mjs",
     "smoke:pack": "node scripts/smoke-install.mjs --pack",
     "prepack": "node scripts/sync-playbook.mjs",
-    "prepublishOnly": "ATP_STRICT_IMAGE=1 node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
+    "prepublishOnly": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs && ATP_STRICT_IMAGE=1 node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
     "check:dshgo": "node scripts/check-dshgo.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "hooks:install": "node scripts/install-hooks.mjs",
     "prepare": "node scripts/install-hooks.mjs",
     "sync:desc": "node scripts/sync-repo-description.mjs",
     "check:desc": "node scripts/sync-repo-description.mjs --check",
-    "test:refresh": "node scripts/test-refresh.mjs"
+    "test:refresh": "node scripts/test-refresh.mjs",
+    "test:refresh:integ": "node scripts/test-refresh-integration.mjs",
+    "test": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs"
   },
   "exports": {
     ".": "./lib/index.js",
