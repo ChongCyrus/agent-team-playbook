@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.45.4
+
+**中文**
+
+- **网页端：对话开始后也能随时打开协作规程了**（之前入口只在"开始对话"首页，聊起来就消失）：输入框下方新增常驻「协作规程」入口，点开就是安装 / 检查冲突 / 参数设置的完整面板
+- **首页菜单补上「参数设置…」入口**（之前只有安装/覆盖/检查冲突/复制命令）
+- **修掉首页下拉菜单右边缘被裁掉的问题**：小屏（手机浏览器）下菜单改为向右对齐、向左展开，并限制最大宽度在屏幕内
+
+**English**
+
+- **Web: the playbook panel is now reachable after a conversation starts** (the entry used to exist only on the empty "start a conversation" screen): a persistent "协作规程" button next to the composer opens the full panel (install / conflicts / settings)
+- **Added a "Settings…" entry to the home dropdown** (previously only install / overwrite / check conflicts / copy command)
+- **Fixed the home dropdown being clipped on the right edge**: on narrow screens (mobile browsers) it now right-aligns and opens leftwards, capped to the viewport width
+
 ### 1.45.3
 
 **中文**

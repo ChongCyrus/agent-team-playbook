@@ -59,7 +59,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
     const Modal = primitives?.Modal
 
     // ── 极简 store：面板与弹窗共享"待处理冲突"状态 ─────────────────────────
-    const store = { state: { open: false, cwd: '', sessionId: '', conflicts: [], busy: false, message: '' }, listeners: new Set() }
+    const store = { state: { open: false, panelOpen: false, cwd: '', sessionId: '', conflicts: [], busy: false, message: '' }, listeners: new Set() }
     const readStore = () => store.state
     const writeStore = (patch) => {
       store.state = { ...store.state, ...patch }
@@ -280,6 +280,31 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
     /**
      * 冲突处理面板：限高滚动；点一项即定案、该行消失；全部定案后自动执行。
      */
+    /** 面板弹窗：会话进行中也能从输入框旁的入口打开（安装 / 冲突 / 参数设置都在里面）。 */
+    function PanelDialog() {
+      const state = useStore()
+      if (state.panelOpen !== true) return null
+      if (typeof Modal !== 'function') return null
+      return h(Modal, {
+        open: true,
+        onClose: () => writeStore({ panelOpen: false }),
+        title: '协作规程',
+        closeLabel: '关闭',
+      }, h('div', { style: { maxHeight: '70vh', overflowY: 'auto', padding: '0 2px' } }, h(Panel, null)))
+    }
+
+    /** 输入框下方的常驻入口：对话开始后首页 chip 会消失，这个一直在。 */
+    function DockEntry() {
+      const state = useStore()
+      const count = Array.isArray(state.conflicts) ? state.conflicts.length : 0
+      return h('button', {
+        type: 'button',
+        title: '协作规程：安装 / 检查冲突 / 参数设置',
+        onClick: () => writeStore({ panelOpen: true }),
+        style: { ...S.chip, cursor: 'pointer' },
+      }, count > 0 ? `协作规程 · ${count}` : '协作规程')
+    }
+
     function ResolveDialog() {
       const state = useStore()
       const decidedRef = React.useRef(new Map())
@@ -399,8 +424,9 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         fontWeight: 500, lineHeight: '20px', cursor: 'pointer', whiteSpace: 'nowrap',
       },
       menu: {
-        position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 2147483000,
-        minWidth: 196, maxWidth: 280, padding: 4, display: 'flex', flexDirection: 'column', gap: 2,
+        // 右对齐到 chip：小屏（手机浏览器）下向左展开，避免右边缘被裁掉
+        position: 'absolute', top: 'calc(100% + 6px)', right: 0, left: 'auto', zIndex: 2147483000,
+        minWidth: 196, maxWidth: 'min(280px, calc(100vw - 24px))', padding: 4, display: 'flex', flexDirection: 'column', gap: 2,
         borderRadius: 'var(--dsw-radius-md, 10px)',
         boxShadow: 'var(--dsw-elevation-panel, 0 8px 24px rgba(0,0,0,.32))',
         background: 'var(--dsw-specific-menu, rgba(38,38,38,.99))',
@@ -537,6 +563,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
 
       const items = [
         { key: 'install', label: '安装到工作区', onSelect: () => detectThenInstall(HeroEntry.ctx, undefined) },
+        { key: 'settings', label: '参数设置…', onSelect: () => { setOpen(false); writeStore({ panelOpen: true }) } },
         {
           key: 'force',
           label: '覆盖式安装',
@@ -966,18 +993,26 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         label: () => '协作规程',
       }, () => h(HeroEntry, null)))
 
-      // 冲突处理弹窗：常驻挂载，关闭时渲染 null
+      // 冲突处理弹窗 + 面板弹窗：常驻挂载，关闭时渲染 null
       ctx.slots.inject('shell.overlay', () => ctx.slots.register({
         name: 'shell.overlay',
         id: 'agent-team-playbook.resolve',
-      }, () => h(ResolveDialog, null)))
+      }, () => h('div', null, h(ResolveDialog, null), h(PanelDialog, null))))
+
+      // 输入框下方的常驻入口：对话开始后首页 chip 会消失，这个一直在
+      ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+        name: 'conversation.composer.dock',
+        id: 'agent-team-playbook.dock',
+        order: 60,
+        label: () => '协作规程',
+      }, () => h(DockEntry, null)))
     }
 
     exports.apply = apply
     exports.inject = ['slots', 'sessions', 'remote', 'remote.commands']
     exports.name = NAME
     // 测试缝：拼命令是纯函数，单独可测；三个界面组件供「按钮必有反馈」回归测试渲染
-    exports.__test = { buildApplySpec, detectThenInstall, ResolveDialog, ChoiceRow, readStore, copyText, Panel, HeroEntry, ConfigSection }
+    exports.__test = { buildApplySpec, detectThenInstall, ResolveDialog, PanelDialog, DockEntry, ChoiceRow, readStore, copyText, Panel, HeroEntry, ConfigSection }
     return module.exports
   },
 })

@@ -264,6 +264,14 @@ async function mountApp(env, options = {}) {
   const react = createMiniReact()
   const primitives = {
     Button: (props) => react.createElement('button', { onClick: props.onClick, 'data-variant': props.variant }, props.children),
+    // PanelDialog 用到的 Modal 假实现：open 时把 title/children 渲染出来
+    Modal: (props) => props.open
+      ? react.createElement('div', { 'data-modal': props.title },
+          props.title,
+          props.closeLabel !== undefined ? react.createElement('button', { onClick: props.onClose }, props.closeLabel) : null,
+          props.children,
+          props.footer ?? null)
+      : null,
   }
   const mod = env.captured.factory((name) => {
     if (name === 'react') return react
@@ -285,7 +293,7 @@ async function mountApp(env, options = {}) {
     get: () => undefined,
   }
   mod.apply(ctx)
-  const { Panel, HeroEntry, ResolveDialog } = mod.__test
+  const { Panel, HeroEntry, ResolveDialog, PanelDialog, DockEntry } = mod.__test
 
   const app = {
     env,
@@ -298,6 +306,8 @@ async function mountApp(env, options = {}) {
         'div',
         null,
         react.createElement(HeroEntry, { key: 'hero' }),
+        react.createElement(DockEntry, { key: 'dock' }),
+        react.createElement(PanelDialog, { key: 'panelDialog' }),
         react.createElement(Panel, { key: 'panel' }),
         react.createElement(ResolveDialog, { key: 'dialog' }),
       ),
@@ -386,7 +396,8 @@ async function openChipMenu(app) {
 
 async function openConfig(app) {
   if (findClickable(app, '复制配置片段') !== undefined) return
-  await click(app, '参数设置')
+  // 注意：首页菜单里也有「参数设置…」入口，这里要点设置区标题，别点菜单项
+  await click(app, (label) => label.includes('参数设置') && !label.includes('…'))
   assert.ok(findClickable(app, '复制配置片段') !== undefined, '点开「参数设置」后没有出现按钮')
 }
 
@@ -474,6 +485,24 @@ await t('参数区：复制配置片段（原来这里引用了未定义的 copy
   assert.ok(app.env.clipboard[0].includes('dsh-agent-team-playbook'), '复制的内容不是配置片段')
   assert.ok(has(app, '已复制'))
 })
+await t('首页菜单有「参数设置…」入口，点击打开面板（含安装/参数按钮）', async () => {
+  const app = await mountApp(makeEnv({ status: { config: configView() } }))
+  await openChipMenu(app)
+  assert.ok(has(app, '参数设置…'), `菜单应含参数设置入口：${text(app).slice(0, 200)}`)
+  await click(app, '参数设置…')
+  assert.ok(has(app, '安装到工作区'), '打开面板后应有安装按钮')
+  assert.ok(has(app, '复制配置片段') || has(app, '参数设置'), '打开面板后应能看到参数设置区')
+})
+
+await t('会话进行中也有常驻入口 DockEntry（首页 chip 消失后仍可打开）', async () => {
+  const app = await mountApp(makeEnv({ status: { config: configView() } }))
+  const dock = app.react.clickables(app.tree).find((n) => app.react.labelOf(n) === '协作规程')
+  assert.ok(dock !== undefined, '应渲染常驻入口按钮（首页 chip 带 ▾，常驻入口不带）')
+  await dock.props.onClick()
+  await app.settle()
+  assert.ok(has(app, '安装到工作区') || has(app, '参数设置'), '点常驻入口应打开面板')
+})
+
 await t('覆盖率：展开后的每个可点元素都单独点过且有反馈', async () => {
   // 先探一次：把菜单与参数区都展开，拿到「全部可点元素」清单
   const probe = await mountApp(makeEnv({ status: { config: configView() } }))
