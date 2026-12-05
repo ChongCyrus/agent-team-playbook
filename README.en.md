@@ -32,7 +32,7 @@ This repository turns those lessons into clauses, templates and checklists.
 ## Structure
 
 ```
-AGENTS.md                     resident core (<=8k chars): charter, iron rules, event→task→scheduler, hard clauses, index
+AGENTS.md                     resident core (<=8k chars): charter, iron rules, event→task→self-evolving scheduler, hard clauses, index
 docs/workflow/rules/          detail volumes, read on demand (9 of them)
 docs/workflow/practices/      experience library, organised by problem type
 ```
@@ -56,7 +56,7 @@ Design rule: **the core file only does three things — state principles, give q
 ## Core mechanics
 
 1. **Charter: feedback-driven** — keep collecting feedback while working, then remove or weaken obstacles, adjust and improve according to it; the object includes both *the project* and *the workflow itself*; plan first, then execute.
-2. **Event → task → scheduler** — events (user, audit, failed verification, retro, blocker) are not work; they spawn tasks, and **every task goes through the scheduler** first. It decides the *plan*: which stage to enter, which stages to cover, how deep to audit, how broadly to verify, and the timebox. Principle: **smallest sufficient plan + risk add-ons** (touching data, breaking a contract, shared files, failing twice in the same place, new dependency, unknown cause → the plan must be stricter).
+2. **Event → task → self-evolving scheduler** — events (user, audit, failed verification, retro, blocker) are not work; they spawn tasks, and **every task goes through the scheduler** first. It decides the *plan*: which stage to enter, which stages to cover, how deep to audit, how broadly to verify, and the timebox. Principle: **smallest sufficient plan + risk add-ons** (touching data, breaking a contract, shared files, failing twice in the same place, new dependency, unknown cause → the plan must be stricter). **The scheduler itself can self-optimize**: rows, rules and tables are added or changed from real feedback, so it fits the project better over time.
 3. **Three kinds of feedback** — negative: find the root cause and remove it; positive: distil and amplify (into templates, checklist items, tests); direction: weigh value against cost.
 4. **Six-stage pipeline** — S0 goal and acceptance → S1 investigation and planning → S2 review (five questions) → S3 implementation → S4 audit (systematic + root cause, issues graded high/medium/low) → S5 CI gate and real-device verification (parallel, AND-joined) → S6 retro and codification.
 5. **Experience must land** — route by frequency into core clauses / volumes / experience library; every entry must name *where it was codified*.
@@ -117,9 +117,9 @@ npx dsh-agent-team-playbook init --global --inline-core  # user-global: inlined 
 
 | Mode | Effect | Resident cost |
 |---|---|---|
-| `init` (project) | Writes `<project>/AGENTS.md` + `docs/`, injected by DSH every turn | ~7.3k chars/turn |
+| `init` (project) | Writes `<project>/AGENTS.md` + `docs/`, injected by DSH every turn | ~7.7k chars/turn |
 | `init --global` | Copies to `$DSH_HOME/agent-team-playbook/`, maintains a managed block in `$DSH_HOME/AGENTS.md` (pointer) | ~300 chars/turn |
-| `init --global --inline-core` | Same, but the block inlines the core text | ~7.3k chars/turn |
+| `init --global --inline-core` | Same, but the block inlines the core text | ~7.7k chars/turn |
 
 When a same-name file exists you are asked **item by item** (overwrite / rename / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. Choosing rename rewrites references inside the documents, so no links break.
 

@@ -237,7 +237,7 @@
 
   <!-- ============ 底部 ============ -->
   <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
-  <text x="58" y="880" font-size="10.6" font-weight="700" fill="#12243a">调度器 · 事件 → 任务 → 安排（唯一入口 · 默认非强制）</text>
+  <text x="58" y="880" font-size="10" font-weight="700" fill="#12243a">自我进化的调度器 · 事件 → 任务 → 安排（唯一入口 · 默认非强制 · 可增改）</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
   <text x="70" y="909" font-size="10.5" font-weight="700" fill="#1f5c3d">① 事件 · 触发点</text>
@@ -250,7 +250,7 @@
   <text x="248" y="946" font-size="9" fill="#4a637c">可独立验收 · 可追踪</text>
 
   <rect x="414" y="890" width="168" height="66" rx="8" fill="#fdf6e8" stroke="#e3c96b"/>
-  <text x="426" y="909" font-size="10.5" font-weight="700" fill="#7a5716">③ 调度器 → 安排</text>
+  <text x="426" y="909" font-size="10" font-weight="700" fill="#7a5716">③ 自我进化的调度器</text>
   <text x="426" y="928" font-size="9.2" fill="#5c4a20">入口·覆盖·审计·验证</text>
   <text x="426" y="946" font-size="9" fill="#5c4a20">最小充分 + 风险加成</text>
 
