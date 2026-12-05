@@ -130,23 +130,48 @@ try {
     assert.deepEqual(readdirSync(targetDir).filter((n) => n.startsWith('.atp-')), [], '不应残留锁/暂存')
   })
 
-  await t('改名安装：目录与核心都改名，文档内引用同步改写', async () => {
+  await t('改名：把**用户的**文件改到新名字、内容保留；规程按标准名安装', async () => {
     cleanTarget()
+    writeFileSync(path.join(targetDir, 'AGENTS.md'), '用户自己的 AGENTS.md')
+    mkdirSync(path.join(targetDir, 'docs', 'mine'), { recursive: true })
+    writeFileSync(path.join(targetDir, 'docs', 'mine', 'notes.md'), '用户自己的文档')
     const r = await I.installAtomic({
       sourceRoot,
       targetDir,
-      onConflict: 'error',
-      renames: [
-        { from: 'AGENTS.md', to: 'AGENTS.team.md' },
-        { from: 'docs/', to: 'team-docs/' },
+      onConflict: 'proceed',
+      relocations: [
+        { from: path.join(targetDir, 'AGENTS.md'), to: path.join(targetDir, 'AGENTS.user.md') },
+        { from: path.join(targetDir, 'docs'), to: path.join(targetDir, 'docs.user') },
       ],
     })
     assert.equal(r.ok, true, JSON.stringify(r))
-    assert.equal(existsSync(path.join(targetDir, 'AGENTS.team.md')), true)
-    assert.equal(existsSync(path.join(targetDir, 'team-docs/workflow/rules/01-x.md')), true)
-    const core = readFileSync(path.join(targetDir, 'AGENTS.team.md'), 'utf8')
-    assert.ok(core.includes('team-docs/workflow/rules/01-x.md'), `引用应改写：${core}`)
-    assert.ok(!core.includes('见 docs/'), '旧引用不应残留')
+    // 用户文件：改名字、内容原样
+    assert.equal(readFileSync(path.join(targetDir, 'AGENTS.user.md'), 'utf8'), '用户自己的 AGENTS.md')
+    assert.equal(readFileSync(path.join(targetDir, 'docs.user', 'mine', 'notes.md'), 'utf8'), '用户自己的文档')
+    // 规程：按标准名字安装（DSH 才能自动注入）
+    assert.ok(readFileSync(path.join(targetDir, 'AGENTS.md'), 'utf8').includes('常驻核心'))
+    assert.equal(existsSync(path.join(targetDir, 'docs', 'workflow', 'rules', '01-x.md')), true)
+    assert.equal(existsSync(path.join(targetDir, 'docs', 'mine')), false, '用户文档应随目录一起搬走')
+  })
+
+  await t('改名失败会回滚：用户的文件回到原名、不留半成品', async () => {
+    cleanTarget()
+    writeFileSync(path.join(targetDir, 'AGENTS.md'), '用户原件')
+    process.env.ATP_FAIL_AFTER_COMMITS = '1'
+    try {
+      const r = await I.installAtomic({
+        sourceRoot,
+        targetDir,
+        onConflict: 'proceed',
+        relocations: [{ from: path.join(targetDir, 'AGENTS.md'), to: path.join(targetDir, 'AGENTS.user.md') }],
+      })
+      assert.equal(r.ok, false)
+    } finally {
+      delete process.env.ATP_FAIL_AFTER_COMMITS
+    }
+    assert.equal(readFileSync(path.join(targetDir, 'AGENTS.md'), 'utf8'), '用户原件', '原文件必须回到原名')
+    assert.equal(existsSync(path.join(targetDir, 'AGENTS.user.md')), false)
+    assert.equal(existsSync(path.join(targetDir, 'docs')), false)
   })
 
   await t('大文件不逐字节读入内存（>2 MiB 同尺寸按冲突处理）', async () => {

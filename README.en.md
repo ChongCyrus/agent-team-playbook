@@ -100,14 +100,14 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 | `/atp paths` | Absolute paths of the volumes, to read on demand |
 | `/atp install` | Install the playbook into the current workspace, atomically |
 | `/atp install force` | Overwrite same-name content and install |
-| `/atp apply 1=overwrite 2=backup 3=rename:x` | Decide conflicts item by item |
+| `/atp apply 1=overwrite 2=backup 3=rename:x` | Decide conflicts item by item (rename renames *your* file, content preserved) |
 | `/atp help` | Usage |
 
 **Panel** (web / desktop): a “Playbook” chip on the home row (with a count when conflicts exist) and Settings → Playbook.
 
 The panel's read-only endpoint `/api/agent-team-playbook/status` goes through DSH's admission check (same-origin, loopback and host authentication); cross-site requests get 403, and only GET is accepted.
 
-Existing files are never overwritten silently: you get a conflict list and choose **overwrite / back up / rename** per item, and the run is applied after you finish.
+Existing files are never overwritten silently: you get a conflict list and choose **overwrite / back up / rename** per item (rename renames *your* file, keeping its content; the playbook is still installed as `AGENTS.md` + `docs/`), and the run is applied after you finish.
 **The dsh-go mobile app is covered by the same package**: after installing, a "Playbook" capsule appears above the composer with native panels for install, conflict inspection and item-by-item resolution — no second package needed.
 
 ### Option B: install as resident context (writes files, the real payoff)
@@ -125,7 +125,7 @@ npx dsh-agent-team-playbook init --global --inline-core  # user-global: inlined 
 | `init --global` | Copies to `$DSH_HOME/agent-team-playbook/`, maintains a managed block in `$DSH_HOME/AGENTS.md` (pointer) | ~300 chars/turn |
 | `init --global --inline-core` | Same, but the block inlines the core text | ~9.2k chars/turn |
 
-When a same-name file exists you are asked **item by item** (overwrite / rename / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. Choosing rename rewrites references inside the documents, so no links break.
+When a same-name file exists you are asked **item by item** (overwrite / back up with a suffix / rename your file / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. "Rename" keeps your original content and only changes its name, while the playbook still lands at `AGENTS.md` and `docs/`, so DSH keeps auto-injecting it.
 
 ### Which option to use
 

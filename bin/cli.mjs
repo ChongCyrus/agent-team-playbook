@@ -92,8 +92,8 @@ ${C.bold('选项')}
   --yes, -y           非交互确认（--global 追加区块用）
   --dry-run           只显示计划，不写任何文件
   --backup-existing   冲突时把已有项改名为 *<后缀>，再装我们的（不询问）
-  --rename-core <名>  非交互：把我们的核心装成这个名字（如 AGENTS.team.md），引用同步改写
-  --rename-docs <名>  非交互：把我们的分册目录装成这个名字（如 docs-playbook），引用同步改写
+  --rename-core <名>  非交互：把你的 AGENTS.md 改成这个名字（内容保留），我们按 AGENTS.md 装
+  --rename-docs <名>  非交互：把你的 docs/ 目录改成这个名字（内容保留），我们按 docs/ 装
   --force, -f         冲突时全部覆盖（不询问）
   --skip-conflicts    冲突时全部跳过（不询问）
   -h, --help          显示本帮助
@@ -107,8 +107,9 @@ ${C.bold('两种安装方式的区别（重要）')}
 
 ${C.bold('行为')}
   · 交互模式下，每个冲突单独询问：
-      覆盖已有 / 改名已有（备份你的文件） / 改名我们的 / 跳过 / 剩余全部覆盖 / 中止
-  · 选"改名"时，文档里对它的引用会同步改写
+      覆盖已有 / 给已有项加后缀（备份你的文件） / 改名你的文件 / 跳过 / 剩余全部覆盖 / 中止
+  · 「改名」改的是**你自己的**冲突文件/目录（内容原样保留），规程仍按 AGENTS.md + docs/ 安装，
+    所以 DSH 的自动注入不受影响
   · 非交互模式（管道、CI）遇到冲突默认中止，不会静默覆盖
 `)
 }
@@ -330,7 +331,8 @@ async function main() {
   }
 
   // ── 2. 决策 ────────────────────────────────────────────────────────
-  const renames = []
+  // 「改名」= 改用户自己冲突文件/目录的名字（内容保留），我们永远按标准名安装
+  const relocations = []
   const defaultSuffix = `.bak-${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}`
   let onConflict = 'proceed'
   let backupAllConflicts = false
@@ -344,31 +346,38 @@ async function main() {
       console.error(C.red('✗ --rename-core 非法（不能含路径分隔符，也不能与原名相同）'))
       process.exit(1)
     }
+    if (!conflicts.some((c) => c.unit === CORE_FILE)) {
+      console.error(C.red('✗ 没有核心文件冲突，不需要 --rename-core（要装成别的名字已不支持）'))
+      process.exit(1)
+    }
     if (existsSync(path.join(opts.dir, opts.renameCore))) {
       console.error(C.red(`✗ --rename-core 目标已存在：${opts.renameCore}`))
       process.exit(1)
     }
-    renames.push({ from: CORE_FILE, to: opts.renameCore })
+    relocations.push({ from: path.join(opts.dir, CORE_FILE), to: path.join(opts.dir, opts.renameCore) })
   }
   if (opts.renameDocs !== undefined) {
     if (!/^[^/\\]+$/.test(opts.renameDocs) || opts.renameDocs === DOCS_DIR) {
       console.error(C.red('✗ --rename-docs 非法（不能含路径分隔符，也不能与原名相同）'))
       process.exit(1)
     }
+    if (!conflicts.some((c) => c.unit === DOCS_DIR)) {
+      console.error(C.red('✗ 没有分册目录冲突，不需要 --rename-docs（要装成别的名字已不支持）'))
+      process.exit(1)
+    }
     if (existsSync(path.join(opts.dir, opts.renameDocs))) {
       console.error(C.red(`✗ --rename-docs 目标已存在：${opts.renameDocs}`))
       process.exit(1)
     }
-    renames.push({ from: `${DOCS_DIR}/`, to: `${opts.renameDocs}/` })
+    relocations.push({ from: path.join(opts.dir, DOCS_DIR), to: path.join(opts.dir, opts.renameDocs) })
   }
-  if (renames.length > 0) {
-    console.log(C.dim(`  按 --rename-* 处理：${renames.map((r) => `${r.from} → ${r.to}`).join('，')}`))
+  if (relocations.length > 0) {
+    console.log(C.dim(`  按 --rename-* 处理（改的是你的文件）：${relocations.map((r) => `${path.relative(opts.dir, r.from)} → ${path.basename(r.to)}`).join('，')}`))
   }
 
   // 未被改名覆盖的冲突才需要决策
-  const unresolved = conflicts.filter(
-    (c) => !renames.some((r) => (c.unit === CORE_FILE ? r.from === CORE_FILE : r.from === `${DOCS_DIR}/`)),
-  )
+  const relocatedRel = new Set(relocations.map((r) => path.relative(opts.dir, r.from)))
+  const unresolved = conflicts.filter((c) => (c.unit === CORE_FILE ? !relocatedRel.has(CORE_FILE) : !relocatedRel.has(DOCS_DIR)))
 
   if (unresolved.length > 0) {
     if (opts.force) {
@@ -407,16 +416,19 @@ async function main() {
           backupSuffix = suffix
         } else if (answer === 'r') {
           for (const unit of new Set(unresolved.map((c) => c.unit))) {
-            const suggestion = unit === DOCS_DIR ? 'docs-playbook' : 'AGENTS.team.md'
-            const raw = (await rl.question(`  ${unit} 的新名字（默认 ${suggestion}）> `)).trim() || suggestion
+            const suggestion = unit === DOCS_DIR ? 'docs.user' : 'AGENTS.user.md'
+            const raw = (await rl.question(`  你的 ${unit} 的新名字（默认 ${suggestion}）> `)).trim() || suggestion
             const clean = raw.replace(/[/\\]/g, '-')
             if (clean === path.basename(unit) || clean === '') {
               console.error(C.red('  名字未变化，已中止。'))
               process.exit(1)
             }
-            if (unit === DOCS_DIR) renames.push({ from: `${unit}/`, to: `${clean}/` })
-            else renames.push({ from: unit, to: clean })
-            console.log(C.dim(`  → ${unit} 将安装为 ${clean}，文档内引用同步改写`))
+            if (existsSync(path.join(opts.dir, clean))) {
+              console.error(C.red(`  目标已存在：${clean}，已中止。`))
+              process.exit(1)
+            }
+            relocations.push({ from: path.join(opts.dir, unit), to: path.join(opts.dir, clean) })
+            console.log(C.dim(`  → 你的 ${unit} 将改名为 ${clean}（内容保留）；规程仍按 ${unit} 安装`))
           }
         } else if (answer === 's') {
           install = false
@@ -436,9 +448,11 @@ async function main() {
   }
 
   // ── 3. 预览 ────────────────────────────────────────────────────────
-  const preview = renames.length > 0 ? `（改名：${renames.map((r) => `${r.from} → ${r.to}`).join('，')}）` : ''
-  const policyLabel = renames.length > 0 && unresolved.length === 0
-    ? '按 --rename-* 改名安装'
+  const preview = relocations.length > 0
+    ? `（改名：${relocations.map((r) => `${path.relative(opts.dir, r.from)} → ${path.basename(r.to)}`).join('，')}）`
+    : ''
+  const policyLabel = relocations.length > 0 && unresolved.length === 0
+    ? '把你的冲突文件改名保留，规程按标准名安装'
     : opts.force
       ? '覆盖已有内容'
       : backupAllConflicts
@@ -453,12 +467,16 @@ async function main() {
   }
 
   // ── 4. 原子安装（暂存 → 提交 → 失败回滚） ────────────────────────
+  const relocatedRelSets = new Set(relocations.map((r) => path.relative(opts.dir, r.from)))
+  const backupTargets = (backupAllConflicts ? conflicts : [])
+    .filter((c) => (c.unit === CORE_FILE ? !relocatedRelSets.has(CORE_FILE) : !relocatedRelSets.has(DOCS_DIR)))
+    .map((c) => c.target)
   const result = await installAtomic({
     sourceRoot: SOURCE_ROOT,
     targetDir: opts.dir,
     onConflict,
-    renames,
-    backupTargets: backupAllConflicts ? conflicts.map((c) => c.target) : [],
+    relocations,
+    backupTargets,
     backupSuffix,
   })
 
@@ -478,6 +496,9 @@ async function main() {
   console.log(C.green(`\n✓ 完成：${result.installed.length} 个文件已原子安装到 ${opts.dir}`))
   if (result.backups.length > 0) {
     console.log(C.yellow(`  你的原文件已保留为：${result.backups.map((b) => path.relative(opts.dir, b.to)).join('，')}`))
+  }
+  if ((result.relocations ?? []).length > 0) {
+    console.log(C.yellow(`  你的文件已改名保留：${result.relocations.map((r) => `${path.relative(opts.dir, r.from)} → ${path.basename(r.to)}`).join('，')}`))
   }
   console.log(C.dim('  提示：若项目已有自己的协作规则，建议把它们合并进新的 AGENTS.md，而不是两份并存。'))
 }

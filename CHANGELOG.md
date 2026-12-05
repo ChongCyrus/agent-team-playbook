@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.44.2
+
+**中文**
+
+- **冲突里的「改名」改成改你自己的文件**（这次是行为修正）：以前改名改的是规程这一侧，虽然你的文件不受影响，但核心改名后 DSH 就不会再自动注入规程了。现在「改名」把你的冲突文件/目录改成你给的新名字（内容原样保留），规程仍按 `AGENTS.md` + `docs/` 标准名安装，自动注入不受影响
+- 命令行同步调整：`--rename-core` / `--rename-docs` 现在改的是你的文件；没有对应冲突时会提示不需要改名（不再支持把规程装成别的名字）
+
+**English**
+
+- **"Rename" in conflicts now renames *your* file** (behaviour fix): it used to rename the playbook side, which left your files untouched but meant DSH would no longer auto-inject the playbook after renaming the core file. Now "rename" moves your conflicting file/directory to the name you give (content preserved) while the playbook is still installed as `AGENTS.md` + `docs/`, so auto-injection keeps working
+- CLI follows suit: `--rename-core` / `--rename-docs` now rename your files; with no matching conflict they report that a rename is unnecessary (installing the playbook under a different name is no longer offered)
+
 ### 1.44.1
 
 **中文**

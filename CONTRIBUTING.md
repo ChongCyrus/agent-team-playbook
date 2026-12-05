@@ -116,7 +116,7 @@ UI 有两处：Web 面板（`client.js` 的 `ConfigSection`）与 dsh-go 原生�
 `.atp-install.lock`（O_EXCL，崩溃残留 >10 分钟可回收），并发调用返回 `code:'busy'`，
 调用方要给出「未改动任何文件」的反馈；②**冲突编号只能有一个排序**——`sortConflicts()`（码点排序），
 install 列出、`/atp apply`、Web 状态接口、dsh-go `inspectWorkspace` 必须都用它，否则「1=覆盖 2=备份」
-会套错文件；③崩溃残留的 `.atp-stage-*`（>1 小时）每次安装前清理，新鲜的不动；④回归见 `npm run test:install`。
+会套错文件；③崩溃残留的 `.atp-stage-*`（>1 小时）每次安装前清理，新鲜的不动；④**冲突「改名」只改用户自己的文件**（内容保留），规程永远按 `AGENTS.md` + `docs/` 标准名安装——改我们的名字会导致 DSH 不再自动注入，所以不支持；⑤回归见 `npm run test:install`。
 
 **cordis 平台契约（踩过的坑，改注入/计数相关代码前先看）**：这几条用假 ctx 单测**测不出来**，
 都是在独立环境里跑真实 agent 回合才暴露的：

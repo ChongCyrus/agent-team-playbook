@@ -375,7 +375,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           rows.length > 0 ? rows : h('div', { style: S.muted }, '已全部决定，正在执行…')),
         anyRename
           ? h('div', { key: 'rn', style: { ...S.muted, marginTop: 6, lineHeight: 1.5 } },
-              '改名是「整份改名」：分册→整个 docs 目录，核心→AGENTS.md。改名后的核心不会被 DSH 自动注入。')
+              '改名改的是**你的**冲突文件/目录（内容原样保留）：核心→你的 AGENTS.md，分册→整个你的 docs 目录；规程仍按标准名字安装，DSH 会自动注入。')
           : null,
         error ? h('div', { key: 'err', style: { color: 'var(--dsw-alias-label-danger, #e06c5a)', marginTop: 8, fontSize: 12 } }, error) : null,
         h('div', { key: 'hint', style: { ...S.muted, marginTop: 8, lineHeight: 1.4 } },
