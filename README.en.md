@@ -119,9 +119,9 @@ npx dsh-agent-team-playbook init --global --inline-core  # user-global: inlined 
 
 | Mode | Effect | Resident cost |
 |---|---|---|
-| `init` (project) | Writes `<project>/AGENTS.md` + `docs/`, injected by DSH every turn | ~8.0k chars/turn |
+| `init` (project) | Writes `<project>/AGENTS.md` + `docs/`, injected by DSH every turn | ~9.2k chars/turn |
 | `init --global` | Copies to `$DSH_HOME/agent-team-playbook/`, maintains a managed block in `$DSH_HOME/AGENTS.md` (pointer) | ~300 chars/turn |
-| `init --global --inline-core` | Same, but the block inlines the core text | ~8.0k chars/turn |
+| `init --global --inline-core` | Same, but the block inlines the core text | ~9.2k chars/turn |
 
 When a same-name file exists you are asked **item by item** (overwrite / rename / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. Choosing rename rewrites references inside the documents, so no links break.
 
