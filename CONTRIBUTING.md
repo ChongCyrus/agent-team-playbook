@@ -31,7 +31,7 @@ npm run hooks:install     # 设置 git config core.hooksPath=.githooks（本仓�
 ## 库存结构
 
 ```
-AGENTS.md                     规程核心（<=8k 字符，常驻注入版本）
+AGENTS.md                     规程核心（<=20k 字符，常驻注入版本）
 docs/workflow/rules/          分册 01–09
 docs/workflow/practices/      经验库
 playbook/                     发布用副本（由 scripts/sync-playbook.mjs 从上面三处同步）

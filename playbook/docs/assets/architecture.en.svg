@@ -71,7 +71,7 @@
   <rect x="58" y="310" width="300" height="56" rx="9" fill="#e9f2fb" stroke="#a8c8e4"/>
   <text x="72" y="331" font-size="12" font-weight="700" fill="#14375c">AGENTS.md · resident core</text>
   <text x="72" y="350" font-size="9" fill="#3f5a75">Charter / rules / event → task → scheduler</text>
-  <text x="72" y="361" font-size="8.8" fill="#7b90a6">≤8k chars (soft cap, adjustable)</text>
+  <text x="72" y="361" font-size="8.8" fill="#7b90a6">≤20k chars (soft cap, adjustable)</text>
 
   <rect x="58" y="376" width="300" height="56" rx="9" fill="#f1f7fd" stroke="#c2d8ea"/>
   <text x="72" y="397" font-size="9.4" font-weight="700" fill="#1f4c78">docs/workflow/rules/ · 9 volumes</text>

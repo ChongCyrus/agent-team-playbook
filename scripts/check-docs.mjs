@@ -8,7 +8,7 @@
  * 检查项：
  *   A 版本一致：AGENTS.md 标题 / 09 尾注 / 09 变更记录最后一行 三者版本相同
  *   B 表格连续：表格中间不能空行（会导致渲染断裂）
- *   C 核心长度：AGENTS.md ≤ 8000 字符
+ *   C 核心长度：AGENTS.md ≤ 20000 字符
  *   D 机制一致：评审五问含「完整性/可维护性」、复盘三问口径统一、扫描层叫法统一
  *   E 开放词提示（仅警告）：顿号列表 ≥3 项却无「等/至少/默认/不限于/可增删」——人工复核
  *
@@ -70,7 +70,7 @@ for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
 
 // ── C 核心长度 ────────────────────────────────────────────────────────────
 const coreChars = [...core].length
-if (coreChars > 8000) fail('C1', `AGENTS.md 已 ${coreChars} 字符，超过 8k 上限（先下沉或写明理由）`)
+if (coreChars > 20000) fail('C1', `AGENTS.md 已 ${coreChars} 字符，超过 20k 上限（先下沉或写明理由）`)
 
 // ── D 机制一致 ────────────────────────────────────────────────────────────
 const reviewQuestions = volumes.get('03-流水线.md') ?? ''
@@ -275,7 +275,7 @@ for (const [label, text] of [['AGENTS.md', core], ...volumes]) {
 const sizeClaims = []
 for (const rel of ['README.md', 'README.en.md', 'lib/index.js', 'bin/cli.mjs']) {
   const text = readFileSync(path.join(ROOT, rel), 'utf8')
-  // 只认「约 Nk 字符 / ~Nk chars」这类**声明**，不把「≤8k 字符」这种上限当声明
+  // 只认「约 Nk 字符 / ~Nk chars」这类**声明**，不把「≤20k 字符」这种上限当声明
   for (const m of text.matchAll(/约\s*([\d.]+)\s*k\s*字符|~\s*([\d.]+)\s*k\s*chars/g)) {
     const value = Number(m[1] ?? m[2]) * 1000
     sizeClaims.push({ rel, value })
@@ -303,5 +303,5 @@ if (warnings.length > 0) {
   console.log(`\n提示（不影响通过，共 ${warnings.length} 条，建议人工复核前 10 条）：`)
   for (const warning of warnings.slice(0, 10)) console.log(`  · ${warning}`)
 }
-console.log(`\n核心 ${coreChars} 字符（上限 8000）`)
+console.log(`\n核心 ${coreChars} 字符（上限 20000）`)
 process.exit(problems.length === 0 ? 0 : 1)

@@ -32,7 +32,7 @@ npx dsh-agent-team-playbook init                       # 或装成常驻上下�
 ## 三层结构
 
 ```
-AGENTS.md                     常驻核心（≤8k 字符）：总纲、铁律、事件→任务→自我进化的调度器、硬条款、索引
+AGENTS.md                     常驻核心（≤20k 字符）：总纲、铁律、事件→任务→自我进化的调度器、硬条款、索引
 docs/workflow/rules/          分册细则（按需查阅，共 9 册）
 docs/workflow/practices/      经验与做法库（按问题类型组织）
 ```
@@ -119,9 +119,9 @@ npx dsh-agent-team-playbook init --global --inline-core  # 用户全局：内联
 
 | 方式 | 效果 | 常驻成本 |
 |---|---|---|
-| `init`（项目级） | 写 `<项目>/AGENTS.md` + `docs/` → DSH 每轮自动注入 | 约 7.7k 字符/轮 |
+| `init`（项目级） | 写 `<项目>/AGENTS.md` + `docs/` → DSH 每轮自动注入 | 约 8.0k 字符/轮 |
 | `init --global` | 复制到 `$DSH_HOME/agent-team-playbook/`，在 `$DSH_HOME/AGENTS.md` 维护受管区块（指针） | 约 300 字符/轮 |
-| `init --global --inline-core` | 同上，但区块内联核心全文 | 约 7.7k 字符/轮 |
+| `init --global --inline-core` | 同上，但区块内联核心全文 | 约 8.0k 字符/轮 |
 
 已有同名文件时**逐个询问**（覆盖 / 改名 / 跳过 / 全部覆盖 / 中止），绝不静默覆盖；管道或 CI 等非交互环境下默认中止。选「改名」会自动改写文档内的引用，不留断链。
 

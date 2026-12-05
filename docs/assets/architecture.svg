@@ -71,7 +71,7 @@
   <rect x="58" y="310" width="300" height="56" rx="9" fill="#e9f2fb" stroke="#a8c8e4"/>
   <text x="72" y="331" font-size="12" font-weight="700" fill="#14375c">AGENTS.md · 常驻核心</text>
   <text x="72" y="350" font-size="10.5" fill="#3f5a75">总纲 / 铁律 / 事件→任务→调度 / 硬条款</text>
-  <text x="72" y="361" font-size="9.5" fill="#7b90a6">目标 ≤8k 字符（默认上限，可调）</text>
+  <text x="72" y="361" font-size="9.5" fill="#7b90a6">目标 ≤20k 字符（默认上限，可调）</text>
 
   <rect x="58" y="376" width="300" height="56" rx="9" fill="#f1f7fd" stroke="#c2d8ea"/>
   <text x="72" y="397" font-size="12" font-weight="700" fill="#1f4c78">docs/workflow/rules/ · 9 分册</text>
