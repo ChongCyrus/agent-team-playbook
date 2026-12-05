@@ -100,6 +100,7 @@
 - **不重复劳动**：动手前确认没人在做同一件事。
 - **可逆优先**：删除/覆盖/发布/改数据**等不可逆操作**先确认，能备份就备份。
 - **消息自包含**：目的｜现状｜请求｜期望答复形式。
+- **注入层可配**（本规程常驻形式可调）：DSH 默认把 `AGENTS.md` 注入为一条 user 消息；本插件另提供 `injectMode: off|user|system`（**角色**）、`systemOrder`（**在 system prompt 里的位置**，默认 100）、`injectContent: core|summary`（**全文或仅目录**）。**默认 off**（交回 DSH 原生加载器）；改 system 需同时禁用原生加载器，否则双份。
 
 ## 6. 开场与收尾
 
@@ -150,6 +151,7 @@ docs/workflow/practices/             # 经验与做法库（按问题类型组�
 | 查反模式清单、速查卡 | `docs/workflow/rules/08-反模式与速查.md` |
 | **排任务优先级**（依赖 / 有利关系 / 工作量） | `docs/workflow/rules/02-调度与节奏详解.md` §2.5 |
 | 想快速建立全局认知（一张图） | `docs/assets/architecture.svg`（中文）/ `docs/assets/architecture.en.svg`（English） |
+| **要调整规程的注入形式**（角色 / 位置 / 内容量） | `cordis.patch.yml` 的 `injectMode` / `systemOrder` / `injectContent` 注释 + `decisions.md` 2026-12-05 条 |
 
 **索引是"条件必达"，不是"可选参考"**：触发条件一旦出现，先读再动手；跳过必须在收尾时写明理由。
 
