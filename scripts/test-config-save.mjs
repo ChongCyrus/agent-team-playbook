@@ -47,6 +47,26 @@ await t('saveValues 非法值在本地就被拦（不调用 edit）', async () =
   assert.equal(calls.length, 0, '非法值不该惊动磁盘')
 })
 
+await t('未知参数被拒绝（拼错 key 不能"保存成功但没变化"）', async () => {
+  const { ctx, calls } = makeCtx()
+  const r = await C.saveValues(ctx, { refreshIntervalTurn: 5 })
+  assert.equal(r.ok, false)
+  assert.ok(r.error.includes('未知参数') && r.error.includes('refreshIntervalTurn'))
+  assert.ok(r.error.includes('refreshIntervalTurns'), '错误里应列出可用参数')
+  assert.equal(calls.length, 0, '未知参数不该惊动磁盘')
+})
+
+await t('patch 不是对象时被拒绝（null 视为无操作）', async () => {
+  const bad = makeCtx()
+  for (const value of ['x', 42, ['a']]) {
+    const r = await C.saveValues(bad.ctx, value)
+    assert.equal(r.ok, false, `${JSON.stringify(value)} 应被拒绝`)
+  }
+  assert.equal(bad.calls.length, 0, '非法 patch 不该惊动磁盘')
+  const empty = makeCtx()
+  assert.equal((await C.saveValues(empty.ctx, null)).ok, true, 'null = 没有任何改动')
+})
+
 await t('saveValues editor 抛错 → ok:false 且有原因', async () => {
   const { ctx } = makeCtx({ failEdit: true })
   const r = await C.saveValues(ctx, { refreshIntervalTurns: 5 })

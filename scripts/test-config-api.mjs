@@ -66,6 +66,64 @@ await t('超大 body → 400（16KiB 上限）', async () => {
   if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
 })
 
+// ── 可写主机：真实写入路径（含未知参数拦截）────────────────────────
+const edits = []
+const entry = { options: { id: 'dsh-agent-team-playbook', name: 'dsh-agent-team-playbook', config: {} } }
+const ctxWritable = {
+  get: (name) => name === 'configEditor'
+    ? {
+        canWrite: () => true,
+        edit: async (row, change) => {
+          const next = change(row.options.config ?? {}, {})
+          edits.push(next)
+          row.options.config = next
+        },
+      }
+    : undefined,
+  loader: { entries: () => [entry] },
+}
+const handlerW = createStatusHandler({ connection: undefined, ctx: ctxWritable, rawConfig: {} })
+const serverW = http.createServer((req, res) => { void handlerW(req, res) })
+await new Promise((r) => serverW.listen(0, '127.0.0.1', r))
+const baseW = `http://127.0.0.1:${serverW.address().port}/api/agent-team-playbook/status/config`
+const post = (payload) => fetch(baseW, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(payload),
+})
+
+await t('POST /config 合法参数 → 200 且真的写盘', async () => {
+  const r = await post({ patch: { refreshIntervalTurns: 4 } })
+  if (r.status !== 200) throw new Error(`期望 200，实际 ${r.status}`)
+  const d = await r.json()
+  if (d.ok !== true) throw new Error('应 ok:true')
+  if (edits.length !== 1) throw new Error(`editor.edit 调用 ${edits.length} 次`)
+  if (edits[0].refreshIntervalTurns !== 4) throw new Error('写入值不对')
+})
+
+await t('POST /config 未知参数 → 400 且不写盘', async () => {
+  const before = edits.length
+  const r = await post({ patch: { refreshIntervalTurn: 5 } })
+  if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
+  const d = await r.json()
+  if (d.ok !== false) throw new Error('应 ok:false')
+  if (!String(d.error).includes('未知参数')) throw new Error(`错误信息不含"未知参数"：${d.error}`)
+  if (edits.length !== before) throw new Error('未知参数仍调用了 editor.edit')
+})
+
+await t('POST /config patch 非对象 → 400', async () => {
+  const r = await post({ patch: 'nope' })
+  if (r.status !== 400) throw new Error(`期望 400，实际 ${r.status}`)
+})
+
+await t('POST /config reset → 200', async () => {
+  const r = await post({ reset: true })
+  if (r.status !== 200) throw new Error(`期望 200，实际 ${r.status}`)
+  const d = await r.json()
+  if (d.ok !== true) throw new Error('应 ok:true')
+})
+
+serverW.close()
 server.close()
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)
 process.exit(fail === 0 ? 0 : 1)

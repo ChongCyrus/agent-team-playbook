@@ -90,11 +90,18 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       return `/atp apply count=${choices.length} ${parts.join(' ')}`
     }
 
-    /** 读一次状态；cwd 为空时只验证连通性。 */
+    /**
+     * 读一次状态；cwd 为空时只验证连通性。
+     * 失败时优先带上服务端给的原因（如「cwd 不存在或不是绝对路径」）——
+     * 只显示 HTTP 400 会让人以为插件坏了，看不出是工作区路径的问题。
+     */
     async function fetchStatus(cwd) {
       const url = cwd ? `${API}?cwd=${encodeURIComponent(cwd)}` : API
       const res = await fetch(url, { credentials: 'same-origin', headers: { accept: 'application/json' } })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) {
+        const body = await res.json().catch(() => undefined)
+        throw new Error(typeof body?.error === 'string' && body.error !== '' ? body.error : `HTTP ${res.status}`)
+      }
       return res.json()
     }
 
@@ -812,7 +819,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       if (state.phase === 'loading') {
         children.push(h(Row, { key: 'loading', label: '状态' }, '检测中…'))
       } else if (state.phase === 'error') {
-        children.push(h(Row, { key: 'err', label: '状态' }, `无法连接：${state.message}`))
+        children.push(h(Row, { key: 'err', label: '状态' }, `读取状态失败：${state.message}`))
       } else {
         const d = state.data ?? {}
         children.push(h(Row, { key: 'conn', label: '接口' }, d.connected ? '已连通' : '未连通'))

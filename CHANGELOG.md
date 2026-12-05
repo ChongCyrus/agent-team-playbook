@@ -12,6 +12,9 @@
 - **参数区按钮不再"能点但没用"**：没有改动时「保存并生效」显示为「无改动」且不可点；只读主机上「保存并生效 / 恢复默认」变灰不可点，而不是点了弹一个后端错误
 - **失败一律给看得见的提示**：命令执行失败、接口连不上、剪贴板不可用，都会在按钮旁边（或 chip 下方）显示原因，不再只写进控制台
 - **手机端补一处静默**：冲突面板在没有待处理项时点「覆盖/备份」原来只刷新、看起来没反应，现在会提示「没有待处理的冲突了」
+- **参数名写错不再"假成功"**：以前传入不存在的参数名会返回成功但什么都没改；现在直接拒绝并列出可用参数名
+- **接口报错说清原因**：工作区路径不存在这类问题，面板现在显示服务端给的原因（如「cwd 不存在或不是绝对路径」），不再只显示「HTTP 400」
+- **已知平台行为**：点「恢复默认」会把插件条目从 profile 的 `cordis.patch.yml` 移除；DSH 官方配置编辑器在这一步会连带删掉该文件的头部注释（配置与功能不受影响，注释可自行补回）
 - **新增两道交互回归测试**（`npm test` 里跑）：Web 侧用迷你 React 真渲染、真点每一个按钮，断言「不抛错 + 必须有可见反馈」，并逐个覆盖展开后的全部可点元素；手机侧逐个调用每个面板动作，断言都有 toast，并检查「视图引用的 action 必须已注册、注册的 action 不能没人用」
 
 **English**
@@ -20,6 +23,9 @@
 - **Settings buttons no longer "clickable but useless"**: "Save" reads "No changes" and is not clickable when nothing changed; on read-only hosts "Save / Reset" are visibly disabled instead of failing with a backend error
 - **Every failure is now visible**: failed commands, unreachable API and unavailable clipboard all show the reason next to the button (or under the chip) instead of only in the console
 - **One silent path fixed on mobile**: pressing "Overwrite/Back up" on the conflicts panel when nothing is left to decide only refreshed; it now says "Nothing left to decide"
+- **A misspelled parameter name no longer "succeeds" silently**: unknown names used to return success while changing nothing; they are now rejected with the list of valid names
+- **Errors now say why**: problems such as a missing workspace path show the server's explanation instead of just "HTTP 400"
+- **Known platform behaviour**: "Reset" removes the plugin entry from the profile's `cordis.patch.yml`; DSH's official config editor also drops the file's header comments in that step (config and behaviour are unaffected; comments can be re-added)
 - **Two new interaction regression suites** (part of `npm test`): the web side renders the real components with a mini React, clicks every button and asserts "no throw + visible feedback", sweeping every clickable after expansion; the mobile side calls every panel action and asserts a toast, plus checks that every action referenced by a view is registered and no registered action is unused
 
 ### 1.43.0

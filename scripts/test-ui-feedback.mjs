@@ -215,6 +215,7 @@ function makeEnv(options = {}) {
     clipboard: [],
     clipboardFails: options.clipboardFails === true,
     fetchFails: options.fetchFails === true,
+    statusError: options.statusError ?? null,
     postResult: options.postResult ?? { ok: true },
     commandResult: options.commandResult ?? { ok: true },
     status: {
@@ -230,6 +231,9 @@ function makeEnv(options = {}) {
     const method = (init.method ?? 'GET').toUpperCase()
     env.fetchCalls.push({ url: text, method, body: init.body })
     if (env.fetchFails && method === 'GET') throw new Error('HTTP 500')
+    if (env.statusError !== null && method === 'GET') {
+      return { ok: false, status: 400, json: async () => env.statusError }
+    }
     if (text.endsWith('/config') && method === 'POST') {
       const data = env.postResult
       const ok = data?.ok !== false
@@ -576,9 +580,14 @@ await t('copyText：无 navigator.clipboard 时返回 false（不抛）', async 
 console.log('\n【4】接口失败与只读主机')
 await t('接口失败：面板显示原因，重新检测也有结果', async () => {
   const app = await mountApp(makeEnv({ fetchFails: true, status: { config: configView() } }))
-  assert.ok(has(app, '无法连接'), `接口失败要有可见错误：${text(app)}`)
+  assert.ok(has(app, '读取状态失败'), `接口失败要有可见错误：${text(app)}`)
   const r = await click(app, '重新检测')
   assert.ok(has(app, '检测失败'), `重新检测失败要提示：${r.after}`)
+})
+await t('接口返回 400 时显示服务端原因（不只说 HTTP 400）', async () => {
+  const app = await mountApp(makeEnv({ status: { config: configView() }, statusError: { ok: false, error: 'cwd 不存在或不是绝对路径' } }))
+  assert.ok(has(app, 'cwd 不存在或不是绝对路径'), `应显示服务端原因：${text(app)}`)
+  assert.ok(!has(app, 'HTTP 400'), '不该只显示 HTTP 状态码')
 })
 await t('接口失败：点安装给出失败反馈而不是静默', async () => {
   const app = await mountApp(makeEnv({ fetchFails: true, status: { config: configView() } }))
