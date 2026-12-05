@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.45.6
+
+**中文**
+
+- **强调「总纲相关请读总纲细则」**：核心 `AGENTS.md` v1.62 在 §1 总纲末尾、§6 定期重读、§8 索引三处明确——凡是涉及总纲/总纲细则的行为，或忘记、不确定定义、具体怎么用、该朝什么方向考虑时，**必须去读 `01-总纲细则.md`**（定期也读），不要只凭 AGENTS.md 的摘要主观理解；`01` 参考文档页首也补了「总纲定义与用法主文档」的定位说明
+- 这是本次唯一改动（纯文档/规程措辞），安装后新开会话生效
+
+**English**
+
+- **Emphasise "read the 01 outline volume for anything about the master principle"**: core `AGENTS.md` v1.62 now says it in three places (§1 end, §6 periodic re-read, §8 index) — whenever a behaviour relates to the master principle / its detail volume, or you forget / are unsure about a definition, usage or direction, **read `01-总纲细则.md`** (also periodically); do not rely on the short core summary alone. The 01 volume's header now states it is the master document for definitions and usage
+- This is the only change (documentation/wording); it takes effect for new sessions after installing
+
 ### 1.45.5
 
 **中文**
