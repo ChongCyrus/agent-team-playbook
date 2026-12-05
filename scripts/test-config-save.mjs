@@ -7,14 +7,14 @@ import assert from 'node:assert'
 let pass = 0, fail = 0
 const t = async (name, fn) => { try { await fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
 
-function makeCtx({ canWrite = true, failEdit = false } = {}) {
+function makeCtx({ canWrite = true, failEdit = false, current = {}, inherited = { refreshEnabled: true } } = {}) {
   const calls = []
-  const entry = { options: { id: 'dsh-agent-team-playbook', name: 'dsh-agent-team-playbook', config: {} } }
+  const entry = { options: { id: 'dsh-agent-team-playbook', name: 'dsh-agent-team-playbook', config: { ...current } } }
   const editor = {
     edit: async (e, change) => {
       calls.push({ e, change })
       if (failEdit) throw new Error('boom')
-      const next = await change({ refreshEnabled: true }, { refreshEnabled: true })
+      const next = await change({ ...current }, { ...inherited })
       entry.options.config = next
     },
     canWrite: () => canWrite,
@@ -37,6 +37,14 @@ await t('saveValues 调用 editor.edit 并只写偏离项', async () => {
   const applied = entry.options.config
   assert.equal(applied.refreshIntervalTurns, 3)
   assert.equal(Object.hasOwn(applied, 'injectMode'), false, '不该写入未改动项')
+})
+
+await t('改回默认值会从 config 里删掉旧值（回归：applyToSubagents 不能残留 false）', async () => {
+  // 旧实现返回 {...current, ...偏离项}，会把历史值留在 config 里：false 永远删不掉
+  const { ctx, entry } = makeCtx({ current: { applyToSubagents: false } })
+  const r = await C.saveValues(ctx, { applyToSubagents: true })
+  assert.equal(r.ok, true)
+  assert.equal(Object.hasOwn(entry.options.config, 'applyToSubagents'), false, `默认值不应写入 config：${JSON.stringify(entry.options.config)}`)
 })
 
 await t('saveValues 非法值在本地就被拦（不调用 edit）', async () => {

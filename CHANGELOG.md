@@ -4,6 +4,16 @@
 
 ## 插件包
 
+### 1.44.7
+
+**中文**
+
+- **修掉「改回默认值却改不回去」的问题**（真机实测定位）：把某个参数从非默认改回默认后，配置里旧值一直留着（如「对子代理生效」从 false 改回 true 后仍是 false）。原因是写入时把新配置与旧配置做了合并，而配置编辑器需要的是完整新配置。现在旧值会被正确删除，全部回到默认时该插件配置行会从 profile 里移除
+
+**English**
+
+- **Fixed "changing a value back to its default did nothing"** (found on a real device): after moving a parameter from a non-default value back to the default, the old value stayed in the config (e.g. "apply to subagents" remained false after switching it back to true). The write path merged the new config into the old one, while the config editor expects the complete new config. Old values are now removed correctly, and when everything is at default the plugin's config entry is dropped from the profile
+
 ### 1.44.6
 
 **中文**

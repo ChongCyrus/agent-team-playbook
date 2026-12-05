@@ -149,3 +149,12 @@
 - **决定**：save/reset 改为**先返回 toast（已保存，正在生效…）**、后台执行写盘；失败原因记入
   模块级 `lastConfigError`，在下次打开设置面板时以 callout 提示；只读主机提前返回只读原因，不记录失败。
 - **验证**：`test-dshgo-actions` 改为断言回执 + flush 后写盘 + 失败提示；真机点保存应看到「已保存，正在生效…」。
+
+### 2026-12-05 · config-editor 的 change 必须返回「完整新配置」（含 inherited 合并）
+
+- **背景/证据**：真机把 applyToSubagents 从 false 改回 true 后 toast 正常，但 profile patch 仍保留
+  `applyToSubagents: false`。查 `dsh-config-editor` 源码：`next = change(current, inherited)` 会被
+  `resolveConfig(next)` 后**整体写入**为 config；旧实现返回 `{...current, ...偏离项}`，旧值永远留着。
+- **决定**：`saveValues` 改为 `{...(inherited ?? {}), ...deviations(values)}`：偏离项覆盖继承层，
+  回到默认的项不再出现在 config 里；全默认时 config-editor 自动移除该行 config。
+- **验证**：`test-config-save` 新增「改回默认值会删掉旧值」回归用例；真机复测 false→true→删除。
