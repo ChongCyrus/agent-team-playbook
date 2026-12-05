@@ -65,7 +65,9 @@ function actionIds(node, out = new Set()) {
     for (const item of node) actionIds(item, out)
     return out
   }
+  // v2 form 用 submit 引用动作（与 action 等价），也要算"被用到"
   if (typeof node.action === 'string') out.add(node.action)
+  if (typeof node.submit === 'string') out.add(node.submit)
   for (const value of Object.values(node)) actionIds(value, out)
   return out
 }
@@ -196,6 +198,22 @@ try {
     assert.equal(next.refreshIntervalTurns, 6)
     assert.equal(Object.hasOwn(next, '_form'), false, '非参数字段应被过滤')
     assert.equal(Object.hasOwn(next, 'unknownKey'), false)
+  })
+
+  await t('save 兼容 form 的三种数据形态（平铺 / data.* / 嵌套 data）', async () => {
+    const def = settings()
+    for (const payload of [
+      { refreshIntervalTurns: 9 },
+      { 'data.refreshIntervalTurns': 9 },
+      { data: { refreshIntervalTurns: 9 } },
+    ]) {
+      const before = writable.edits.length
+      const result = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: payload })
+      assertVisible('settings.save(form 数据)', result)
+      assert.equal(result.toast, '已保存并生效', `形态 ${JSON.stringify(payload)} 应成功：${result.toast}`)
+      assert.equal(writable.edits.length, before + 1)
+      assert.equal(writable.edits[writable.edits.length - 1].next.refreshIntervalTurns, 9)
+    }
   })
 
   await t('save 非法值：提示失败原因，不写盘', async () => {

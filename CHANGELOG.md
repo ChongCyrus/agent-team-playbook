@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.44.4
+
+**中文**
+
+- **修掉手机上「保存并生效」什么都没保存的问题**（真机实测发现）：参数面板的输入控件没有包在表单容器里，手机端提交时拿不到任何值，于是提示「没有可保存的改动」。现在控件放进表单、保存动作能收到全部参数；同时兼容三种数据形态，避免不同 App 版本下再踩
+- 参数面板的下拉框、开关、数字框现在都能正确显示当前值并在保存后刷新（1.44.3 已修显示，这个版本修提交）
+
+**English**
+
+- **Fixed "Save" doing nothing on the phone** (found on a real device): the settings inputs were not wrapped in a form container, so the app's submit carried no values and the panel reported "nothing to save". The inputs now live in a form and the save action receives all parameters; three data shapes are accepted so different app versions behave the same
+- Selectors, switches and number fields now show current values and refresh after saving (1.44.3 fixed the display, this release fixes submission)
+
 ### 1.44.3
 
 **中文**

@@ -124,3 +124,11 @@
 - **决定**：settings 面板新增 `data` 回调，推送全部参数（select 的选项值推字符串）；保存/恢复默认成功后
   立即向数据通道回推新值。以后新增带 bind 的表单控件必须同时提供 data。
 - **验证**：`test-dshgo-actions` 新增「settings.data 推送当前值」用例；真机面板复测。
+
+### 2026-12-05 · 手机端 v2 表单：控件必须在 form 容器里、submit 才有数据（真机实测结论）
+
+- **背景/证据**：1.44.3 修好显示后，真机点「保存并生效」提示「没有可保存的改动」——控件放在 stack 里，
+  App 只在 `form` 子节点上收集 bind 值并作为 submit 的 `event.data` 提交。
+- **决定**：settings 面板把输入控件包进 `{type:'form', submit:'save', submitLabel:'保存并生效'}`；
+  save 动作兼容三种数据形态（平铺 / `data.*` / 嵌套 `data`），未知字段继续过滤。
+- **验证**：`test-dshgo-actions` 增补「form 三种数据形态」用例；真机点保存应提示「已保存并生效」。
