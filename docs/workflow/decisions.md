@@ -82,3 +82,24 @@
   续聊时复用 KV cache；改成 system 每次文件变动都要重写 system 节点，反而降低缓存命中。
   「位置」同理：它跟着当前轮次走，正是"在你正在做的事旁边提醒你"的语义。
 - **验证**：`node /tmp/test-refresh.mjs` 18 项全过；主套件 189 项无回归。
+
+### 2026-12-05（补充）· 已提供 role / order 可配置的注入层，默认关闭
+
+上面决定"不拆内置加载器"，但用户目标要求插件**能设置 role、位置/order**。
+因此补充实现 `lib/inject.js` + `lib/inject-attach.js`，作为**可选**注入通道：
+
+| 配置 | 取值 | 说明 |
+|---|---|---|
+| `injectMode` | `off`（默认）/ `user` / `system` | off = 交回内置加载器；system = 进 system prompt |
+| `systemOrder` | 任意有限数 | 越小越靠前。参考：harness 身份 -1000、persona 0、plan 策略 500、team 策略 600、工具说明 1000+；**默认 100**（persona 之后、策略之前）|
+| `injectContent` | `core`（默认）/ `summary` | summary 只放分册目录，省上下文 |
+| `injectMaxBytes` | 默认 65536 | 超限截断（不切坏多字节字符）|
+
+**使用 system 模式时必须同时禁用内置加载器**（`disabled: true`），否则双份注入。
+`user` 模式与内置加载器同形态（走 inbox、可重放、KV 友好），但由本插件掌控内容。
+
+**默认 `off` 的理由**：内置加载器已工作，默认再注入=双份上下文，反而加剧"注意力衰减"
+这个要解决的问题本身。默认关、需要时显式开。
+
+**验证**：`npm test` → inject 单元 29 项 + 集成 14 项（含 order 可设、summary 省量、
+无 systemPrompt 时降级、不重复注入、空内容不挂载）。

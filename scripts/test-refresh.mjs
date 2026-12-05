@@ -1,6 +1,7 @@
 // 针对 refresh 模块与接线的独立测试
 import assert from 'node:assert'
-const ROOT = new URL('..', import.meta.url).pathname
+import { fileURLToPath } from 'node:url'
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const R = await import(ROOT + 'lib/refresh.js')
 const A = await import(ROOT + 'lib/refresh-attach.js')
 let pass = 0, fail = 0

@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.41.0",
+  "version": "1.42.0",
   "description": "A feedback-driven multi-agent collaboration protocol for DSH: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
   "type": "module",
   "license": "MIT",
@@ -57,7 +57,7 @@
     "smoke": "node scripts/smoke-install.mjs",
     "smoke:pack": "node scripts/smoke-install.mjs --pack",
     "prepack": "node scripts/sync-playbook.mjs",
-    "prepublishOnly": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs && ATP_STRICT_IMAGE=1 node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
+    "prepublishOnly": "npm test && ATP_STRICT_IMAGE=1 node scripts/check-docs.mjs && node scripts/smoke-install.mjs --pack",
     "check:dshgo": "node scripts/check-dshgo.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "hooks:install": "node scripts/install-hooks.mjs",
@@ -66,7 +66,8 @@
     "check:desc": "node scripts/sync-repo-description.mjs --check",
     "test:refresh": "node scripts/test-refresh.mjs",
     "test:refresh:integ": "node scripts/test-refresh-integration.mjs",
-    "test": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs"
+    "test": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs && node scripts/test-inject.mjs && node scripts/test-inject-integration.mjs",
+    "test:inject": "node scripts/test-inject.mjs && node scripts/test-inject-integration.mjs"
   },
   "exports": {
     ".": "./lib/index.js",

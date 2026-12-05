@@ -1,5 +1,6 @@
 // 集成测试：模拟 cordis 上下文，验证 attachRefresh 真的会注入消息
-const ROOT = new URL('..', import.meta.url).pathname + '/'
+import { fileURLToPath } from 'node:url'
+const ROOT = fileURLToPath(new URL('..', import.meta.url)) + '/'
 const A = await import(ROOT + 'lib/refresh-attach.js')
 
 const listeners = new Map()

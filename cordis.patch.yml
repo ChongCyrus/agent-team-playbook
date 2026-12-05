@@ -32,3 +32,12 @@
         # 纯叠加，不改 DSH 内置 dsh-agent-instructions 的加载/注入形式。
         refreshEnabled: true
         refreshIntervalTurns: 7
+
+        # 可配置注入层（role / order）。默认 off —— DSH 内置
+        # @deepseek-ai/dsh-agent-instructions 已把 AGENTS.md 注入为 user 消息。
+        # 选 system 时务必同时在内置加载器上 disable，否则会双份注入：
+        #   injectMode: system       # off | user | system
+        #   systemOrder: 100         # 越小越前（-1000 harness / 0 persona / 500 plan / 1000+ 工具）
+        #   injectContent: core      # core 全文 | summary 仅目录（省上下文）
+        #   injectMaxBytes: 65536
+        injectMode: 'off'

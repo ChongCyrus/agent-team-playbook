@@ -4,6 +4,28 @@
 
 ## 插件包
 
+### 1.42.0
+
+**中文**
+
+- **注入方式现在可调**：DSH 默认把 `AGENTS.md` 注入成一条 user 消息、位置固定。本插件新增可选注入层，可以控制三件事：
+  - **角色**：`injectMode: user | system`（system 约束力更强）
+  - **位置**：`systemOrder`（数值越小越靠前：身份 -1000 / 人格 0 / 计划与团队策略 500~600 / 工具说明 1000+；默认 100）
+  - **内容量**：`injectContent: core | summary`（全文 / 仅目录，后者省上下文）
+- **默认关闭**：DSH 自带的加载器已经在工作，默认再注入会变成两份、反而加剧要解决的问题；需要时才显式打开
+- 用 system 模式时，记得同时关掉 DSH 自带的加载器（文档里写了做法），否则会双份
+- 另附：内容超预算会自动截断、找不到文件时静默跳过、没有 system prompt 服务时自动降级——都不会让对话失败
+
+**English**
+
+- **Injection is now configurable**: DSH injects `AGENTS.md` as one user message at a fixed position. This release adds an optional injection layer controlling three things:
+  - **role**: `injectMode: user | system` (system carries more authority)
+  - **position**: `systemOrder` (smaller comes first: identity -1000 / persona 0 / plan & team policy 500–600 / tool docs 1000+; default 100)
+  - **volume**: `injectContent: core | summary` (full text vs index only, the latter saving context)
+- **Off by default**: DSH's own loader already runs; injecting again would duplicate it and worsen the very problem being solved — turn it on only when needed
+- With system mode, disable DSH's own loader too (documented), otherwise you get both
+- Also: over-budget content is truncated, missing files are skipped silently, and a host without a system-prompt service degrades gracefully — none of it breaks the conversation
+
 ### 1.41.0
 
 **中文**
