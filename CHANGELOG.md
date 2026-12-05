@@ -4,6 +4,16 @@
 
 ## 插件包
 
+### 1.45.3
+
+**中文**
+
+- 手机参数面板：本工作区已有覆盖时，「恢复默认」按钮文案会变成「清除本工作区覆盖」，避免误以为要清掉全局默认
+
+**English**
+
+- Mobile settings panel: when this workspace already has an override, the reset button now reads "Clear workspace override" instead of "Reset", so it is clear that only the per-workspace override is removed
+
 ### 1.45.2
 
 **中文**

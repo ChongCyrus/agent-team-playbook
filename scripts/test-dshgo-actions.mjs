@@ -192,6 +192,7 @@ try {
     assert.equal(result.patch?.refreshIntervalTurns, 5, 'action should patch the form data with new values')
     const view = JSON.stringify(settings().view({ sessionId: 's1' }, { locale: 'zh-CN' }))
     assert.ok(view.includes('5'), '保存后视图应显示新的工作区生效值')
+    assert.ok(view.includes('清除本工作区覆盖'), '有覆盖时按钮文案应变成清除覆盖')
     const info = W.resolveWorkspaceConfig(workDir, {})
     assert.equal(info.hasOverride, true, '应写入工作区覆盖')
     assert.equal(info.values.refreshIntervalTurns, 5)
