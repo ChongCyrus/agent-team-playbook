@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.43.0
+
+**中文**
+
+- **可调参数现在能在面板里改了**（Web 与手机 App 都有）：重读间隔、注入角色/位置/内容量、字节上限，共 6 项
+- **改完即时生效**：走 DSH 官方的配置写入通道——原子写入、保留配置里的注释、失败自动回滚，改完由热重载自动应用，不用手动改 YAML
+- **面板上能直接看到默认值**，还有「恢复默认」和「复制配置片段」两个按钮；当前主机不支持写入时（比如无 profile 环境）自动降级为只读，并说明原因
+- **默认参量**：定期重读**开启** · 每 **7 回合** · 注入方式 **off**（交回 DSH 原生加载器）· system 内位置 **100** · 注入内容 **core**（全文）· 字节上限 **64 KiB**
+- 手机上多了一个「协作规程参数」面板，入口在「协作规程」面板里
+
+**English**
+
+- **Adjustable parameters are now editable in the panel** (Web and mobile): six of them — re-read interval, injection role/position/content, and the byte cap
+- **Changes take effect immediately**: writes go through DSH's official config channel — atomic, keeps comments in your config, rolls back on failure, and hot-reload applies it. No hand-editing YAML
+- **Defaults are shown in the panel**, plus "reset to defaults" and "copy config snippet"; on hosts that cannot write (no profile context) it degrades to read-only with the reason stated
+- **Defaults**: periodic re-read **on** · every **7 turns** · injection **off** (DSH's native loader stays in charge) · system order **100** · content **core** · cap **64 KiB**
+- Mobile gains a "Playbook options" panel, reachable from the "Playbook" panel
+
 ### 1.42.0
 
 **中文**

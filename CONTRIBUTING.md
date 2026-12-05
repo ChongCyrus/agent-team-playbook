@@ -95,6 +95,14 @@ GITHUB_TOKEN=... npm run sync:desc
 「定期重读提醒」，配置 `refreshEnabled` / `refreshIntervalTurns`。测试：`npm run test:refresh`。
 它**不替换** `@deepseek-ai/dsh-agent-instructions`（后者负责加载/去重/预算/重放），只在其之上叠加提醒。
 
+**可调参数层**：`lib/config-schema.js` 是 6 个参数的**单一事实源**（默认值/范围/说明/警告），
+`lib/config-store.js` 负责读值、写回、恢复默认、写能力探测。**落盘必须走 DSH 官方
+`ctx.configEditor.edit()`**，不要自己拼 YAML——官方实现已保证原子写入、保留注释与
+`!!js`、写入前校验、失败回滚、与 HMR 串行。测试：`npm run test:config`。
+UI 有两处：Web 面板（`client.js` 的 `ConfigSection`）与 dsh-go 原生面板
+（`lib/dshgo.js` 的 `settings`，视图 v2 表单）；新增 dsh-go 面板**必须在
+`package.json` 的 `dshGo.contributes.panels` 声明**，否则会被静默忽略。
+
 **写作约定**：举例一律写「**如：**」或「（如…）」，不要裸列示例；封闭列举要标「不限于此 / 可按项目增删」。
 
 **市场条目**（`awesome-dsh-plugin`、`dshfind` 等）在外部仓库，改文案要另提 PR；本仓库只维护 `docs/repo-description.json` 这一个事实源并同步到 GitHub 描述。

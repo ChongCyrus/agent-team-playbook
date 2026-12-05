@@ -530,6 +530,121 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           : null)
     }
 
+    /**
+     * 参数设置区：把 6 个可调参数渲染成表单。
+     * - 有 configEditor 时可直接保存（后端走官方 config-editor，原子写入 + HMR 生效）
+     * - 没有时退化为只读 + 「复制配置片段」
+     */
+    function ConfigSection({ config, onSaved }) {
+      const specs = config?.specs ?? []
+      const [draft, setDraft] = React.useState(() => ({ ...(config?.values ?? {}) }))
+      const [busy, setBusy] = React.useState(false)
+      const [note, setNote] = React.useState('')
+      const [open, setOpen] = React.useState(false)
+
+      // 外部数据换了 → 重置草稿（例如保存后重新拉取）
+      React.useEffect(() => { setDraft({ ...(config?.values ?? {}) }) }, [config])
+
+      const writable = config?.writable === true
+
+      const save = useCallback(async (payload) => {
+        setBusy(true)
+        setNote('')
+        try {
+          const res = await fetch(`${API}/config`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok || data?.ok !== true) {
+            setNote(`保存失败：${data?.error ?? `HTTP ${res.status}`}`)
+          } else {
+            setNote('已保存并生效')
+            await onSaved?.()
+          }
+        } catch (error) {
+          setNote(`保存失败：${String(error?.message ?? error)}`)
+        } finally {
+          setBusy(false)
+        }
+      }, [onSaved])
+
+      const groups = [
+        { id: 'refresh', title: '定期重读提醒（对抗遗忘）' },
+        { id: 'inject', title: '注入方式（角色 / 位置 / 内容量）' },
+      ]
+
+      const rows = []
+      for (const group of groups) {
+        const items = specs.filter((s) => s.group === group.id)
+        if (items.length === 0) continue
+        rows.push(h('div', { key: `g-${group.id}`, style: { marginTop: 10, fontWeight: 600, fontSize: 13 } }, group.title))
+        for (const spec of items) {
+          const value = draft[spec.key]
+          const disabled = !writable || busy || (spec.key !== 'refreshEnabled' && spec.key !== 'refreshIntervalTurns' && draft.refreshEnabled === undefined)
+          rows.push(h('div', { key: `p-${spec.key}`, style: { margin: '6px 0 2px' } },
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+              h('span', { style: { opacity: 0.8, minWidth: 132 } }, spec.label),
+              spec.type === 'boolean'
+                ? h('input', {
+                    type: 'checkbox', checked: value === true, disabled,
+                    onChange: (e) => setDraft({ ...draft, [spec.key]: e.target.checked }),
+                  })
+                : spec.type === 'enum'
+                  ? h('select', {
+                      value, disabled,
+                      style: { font: 'inherit', padding: '2px 4px' },
+                      onChange: (e) => setDraft({ ...draft, [spec.key]: e.target.value }),
+                    }, ...spec.options.map((o) => h('option', { key: o, value: o }, o)))
+                  : spec.presets
+                    ? h('select', {
+                        value: String(value), disabled,
+                        style: { font: 'inherit', padding: '2px 4px' },
+                        onChange: (e) => setDraft({ ...draft, [spec.key]: Number(e.target.value) }),
+                      }, ...spec.presets.map((o) => h('option', { key: o.value, value: String(o.value) }, o.label)))
+                    : h('input', {
+                        type: 'number', value: String(value ?? ''), disabled,
+                        min: spec.min, max: spec.max,
+                        style: { font: 'inherit', width: 96, padding: '2px 4px' },
+                        onChange: (e) => setDraft({ ...draft, [spec.key]: e.target.value === '' ? '' : Number(e.target.value) }),
+                      }),
+              h('span', { style: { ...S.muted, fontSize: 12 } }, `默认 ${String(spec.default)}`),
+            ),
+            h('div', { style: { ...S.muted, fontSize: 12, paddingLeft: 140 } }, spec.help),
+          ))
+        }
+      }
+
+      const changed = specs.some((s) => String(draft[s.key]) !== String(config?.values?.[s.key]))
+      const systemWarn = draft.injectMode === 'system'
+
+      return h('div', { style: { marginTop: 14, borderTop: '1px solid rgba(127,127,127,0.2)', paddingTop: 10 } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }, onClick: () => setOpen(!open) },
+          h('span', { style: { fontWeight: 600 } }, `${open ? '▾' : '▸'} 参数设置`),
+          h('span', { style: { ...S.muted, fontSize: 12 } },
+            writable ? '可直接修改并保存' : '只读（当前主机不支持写入）'),
+        ),
+        open ? h('div', null,
+          ...rows,
+          systemWarn ? h('div', { key: 'warn', style: { marginTop: 8, padding: 6, borderRadius: 6, background: 'rgba(184,134,43,.12)', color: 'var(--dsw-alias-label-warning, #b8862b)', fontSize: 12 } },
+            '选 system 时必须在 profile 里把 dsh-agent-instructions 设为 disabled: true，否则会双份注入。') : null,
+          h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            h(LinkButton, { primary: true, onClick: () => { if (writable && changed) void save({ patch: draft }) } },
+              busy ? '保存中…' : (writable ? (changed ? '保存并生效' : '无改动') : '只读')),
+            h(LinkButton, { onClick: () => void save({ reset: true }) }, '恢复默认'),
+            h(LinkButton, { onClick: () => void copy(config?.snippet ?? '') }, '复制配置片段'),
+          ),
+          note ? h('div', { key: 'note', style: { marginTop: 6, fontSize: 12, opacity: 0.85 } }, note) : null,
+          h('div', { key: 'snippet', style: { marginTop: 8 } },
+            h('div', { style: { ...S.muted, fontSize: 12, marginBottom: 4 } }, '当前配置片段（可粘贴到 profile 的 cordis.patch.yml）：'),
+            h('pre', { style: { margin: 0, padding: 6, borderRadius: 6, background: 'rgba(127,127,127,0.12)', fontSize: 11, overflowX: 'auto' } }, config?.snippet ?? ''),
+          ),
+        ) : null,
+      )
+    }
+
     function Panel() {
       const [state, setState] = useState({ phase: 'loading' })
       const [copied, setCopied] = useState('')
@@ -646,9 +761,16 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           h(LinkButton, { onClick: () => void copy('/atp install') }, copied === '/atp install' ? '已复制 ✓' : '复制 /atp install')),
       )
 
+      // 参数设置区（独立于安装状态，任何时候都能看/改）
+      children.push(h(ConfigSection, {
+        key: 'config',
+        config: state.phase === 'ready' ? state.data?.config : undefined,
+        onSaved: refresh,
+      }))
+
       children.push(
         h('div', { key: 'hint', style: { marginTop: 10, opacity: 0.6, fontSize: 12 } },
-          '面板只读：不会修改你的文件。安装/覆盖/改名仍通过 /atp install 与 /atp apply 执行（可见、可审计）。'),
+          '安装/覆盖/改名通过 /atp install 与 /atp apply 执行（可见、可审计）；参数修改走 DSH 官方配置写入（原子、可回滚）。'),
       )
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, children)
