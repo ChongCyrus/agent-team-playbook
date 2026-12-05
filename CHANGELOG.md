@@ -4,6 +4,30 @@
 
 ## 插件包
 
+### 1.44.6
+
+**中文**
+
+- **修掉手机上「点保存 → 提示未保存，请重试，其实已经写进去」的矛盾反馈**（真机实测定位）：保存配置会触发插件热重载，之前等写盘完成才返回回执，回执在重载中丢了，App 就显示「未保存」。现在改为先回执「已保存，正在生效…」、写盘在后台完成；万一真失败，下次打开面板会显示「上次保存失败：原因」
+- 只读主机上点保存/恢复默认会直接说明只读原因，不再误报保存失败
+
+**English**
+
+- **Fixed the contradictory "Save failed, retry" message on the phone even though the save had succeeded** (found on a real device): writing config triggers a plugin hot-reload; the previous code waited for the write before replying, so the reply was lost during reload and the app showed "not saved". It now replies immediately with "Saved; applying…" and writes in the background; if a save really fails, the next panel open shows "Last save failed: reason"
+- On read-only hosts, save/reset now explain the read-only reason instead of falsely reporting a failure
+
+### 1.44.5
+
+**中文**
+
+- **修掉手机上「保存并生效」仍提示「没有可保存的改动」的问题**（真机实测拿到实际提交数据后定位）：手机 App 提交表单时数据放在 `event.value.values` 里、键名带 `data.` 前缀，而代码只读了 `event.data`。现在同时兼容这几种形态，保存能真正写入并生效
+- 参数面板改完点保存、以及「恢复默认」都会立即刷新显示
+
+**English**
+
+- **Fixed "Save" still reporting "nothing to save" on the phone** (located by capturing the actual submit payload on a real device): the app delivers form values in `event.value.values` with `data.`-prefixed keys, while the code only read `event.data`. All shapes are now accepted, so saving really writes and applies
+- The panel refreshes immediately after saving and after "reset to defaults"
+
 ### 1.44.4
 
 **中文**

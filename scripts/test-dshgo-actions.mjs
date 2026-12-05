@@ -178,12 +178,18 @@ try {
     const json = JSON.stringify(view)
     assert.ok(!json.includes('只读'), '可写主机不应出现只读提示')
   })
-  await t('save 真的走 configEditor.edit 并提示成功', async () => {
+  // 写配置会触发 HMR 重载插件面板；回执照发、写盘在后台完成（否则真机上回执会丢）
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 30))
+
+  await t('save 回执后后台走 configEditor.edit 并写入', async () => {
     const result = await settings().actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 5 } })
     assertVisible('settings.save', result)
+    assert.equal(result.toast, '已保存，正在生效…')
+    await flush()
     assert.equal(writable.edits.length, 1, '没有调用 configEditor.edit')
     assert.equal(writable.edits[0].next.refreshIntervalTurns, 5)
-    assert.equal(result.toast, '已保存并生效')
+    await flush()
+    assert.ok(!JSON.stringify(settings().view({ sessionId: 's1' }, { locale: 'zh-CN' })).includes('上次保存失败'), '成功后不应残留失败提示')
   })
   await t('save 过滤 App 附带的非参数字段（不会因未知字段保存失败）', async () => {
     const before = writable.edits.length
@@ -192,7 +198,7 @@ try {
       data: { refreshIntervalTurns: 6, _form: { touched: true }, unknownKey: 1 },
     })
     assertVisible('settings.save(过滤)', result)
-    assert.equal(result.toast, '已保存并生效', `过滤后应成功：${result.toast}`)
+    await flush()
     assert.equal(writable.edits.length, before + 1)
     const next = writable.edits[writable.edits.length - 1].next
     assert.equal(next.refreshIntervalTurns, 6)
@@ -200,33 +206,40 @@ try {
     assert.equal(Object.hasOwn(next, 'unknownKey'), false)
   })
 
-  await t('save 兼容 form 的三种数据形态（平铺 / data.* / 嵌套 data）', async () => {
+  await t('save 兼容 form 的多种数据形态（含真机 event.value.values）', async () => {
     const def = settings()
-    for (const payload of [
-      { refreshIntervalTurns: 9 },
-      { 'data.refreshIntervalTurns': 9 },
+    const events = [
       { data: { refreshIntervalTurns: 9 } },
-    ]) {
+      { data: { 'data.refreshIntervalTurns': 9 } },
+      { data: { data: { refreshIntervalTurns: 9 } } },
+      { value: { values: { 'data.refreshIntervalTurns': 9 } } }, // 真机 v2 form 的实际形态
+    ]
+    for (const event of events) {
       const before = writable.edits.length
-      const result = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: payload })
+      const result = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', ...event })
       assertVisible('settings.save(form 数据)', result)
-      assert.equal(result.toast, '已保存并生效', `形态 ${JSON.stringify(payload)} 应成功：${result.toast}`)
-      assert.equal(writable.edits.length, before + 1)
+      await flush()
+      assert.equal(writable.edits.length, before + 1, `形态 ${JSON.stringify(event)} 应写入`)
       assert.equal(writable.edits[writable.edits.length - 1].next.refreshIntervalTurns, 9)
     }
   })
 
-  await t('save 非法值：提示失败原因，不写盘', async () => {
+  await t('save 非法值：后台失败，下次打开面板提示原因（不写盘）', async () => {
     const before = writable.edits.length
     const result = await settings().actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 999 } })
     assertVisible('settings.save(非法)', result)
+    await flush()
     assert.equal(writable.edits.length, before, '非法值不应该写盘')
-    assert.ok(result.toast.includes('保存失败'), `应提示失败：${result.toast}`)
+    const view = JSON.stringify(settings().view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(view.includes('上次保存失败'), `下次打开应提示失败原因：${view.slice(0, 300)}`)
   })
-  await t('reset 走 configEditor.edit 并提示已恢复默认', async () => {
+  await t('reset 回执后后台走 configEditor.edit', async () => {
+    const before = writable.edits.length
     const result = await settings().actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
     assertVisible('settings.reset', result)
-    assert.equal(result.toast, '已恢复默认')
+    assert.equal(result.toast, '已恢复默认，正在生效…')
+    await flush()
+    assert.equal(writable.edits.length, before + 1)
   })
 
   console.log('\n【4】冲突面板：连点 / 无冲突时的反馈')

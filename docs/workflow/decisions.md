@@ -132,3 +132,20 @@
 - **决定**：settings 面板把输入控件包进 `{type:'form', submit:'save', submitLabel:'保存并生效'}`；
   save 动作兼容三种数据形态（平铺 / `data.*` / 嵌套 `data`），未知字段继续过滤。
 - **验证**：`test-dshgo-actions` 增补「form 三种数据形态」用例；真机点保存应提示「已保存并生效」。
+
+### 2026-12-05 · 手机端 form 提交数据的真实位置：event.value.values（键带 data. 前缀）
+
+- **背景/证据**：真机抓包（临时在 save 里落盘 event）显示：
+  `{surface:'panel', id:'settings', action:'save', value:{ values:{ 'data.refreshEnabled': true, … } }}`。
+  文档未写该形状，之前只读 `event.data` → 永远空。
+- **决定**：save 统一从 `event.data` / `event.value.values` / `event.value` / `event.data.values`
+  收集，按 `data.` 前缀剥离后过滤已知参数；以后新增 form 面板按此取值。
+- **验证**：`test-dshgo-actions` 增加 `value.values` 形态；真机点保存应提示「已保存并生效」。
+
+### 2026-12-05 · 写配置要先回执、后写盘（HMR 重载会丢动作回执）
+
+- **背景/证据**：真机保存后 profile patch 已写入 `applyToSubagents: false`，但 App 显示「未保存，请重试」；
+  原因是写配置触发 HMR 重载插件面板，动作等 `saveValues` 完成才返回时回执丢失。
+- **决定**：save/reset 改为**先返回 toast（已保存，正在生效…）**、后台执行写盘；失败原因记入
+  模块级 `lastConfigError`，在下次打开设置面板时以 callout 提示；只读主机提前返回只读原因，不记录失败。
+- **验证**：`test-dshgo-actions` 改为断言回执 + flush 后写盘 + 失败提示；真机点保存应看到「已保存，正在生效…」。
