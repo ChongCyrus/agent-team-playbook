@@ -62,3 +62,23 @@
   `02-效率与档位详解.md` 与核心 §3，并恢复 §3.3 旧表。
 - **验证**：`npm run check` 全过（F15 仅提示"图待发布"）、主套件 189 项、`init` 实装 16 文件、
   安装产物无「档位」残留（仅历史记录保留）。
+
+### 2026-12-05 · 不为改 role/位置而拆内置加载器；改用「叠加提醒」对抗遗忘
+
+- **背景/证据**：调查 `@deepseek-ai/dsh-agent-instructions`（v0.2.2-rc.1）：
+  - 它把 AGENTS.md 注入为**一条 user 角色消息**（`source.kind='agent-instructions'`），
+    位置在 `agent/pre-step` 的 `lastClaimedIndex + 1`（源码 `lib/index.js:1276,1480`）；
+  - 可配置项只有 `maxBytes` / `maxSourceBytes` / `projectRootMarkers` /
+    `instructionFileCandidates` / `localInstructionFileCandidates`——**没有 role、没有位置/order**；
+  - 改成 system 角色需 `disabled: true` 拆掉它，再用 `ctx.systemPrompt.section({order})` 自注入；
+    代价是丢掉内置的**文件发现、多层叠加、预算截断、内容去重、变更刷新、可重放/KV 友好**。
+- **决定**：**不拆内置加载器**。改为**叠加一层**「定期重读提醒」（`lib/refresh.js` +
+  `lib/refresh-attach.js`）：`agent/pre-step` 按轮计数（默认 7），到点 `inbox.prepend('next-step', …)`
+  一条带来源的 user/message，提示 agent「按当前任务去读对应分册」。失败静默降级。
+- **影响面**：新增插件配置 `refreshEnabled`（默认 true）/ `refreshIntervalTurns`（默认 7）；
+  规则侧在核心 §6 加「定期重读规程」、`08` 加对照反模式。
+- **回退方式**：`refreshEnabled: false` 即完全关闭（不影响其它功能）；删两个 lib 文件即回退代码。
+- **为什么不是 system 角色**：内置注入作为 user/message 是**有意设计**——可重放、可压缩、
+  续聊时复用 KV cache；改成 system 每次文件变动都要重写 system 节点，反而降低缓存命中。
+  「位置」同理：它跟着当前轮次走，正是"在你正在做的事旁边提醒你"的语义。
+- **验证**：`node /tmp/test-refresh.mjs` 18 项全过；主套件 189 项无回归。

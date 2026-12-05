@@ -91,6 +91,10 @@ GITHUB_TOKEN=... npm run sync:desc
 - `npm run check` 的 F14 只拦"标签超前于文档版本"；F15 平时**只提示**"图已改、标签待发布"，
   但在 `prepublishOnly`（`ATP_STRICT_IMAGE=1`）下**强制**——也就是说发布时若图未同步到标签，发布会被拦下。
 
+**新增插件能力说明**：`lib/refresh.js`（纯逻辑）+ `lib/refresh-attach.js`（cordis 接线）实现
+「定期重读提醒」，配置 `refreshEnabled` / `refreshIntervalTurns`。测试：`npm run test:refresh`。
+它**不替换** `@deepseek-ai/dsh-agent-instructions`（后者负责加载/去重/预算/重放），只在其之上叠加提醒。
+
 **写作约定**：举例一律写「**如：**」或「（如…）」，不要裸列示例；封闭列举要标「不限于此 / 可按项目增删」。
 
 **市场条目**（`awesome-dsh-plugin`、`dshfind` 等）在外部仓库，改文案要另提 PR；本仓库只维护 `docs/repo-description.json` 这一个事实源并同步到 GitHub 描述。

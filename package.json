@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.40.3",
+  "version": "1.41.0",
   "description": "A feedback-driven multi-agent collaboration protocol for DSH: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
   "type": "module",
   "license": "MIT",
@@ -63,7 +63,8 @@
     "hooks:install": "node scripts/install-hooks.mjs",
     "prepare": "node scripts/install-hooks.mjs",
     "sync:desc": "node scripts/sync-repo-description.mjs",
-    "check:desc": "node scripts/sync-repo-description.mjs --check"
+    "check:desc": "node scripts/sync-repo-description.mjs --check",
+    "test:refresh": "node scripts/test-refresh.mjs"
   },
   "exports": {
     ".": "./lib/index.js",

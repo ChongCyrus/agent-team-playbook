@@ -27,4 +27,8 @@
 - insert:
     - id: dsh-agent-team-playbook
       name: dsh-agent-team-playbook
-      config: {}
+      config:
+        # 定期重读规程提醒：连续 N 轮后提醒 agent 去读分册（对抗长上下文遗忘）。
+        # 纯叠加，不改 DSH 内置 dsh-agent-instructions 的加载/注入形式。
+        refreshEnabled: true
+        refreshIntervalTurns: 7

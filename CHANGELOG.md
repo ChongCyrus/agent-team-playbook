@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.41.0
+
+**中文**
+
+- **新增「定期重读规程」，对抗长上下文里的遗忘**：agent 连续工作约 7 轮后会收到一条提醒——**按当前任务去读对应文档，而不是凭记忆回答细节**；任何不确定、忘了、要引细节规则的时候也可以立刻去读。间隔可调（`refreshIntervalTurns`），也能整个关掉（`refreshEnabled: false`）
+- **审计改为「先查全、再集中返工」**：发现问题先记下来继续往下查，把事情一次查全再统一安排修，避免"查到一半跑去修、修完又得重新查一遍"。P0 事故和"环境已坏会污染后续检查"的情况仍然要立刻停
+- **任务优先级给了三维度**：依赖关系、**有利关系**（做完 A 能让 B 更省事/风险更低 → 先做 A）、工作量与牵连面（独立且小的优先），并要求按实际用时及时重排
+- 任务清单新增「有利关系」字段，开工前的方案文档新增「优先级依据」一节
+
+**English**
+
+- **New "re-read the docs periodically", to fight forgetting in long contexts**: after roughly 7 rounds of continuous work, the agent is reminded to **read the relevant document for the current task instead of answering details from memory**; it may also read at any time when unsure. The interval is configurable (`refreshIntervalTurns`) and can be turned off (`refreshEnabled: false`)
+- **Audits now "collect first, fix in one pass"**: record findings and keep going, then plan the fixes together — instead of stopping mid-audit to patch, which invalidates what was already checked. P0 incidents and "environment already broken, would taint further checks" still stop immediately
+- **Task priority now has three dimensions**: dependencies, **enabling relation** (doing A first makes B cheaper or safer), and size/blast radius (independent and small first), with re-sorting as real timings come in
+- The task list gains an "enabling relation" field; the task brief gains a "priority basis" section
+
 ### 1.40.3
 
 **中文**
