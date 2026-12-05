@@ -151,6 +151,26 @@ try {
   D.attachDshGo(writable.ctx, { playbookDir: ROOT, rawConfig: {} })
   const settings = () => writable.panels.get('settings')
 
+  await t('settings.data 推送当前值（真机表单才不会显示 0/空白/「选择」）', () => {
+    const emitted = []
+    const def = settings()
+    assert.equal(typeof def.data, 'function', 'settings 面板必须有 data（v2 表单按 bind 取 data）')
+    const stop = def.data({ sessionId: 's1' }, (value) => emitted.push(value))
+    assert.ok(emitted.length > 0, 'data 应至少推送一次')
+    const first = emitted[0]
+    for (const key of ['refreshEnabled', 'refreshIntervalTurns', 'injectMode', 'systemOrder', 'injectContent', 'injectMaxBytes', 'applyToSubagents', 'applyToTeam']) {
+      assert.ok(Object.hasOwn(first, key), `data 缺少 ${key}（对应控件会显示默认/空白）`)
+    }
+    // select 的选项是字符串，必须是字符串才能选中
+    assert.equal(typeof first.systemOrder, 'string')
+    assert.equal(typeof first.injectMode, 'string')
+    assert.equal(typeof first.injectContent, 'string')
+    assert.equal(typeof first.refreshIntervalTurns, 'number')
+    assert.equal(typeof first.injectMaxBytes, 'number')
+    assert.equal(typeof stop, 'function', 'data 应返回 cleanup')
+    stop()
+  })
+
   await t('settings.view 在可写主机上没有只读文案', () => {
     const view = settings().view({ sessionId: 's1' }, { locale: 'zh-CN' })
     const json = JSON.stringify(view)

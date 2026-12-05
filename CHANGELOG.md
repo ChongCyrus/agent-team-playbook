@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.44.3
+
+**中文**
+
+- **修掉手机「协作规程参数」面板显示不出当前值的问题**（真机实测发现）：面板里的开关/步进器/下拉框在手机上显示成关闭、0、空白或「选择」，而不是你当前保存的值。原因是这类表单控件在手机上按 `data.*` 绑定取当前值，而面板没有推送这份数据。现在面板会推送当前参数，并保存/恢复默认后立即刷新显示
+- 网页版参数面板不受影响
+
+**English**
+
+- **Fixed the mobile "Playbook options" panel showing wrong current values** (found on a real device): switches, stepper and selectors displayed off / 0 / blank / "Choose" instead of the saved values, because these form controls read their current value from a `data.*` binding the panel never provided. The panel now pushes the current parameters and refreshes right after saving or resetting
+- The web settings panel was not affected
+
 ### 1.44.2
 
 **中文**
