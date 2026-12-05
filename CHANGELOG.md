@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.40.3
+
+**中文**
+
+- **调度器被明确定义为「可自我优化」的**：它会随实际反馈与经验长出来——增行、改行、合并、拆表、换一种调度方式都算正常动作；改完只要求留痕（改了什么、为什么、下一轮看什么）
+- **判定「该改调度器」的信号**也写清了：同一类事情反复出现、安排总被临时调整、某一行从没被用上或总被绕开
+- README 与架构图把它称为「**自我进化的调度器**」，一眼能看出它不是一套死规则
+- 顺手修了两处排版问题（表头分隔行少一列、变更记录里的竖线转义），不影响阅读但会让表格在某些渲染器里错位
+
+**English**
+
+- **The scheduler is now explicitly "self-optimizing"**: it grows from real feedback and experience — adding or changing rows, merging, splitting tables, or switching to a different scheduling approach are all normal moves; only a trail is required (what changed, why, what to watch next round)
+- **The signals for "time to change the scheduler"** are written down: the same kind of event keeps recurring, plans keep being adjusted ad hoc, or a row is never used / always bypassed
+- The README and diagram call it a "**self-evolving scheduler**", so it is obvious it is not a fixed set of rules
+- Two small formatting fixes (a table divider missing a column, escaped pipes in the change log) so tables do not shift in some renderers
+
 ### 1.40.2
 
 **中文**
