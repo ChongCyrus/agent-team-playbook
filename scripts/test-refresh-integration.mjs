@@ -1,4 +1,11 @@
-// refresh 层集成测试：模拟 cordis 上下文，验证「按轮（turn）计数」与注入行为
+// refresh 层集成测试：按**真实 cordis 契约**验证「按轮（turn）计数」与注入行为
+//
+// 真实契约（实测踩坑后对齐，别改回假契约）：
+//   · `session/event` 回调是 `(session, event)`，Session 上**没有** agent 字段
+//     → 必须按 session.id 计数（早期读 session.agent 恒为 undefined，提醒永远不触发）
+//   · `agent/pre-step` 的 payload 是 { agent, messages, turn, step, signal }，
+//     且 loop 会**先清空 inbox.next-step** 再进 waterfall
+//   · agent 上取 session id：agent.session.id，回退 agent.id
 import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const A = await import(ROOT + '/lib/refresh-attach.js')
@@ -7,10 +14,12 @@ import assert from 'node:assert'
 let pass = 0, fail = 0
 const t = async (name, fn) => { try { await fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
 
-/** 造一个带 inbox 的 agent + 模拟 session（turn/end 事件需要 session.agent）。 */
-const makeAgent = () => {
+/** 造一个带 inbox 的 agent（session id 可指定，模拟"同一会话换了 agent 实例"）。 */
+const makeAgent = (sessionId = 'sess-1') => {
   const injected = []
   const agent = {
+    id: sessionId,
+    session: { id: sessionId },
     inbox: {
       nextStep: [],
       nextTurn: [],
@@ -25,7 +34,11 @@ const makeAgent = () => {
 const makeCtx = () => {
   const listeners = new Map()
   return {
-    on(ev, fn) { listeners.set(ev, fn) },
+    on(ev, fn) {
+      listeners.set(ev, fn)
+      // 真实 cordis 的 ctx.on 返回 disposer（且没有 ctx.off）
+      return () => { if (listeners.get(ev) === fn) listeners.delete(ev) }
+    },
     off(ev, fn) { if (listeners.get(ev) === fn) listeners.delete(ev) },
     logger: { warn: (m) => console.log('    [warn]', m), info: () => {} },
     _listeners: listeners,
@@ -33,15 +46,20 @@ const makeCtx = () => {
   }
 }
 
-/** 模拟一个完整 turn 结束。 */
-const endTurn = async (ctx, agent) => {
-  await ctx.emit('session/event', { agent }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+/**
+ * 模拟一个 turn 结束：真实 session/event 只给 (session, event)，session 上**没有** agent。
+ * @param {object} session 至少带 id
+ */
+const endTurn = async (ctx, session) => {
+  await ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
 }
 
-/** 模拟一次 pre-step（进入下一步）。 */
-const step = async (ctx, agent) => {
+/** 模拟一次 pre-step：先 claim 清空 next-step，再进 waterfall（对齐真实实现）。 */
+const step = async (ctx, agent, turn = 1, overrides = {}) => {
   const h = ctx._listeners.get('agent/pre-step')
-  return h({ agent, messages: [] }, async () => ({ kind: 'enter', messages: [] }))
+  const claimed = agent.inbox.nextStep.splice(0)
+  const payload = { agent, messages: claimed, turn, step: 1, ...overrides }
+  return h(payload, async () => ({ kind: 'enter', messages: claimed }))
 }
 
 // ── 挂载 ─────────────────────────────────────────────────────────────
@@ -54,14 +72,24 @@ await t('挂载后监听 session/event 与 agent/pre-step', async () => {
 })
 
 // ── 核心：按「轮」而非「步」计数 ─────────────────────────────────────
+await t('回归：session 上没有 agent 字段也能计数（真机失效根源）', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
+  const agent = makeAgent()
+  const session = { id: agent.session.id } // 只有 id，没有 agent
+  await endTurn(ctx, session)
+  await step(ctx, agent)
+  assert.equal(agent._injected.length, 1, '按 session.id 计数后必须能触发')
+})
+
 await t('同一轮内多次 step 不重复计数（关键修正）', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 3 }))
   const agent = makeAgent()
-  // 一轮里跑 10 个 step
+  const session = { id: 'sess-1' }
   for (let i = 0; i < 10; i++) await step(ctx, agent)
   assert.equal(agent._injected.length, 0, '一轮 10 步不应触发（未满 3 轮）')
-  await endTurn(ctx, agent) // 第 1 轮
+  await endTurn(ctx, session) // 第 1 轮
   for (let i = 0; i < 10; i++) await step(ctx, agent)
   assert.equal(agent._injected.length, 0, '1 轮 20 步仍不应触发')
 })
@@ -70,9 +98,10 @@ await t('第 3 轮结束后触发一次', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 3 }))
   const agent = makeAgent()
-  await endTurn(ctx, agent) // 1
-  await endTurn(ctx, agent) // 2
-  await endTurn(ctx, agent) // 3 → 到点
+  const session = { id: 'sess-1' }
+  await endTurn(ctx, session) // 1
+  await endTurn(ctx, session) // 2
+  await endTurn(ctx, session) // 3 → 到点
   assert.equal(agent._injected.length, 0, 'turn/end 本身还不该注入（要等 pre-step）')
   await step(ctx, agent)
   assert.equal(agent._injected.length, 1, '下一次 pre-step 应注入')
@@ -82,12 +111,12 @@ await t('第 6 轮再触发（间隔稳定）', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 3 }))
   const agent = makeAgent()
+  const session = { id: 'sess-1' }
   const fireAt = []
   for (let turn = 1; turn <= 9; turn++) {
-    await endTurn(ctx, agent)
+    await endTurn(ctx, session)
     const before = agent._injected.length
     await step(ctx, agent)
-    agent.inbox.nextStep.length = 0 // 模拟被 loop 消费
     if (agent._injected.length > before) fireAt.push(turn)
   }
   assert.deepEqual(fireAt, [3, 6, 9], `应在第 3/6/9 轮触发，实际 ${fireAt}`)
@@ -97,15 +126,43 @@ await t('默认 7 轮：21 轮中触发于 7/14/21', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({})) // 默认 7
   const agent = makeAgent()
+  const session = { id: 'sess-1' }
   const fireAt = []
   for (let turn = 1; turn <= 21; turn++) {
-    await endTurn(ctx, agent)
+    await endTurn(ctx, session)
     const before = agent._injected.length
     await step(ctx, agent)
-    agent.inbox.nextStep.length = 0
     if (agent._injected.length > before) fireAt.push(turn)
   }
   assert.deepEqual(fireAt, [7, 14, 21])
+})
+
+await t('不同会话各自计数，互不串', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 2 }))
+  const a = makeAgent('sess-a')
+  const b = makeAgent('sess-b')
+  await endTurn(ctx, { id: 'sess-a' })
+  await endTurn(ctx, { id: 'sess-b' })
+  await step(ctx, a) // a 才 1 轮，不该触发
+  await step(ctx, b) // b 也 1 轮
+  assert.equal(a._injected.length + b._injected.length, 0)
+  await endTurn(ctx, { id: 'sess-a' }) // a 到 2 轮
+  await step(ctx, a)
+  await step(ctx, b)
+  assert.equal(a._injected.length, 1, 'a 应在第 2 轮触发')
+  assert.equal(b._injected.length, 0, 'b 不该被 a 的计数带走')
+})
+
+await t('同一会话换了 agent 实例仍能对上（会话恢复场景）', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
+  const first = makeAgent('sess-1')
+  const second = makeAgent('sess-1') // 恢复后是新 agent 对象，但 session id 相同
+  await endTurn(ctx, { id: 'sess-1' })
+  await step(ctx, second)
+  assert.equal(second._injected.length, 1, '按 session id 记，换实例也能注入')
+  assert.equal(first._injected.length, 0)
 })
 
 // ── 注入内容 ─────────────────────────────────────────────────────────
@@ -113,7 +170,7 @@ await t('注入消息 role=user 且带来源', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, agent)
+  await endTurn(ctx, { id: 'sess-1' })
   await step(ctx, agent)
   const msg = agent._injected[0].msg
   assert.equal(msg.role, 'user')
@@ -124,7 +181,7 @@ await t('注入内容含「不凭记忆」与分册指引', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, agent)
+  await endTurn(ctx, { id: 'sess-1' })
   await step(ctx, agent)
   const text = agent._injected[0].msg.content[0].text
   assert.ok(text.includes('不要凭记忆') || text.includes('不凭记忆'))
@@ -136,7 +193,7 @@ await t('注入到 next-step（不是 next-turn）', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, agent)
+  await endTurn(ctx, { id: 'sess-1' })
   await step(ctx, agent)
   assert.equal(agent._injected[0].which, 'next-step')
 })
@@ -146,24 +203,43 @@ await t('reject 时不注入但不清掉到期标记', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, agent)
+  await endTurn(ctx, { id: 'sess-1' })
   const h = ctx._listeners.get('agent/pre-step')
-  await h({ agent }, async () => ({ kind: 'reject' }))
+  await h({ agent, messages: [], turn: 1, step: 1 }, async () => ({ kind: 'reject' }))
   assert.equal(agent._injected.length, 0, 'reject 不应注入')
-  // 下一次正常步骤仍应注入（没有被白白消耗）
   await step(ctx, agent)
   assert.equal(agent._injected.length, 1, '到期标记应保留到成功注入为止')
 })
 
-await t('同源提醒已在排队时不重复插', async () => {
+await t('同源提醒已在排队时不重复插（防御堆积）', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, agent)
-  await step(ctx, agent) // 第 1 次注入
-  await endTurn(ctx, agent) // 又到点
-  await step(ctx, agent) // 应被 pending 挡住
-  assert.equal(agent._injected.length, 1, `不应堆积，实际 ${agent._injected.length}`)
+  const h = ctx._listeners.get('agent/pre-step')
+  await endTurn(ctx, { id: 'sess-1' }) // 到点
+  // 模拟"上一条提醒还没被消费"：已有一条同源消息在 next-step 里
+  agent.inbox.nextStep.push({ id: 'm1', source: { kind: 'agent-team-playbook-refresh' } })
+  await h({ agent, messages: [], turn: 1, step: 1 }, async () => ({ kind: 'enter', messages: [] }))
+  assert.equal(agent._injected.length, 0, `不应堆积，实际 ${agent._injected.length}`)
+  // 那条提醒被消费后，下一轮到期仍应正常注入
+  await step(ctx, agent) // 领走 m1
+  await endTurn(ctx, { id: 'sess-1' })
+  await step(ctx, agent)
+  assert.equal(agent._injected.length, 1, '正常间隔仍应触发')
+})
+
+await t('无效间隔回落到默认 7（不崩、不刷屏）', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 0 }))
+  const agent = makeAgent()
+  for (let turn = 1; turn <= 6; turn++) {
+    await endTurn(ctx, { id: 'sess-1' })
+    await step(ctx, agent)
+  }
+  assert.equal(agent._injected.length, 0, '6 轮不该触发（默认 7）')
+  await endTurn(ctx, { id: 'sess-1' })
+  await step(ctx, agent)
+  assert.equal(agent._injected.length, 1, '第 7 轮应触发')
 })
 
 await t('无 ctx.on 时降级不抛错', async () => {

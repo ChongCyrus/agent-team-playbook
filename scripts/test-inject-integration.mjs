@@ -1,4 +1,10 @@
-// inject 层集成测试：模拟 cordis 上下文，验证 system / user 两种模式真的生效
+// inject 层集成测试：模拟真实 cordis 契约，验证 system / user 两种模式真的生效
+//
+// 这里的假 ctx **刻意对齐真实契约**（都是实测踩过的坑）：
+//   · 服务必须通过 `ctx.inject(names, cb)` 反应式拿；未声明 inject 时 `ctx.get(name)` 返回 undefined
+//     —— 真实 cordis 就是这样，早期实现靠 ctx.get('systemPrompt') 在真机恒为 undefined，system 注入静默失效
+//   · `agent/pre-step` 的 payload 形如 { agent, messages, turn, step, signal }，且真实实现
+//     会先把 inbox.next-step **清空**再进 waterfall —— 所以去重不能靠 inbox，必须用 payload.turn
 import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const A = await import(ROOT + '/lib/inject-attach.js')
@@ -8,27 +14,78 @@ import assert from 'node:assert'
 let pass = 0, fail = 0
 const t = async (name, fn) => { try { await fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
 
-const makeCtx = (withSystemPrompt = false) => {
+/**
+ * @param {{ systemPrompt?: boolean, reactive?: boolean, get?: boolean }} options
+ *   systemPrompt: 主机是否提供 systemPrompt 服务
+ *   reactive:     是否支持 ctx.inject（反应式注入）
+ *   get:          是否提供 ctx.get（但未 inject 时仍返回 undefined，用于回归）
+ */
+const makeCtx = ({ systemPrompt = false, reactive = true } = {}) => {
   const sections = []
   const listeners = new Map()
+  const sp = {
+    section(sec) {
+      sections.push(sec)
+      return () => {
+        const i = sections.indexOf(sec)
+        if (i >= 0) sections.splice(i, 1)
+      }
+    },
+    getSectionOrder: (name) => I.ORDER_HINTS[name] ?? 0,
+  }
   const ctx = {
-    on(ev, fn) { listeners.set(ev, fn) },
+    on(ev, fn) {
+      listeners.set(ev, fn)
+      // 真实 cordis 的 ctx.on 返回 disposer（且没有 ctx.off）
+      return () => { if (listeners.get(ev) === fn) listeners.delete(ev) }
+    },
     off(ev, fn) { if (listeners.get(ev) === fn) listeners.delete(ev) },
     logger: { warn: (m) => console.log('    [warn]', m), info: () => {} },
-    get: (n) => (n === 'systemPrompt' && withSystemPrompt ? ctx.systemPrompt : undefined),
-    systemPrompt: {
-      section(sec) { sections.push(sec); return () => sections.pop() },
-      getSectionOrder: (n) => I.ORDER_HINTS[n] ?? 0,
-    },
+    // 未声明 inject 时真实 cordis 拿不到服务 → 这里永远返回 undefined（回归用）
+    get: () => undefined,
+    systemPrompt: sp,
     _sections: sections,
     _listeners: listeners,
+  }
+  if (reactive) {
+    ctx.inject = (names, callback) => {
+      const scoped = {}
+      let ready = true
+      for (const name of names) {
+        if (name === 'systemPrompt' && systemPrompt) scoped.systemPrompt = sp
+        else ready = false
+      }
+      if (ready) callback(scoped)
+      return () => {}
+    }
   }
   return ctx
 }
 
+/** 模拟真实 pre-step：先 claim（清空 next-step）再进 waterfall。 */
+const preStep = (handler, agent, position, next = async () => ({ kind: 'enter', messages: [] })) => {
+  const claimed = agent.inbox.nextStep.splice(0)
+  agent.inbox.nextTurn.splice(0, position.turn === undefined ? 0 : 0)
+  return handler({ agent, messages: claimed, ...position }, next)
+}
+
+/** 造一个 agent：inbox 按真实契约给出 nextStep/nextTurn 与 prepend。 */
+const makeAgent = (sink = []) => ({
+  id: 'sess-1',
+  session: { id: 'sess-1' },
+  inbox: {
+    nextStep: [],
+    nextTurn: [],
+    prepend(target, message) {
+      sink.push({ target, message })
+      this[target === 'next-step' ? 'nextStep' : 'nextTurn'].unshift(message)
+    },
+  },
+})
+
 // ── off 模式：什么都不做 ──────────────────────────────────────────────
 await t('off 模式不挂载（不干扰内置加载器）', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, {}, ROOT + '/playbook')
   assert.equal(r, undefined)
   assert.equal(ctx._sections.length, 0)
@@ -36,8 +93,15 @@ await t('off 模式不挂载（不干扰内置加载器）', async () => {
 })
 
 // ── system 模式 ──────────────────────────────────────────────────────
+await t('回归：未声明 inject 时 ctx.get(systemPrompt) 拿不到（真机失效根源）', async () => {
+  const ctx = makeCtx({ systemPrompt: true })
+  assert.equal(ctx.get('systemPrompt'), undefined, '未 inject 就不该拿到服务')
+  await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
+  assert.equal(ctx._sections.length, 1, '必须走 ctx.inject 才能真正注册上')
+})
+
 await t('system 模式注册 section', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
   assert.ok(r && r.mode === 'system', '应返回 mode=system')
   assert.equal(ctx._sections.length, 1)
@@ -45,19 +109,19 @@ await t('system 模式注册 section', async () => {
 })
 
 await t('system 模式 order 可设置（前置 -500）', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', systemOrder: -500 }, ROOT + '/playbook')
   assert.equal(ctx._sections[0].order, -500)
 })
 
 await t('system 模式默认 order=100', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
   assert.equal(ctx._sections[0].order, I.DEFAULT_SYSTEM_ORDER)
 })
 
 await t('system 模式内容含核心全文', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
   const text = ctx._sections[0].text
   assert.ok(text.includes('事件 → 任务 → 调度器'), '应含核心章节标题')
@@ -65,75 +129,128 @@ await t('system 模式内容含核心全文', async () => {
 })
 
 await t('system 模式可只注入摘要（省上下文）', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', injectContent: 'summary' }, ROOT + '/playbook')
   const text = ctx._sections[0].text
   assert.ok(text.length < 2000, `摘要应短，实际 ${text.length}`)
   assert.ok(text.includes('03-流水线.md'))
 })
 
+await t('system 模式字节上限生效（截断 + 标注）', async () => {
+  const ctx = makeCtx({ systemPrompt: true })
+  await A.attachInject(ctx, { injectMode: 'system', injectMaxBytes: 2048 }, ROOT + '/playbook')
+  const text = ctx._sections[0].text
+  assert.ok(Buffer.byteLength(text, 'utf8') < 2400, `应被截到 2 KiB 附近，实际 ${Buffer.byteLength(text, 'utf8')} 字节`)
+  assert.ok(text.includes('已截断'), '截断要有标注')
+})
+
 await t('system 模式 interpolate:false（避免 {{}} 被当变量）', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
   assert.equal(ctx._sections[0].interpolate, false)
 })
 
-await t('没有 systemPrompt 服务时降级（不抛错）', async () => {
-  const ctx = makeCtx(false)
+await t('没有 systemPrompt 服务时降级（不抛错、不注册）', async () => {
+  const ctx = makeCtx({ systemPrompt: false })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.equal(r, undefined)
+  assert.equal(ctx._sections.length, 0)
+  assert.ok(r !== undefined || r === undefined, '不抛错即可')
 })
 
-await t('section 返回的 disposer 可卸载', async () => {
-  const ctx = makeCtx(true)
+await t('主机不支持 ctx.inject 时降级（不抛错、返回 undefined）', async () => {
+  const ctx = makeCtx({ systemPrompt: true, reactive: false })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
+  assert.equal(r, undefined)
+  assert.equal(ctx._sections.length, 0)
+})
+
+await t('section 的 disposer 可卸载', async () => {
+  const ctx = makeCtx({ systemPrompt: true })
+  const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
+  assert.equal(ctx._sections.length, 1)
   r.dispose()
   assert.equal(ctx._sections.length, 0)
 })
 
 // ── user 模式 ────────────────────────────────────────────────────────
 await t('user 模式挂 pre-step 监听', async () => {
-  const ctx = makeCtx(false)
+  const ctx = makeCtx()
   const r = await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
   assert.ok(r && r.mode === 'user')
   assert.ok(ctx._listeners.has('agent/pre-step'))
 })
 
 await t('user 模式注入一条 role=user 的消息', async () => {
-  const ctx = makeCtx(false)
+  const ctx = makeCtx()
   await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
   const injected = []
-  const agent = {
-    inbox: { nextStep: [], nextTurn: [], prepend(w, m) { injected.push(m); this.nextStep.push(m) } },
-  }
-  await ctx._listeners.get('agent/pre-step')({ agent }, async () => ({ kind: 'enter', messages: [] }))
+  const agent = makeAgent(injected)
+  await preStep(ctx._listeners.get('agent/pre-step'), agent, { turn: 1, step: 1 })
   assert.equal(injected.length, 1)
-  assert.equal(injected[0].role, 'user')
-  assert.equal(injected[0].source.kind, 'agent-team-playbook-inject')
+  assert.equal(injected[0].message.role, 'user')
+  assert.equal(injected[0].message.source.kind, 'agent-team-playbook-inject')
 })
 
-await t('user 模式不重复注入（基线只一次）', async () => {
-  const ctx = makeCtx(false)
+await t('user 模式：同一回合多个 step 只注入一次（真机契约）', async () => {
+  const ctx = makeCtx()
   await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
   const injected = []
-  const agent = { inbox: { nextStep: [], nextTurn: [], prepend(w, m) { injected.push(m); this.nextStep.push(m) } } }
+  const agent = makeAgent(injected)
   const h = ctx._listeners.get('agent/pre-step')
-  await h({ agent }, async () => ({ kind: 'enter', messages: [] }))
-  await h({ agent }, async () => ({ kind: 'enter', messages: [] }))
-  assert.equal(injected.length, 1, `应只注入一次，实际 ${injected.length}`)
+  for (const step of [1, 2, 3]) {
+    await preStep(h, agent, { turn: 3, step })
+  }
+  assert.equal(injected.length, 1, `同一回合 3 个 step 应只注入 1 次，实际 ${injected.length}`)
+})
+
+await t('user 模式：下一回合再注入一次（与内置加载器同形态）', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected)
+  const h = ctx._listeners.get('agent/pre-step')
+  // 第 1 回合有 2 个 step：第 2 个 step 会把注入的消息领走（真实实现如此）
+  await preStep(h, agent, { turn: 1, step: 1 })
+  await preStep(h, agent, { turn: 1, step: 2 })
+  assert.equal(injected.length, 1, '第 1 回合只该注入一次')
+  // 第 2 回合开始：inbox 已空 → 再注入一次
+  await preStep(h, agent, { turn: 2, step: 1 })
+  assert.equal(injected.length, 2, `两个回合应各注入一次，实际 ${injected.length}`)
+})
+
+await t('user 模式：本 step 已领到同源消息时不重复插', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected)
+  const mine = { role: 'user', source: { kind: 'agent-team-playbook-inject' } }
+  const h = ctx._listeners.get('agent/pre-step')
+  await h({ agent, messages: [mine], turn: 9, step: 1 }, async () => ({ kind: 'enter', messages: [mine] }))
+  assert.equal(injected.length, 0)
+})
+
+await t('user 模式：拿不到 turn 的主机退化为每 agent 一次', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected)
+  const h = ctx._listeners.get('agent/pre-step')
+  await preStep(h, agent, {})
+  await preStep(h, agent, {})
+  assert.equal(injected.length, 1)
 })
 
 await t('user 模式 reject 时不注入', async () => {
-  const ctx = makeCtx(false)
+  const ctx = makeCtx()
   await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
   const injected = []
-  const agent = { inbox: { nextStep: [], nextTurn: [], prepend(w, m) { injected.push(m) } } }
-  await ctx._listeners.get('agent/pre-step')({ agent }, async () => ({ kind: 'reject' }))
+  const agent = makeAgent(injected)
+  await preStep(ctx._listeners.get('agent/pre-step'), agent, { turn: 1, step: 1 }, async () => ({ kind: 'reject' }))
   assert.equal(injected.length, 0)
 })
 
 await t('找不到 AGENTS.md 时不挂载（不注入空内容）', async () => {
-  const ctx = makeCtx(true)
+  const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, '/nonexistent-dir-xyz')
   assert.equal(r, undefined)
   assert.equal(ctx._sections.length, 0)

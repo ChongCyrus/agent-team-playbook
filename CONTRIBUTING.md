@@ -105,6 +105,18 @@ UI 有两处：Web 面板（`client.js` 的 `ConfigSection`）与 dsh-go 原生�
 （`lib/dshgo.js` 的 `settings`，视图 v2 表单）；新增 dsh-go 面板**必须在
 `package.json` 的 `dshGo.contributes.panels` 声明**，否则会被静默忽略。
 
+**cordis 平台契约（踩过的坑，改注入/计数相关代码前先看）**：这几条用假 ctx 单测**测不出来**，
+都是在独立环境里跑真实 agent 回合才暴露的：
+
+- **服务必须反应式取**：没在 `inject`（插件导出或 `ctx.inject([...])`）里声明的服务，`ctx.get(name)`
+  在真机返回 `undefined`。`systemPrompt` 这类服务用 `ctx.inject(['systemPrompt'], (scope) => …)`。
+- **没有 `ctx.off()`**：卸载监听要用 `ctx.on()` 返回的 disposer；`ctx.off?.(…)` 是静默空操作。
+- **`session/event` 是 `(session, event)`**，Session 上**没有** `agent` 字段；需要 agent 时按 session id 关联
+  （agent 侧取 `agent.session.id`，回退 `agent.id`）。
+- **`agent/pre-step` 的 payload 是 `{ agent, messages, turn, step, signal }`，且 loop 在进 waterfall 之前
+  已经把 `inbox.next-step` claim 清空**。所以「有没有注入过」不能看 inbox，要看 `payload.turn` / `payload.messages`。
+- 测试里模拟这些 payload 时要照真实形状写（含 `turn`、先把 inbox 清空）；否则假上下文会掩盖 bug。
+
 **写作约定**：举例一律写「**如：**」或「（如…）」，不要裸列示例；封闭列举要标「不限于此 / 可按项目增删」。
 
 **交互回归（按钮不许"点了没反应"）**：用户点得到的每个入口都必须有可见反馈——成功、失败、

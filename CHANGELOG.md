@@ -4,6 +4,28 @@
 
 ## 插件包
 
+### 1.43.2
+
+**中文**
+
+- **修掉「参数能改但实际不起作用」的三处真问题**（用真实 DSH 组合 + 本机假模型跑真实 agent 回合验证出来的，不是单测假上下文）：
+  - **system 注入（角色=system）在真机上从来没生效过**：代码用 `ctx.get('systemPrompt')` 取服务，但在 cordis 里**没在 `inject` 里声明的服务取不到**（恒为 undefined），于是每次都静默降级。改用官方的 `ctx.inject(['systemPrompt'], …)`，现在真的会进 system prompt
+  - **重读提醒从来没触发过**：计数读的是 `session.agent`，而真实 Session 上**没有** agent 字段 → 计数永远不增长。改为按 session id 计数，并在 pre-step 用 agent 的 session id 对上
+  - **user 注入会「每个 step 都插一条」**：去重靠 inbox，但真实 loop 在进 pre-step 之前已经把 inbox 清空了 → 同一回合里每个 step 都判定"还没注入过"、把上下文灌爆。改为按「回合」去重（每回合一条，与 DSH 自带加载器同形态）
+- **卸载（dispose）在真机上是个空操作**：cordis 的 Context 没有 `ctx.off()`，原来 `ctx.off?.()` 静默失效；改用 `ctx.on()` 返回的 disposer，热重载/切回 off 后不会残留监听
+- **回归测试改成按真实契约写**：`session/event` 是 `(session, event)` 且 Session 无 agent；`agent/pre-step` 的 payload 是 `{agent, messages, turn, step}` 且 inbox 已被清空。这几条以前用假 ctx 测不出来，正是上面三个 bug 漏网的原因
+- 参数说明更准确：user 模式是「每回合注入一条」
+
+**English**
+
+- **Fixed three cases where a setting could be changed but had no real effect** — found by running real agent turns in a real DSH composition against a local fake model, not by unit-test fakes:
+  - **System-role injection never worked on a real host**: the code fetched the service via `ctx.get('systemPrompt')`, but in cordis a service that is not declared in `inject` is unavailable (always `undefined`), so it silently degraded. It now uses the official `ctx.inject(['systemPrompt'], …)` and really lands in the system prompt
+  - **The periodic re-read reminder never fired**: counting read `session.agent`, but a real Session has no `agent` field, so the counter never advanced. It now counts per session id and matches the agent's session id at pre-step
+  - **User-role injection inserted one message per step**: de-duplication relied on the inbox, but the real loop empties the inbox before pre-step, so every step looked "not injected yet" and bloated the context. It now de-duplicates per turn (one message per turn, matching DSH's own loader)
+- **Disposal was a no-op on a real host**: cordis Context has no `ctx.off()`; the old `ctx.off?.()` silently did nothing. It now uses the disposer returned by `ctx.on()`, so hot reload or switching back to `off` leaves no stale listener
+- **Regression tests now follow the real contracts**: `session/event` delivers `(session, event)` with no agent on the Session, and `agent/pre-step` payloads are `{agent, messages, turn, step}` with the inbox already drained. The old fakes could not express this — which is exactly why the three bugs slipped through
+- Clearer help text: user mode injects one message per turn
+
 ### 1.43.1
 
 **中文**
