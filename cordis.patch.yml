@@ -18,8 +18,10 @@
 #   npx dsh-agent-team-playbook init --global                 # 全局：受管区块（指针）
 #   npx dsh-agent-team-playbook init --global --inline-core   # 全局：内联核心全文
 #
-# Web / 桌面端附加：设置里的「协作规程」面板 + 首页 chip 下拉菜单 + 冲突处理弹窗。
-# 面板不新增写接口：点「应用」执行的就是一条 /atp apply 命令（与手打等价、有审计）。
+# Web / 桌面端附加：设置里的「协作规程」面板 + 首页 chip 下拉菜单（含参数设置）
+# + 对话中输入框下方常驻入口 + 冲突处理/面板弹窗。
+# 安装/覆盖/改名仍执行 /atp 命令（与手打等价、有审计）；参数保存走状态接口的
+# POST /config（默认写当前工作区覆盖，可显式写全局；全局仍由官方 configEditor 落盘）。
 #
 # 安装：dsh plugin --profile web add dsh-agent-team-playbook
 # 本地开发：dsh plugin --profile web add link:<本目录绝对路径>

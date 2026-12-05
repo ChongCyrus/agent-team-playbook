@@ -98,9 +98,9 @@ GITHUB_TOKEN=... npm run sync:desc
 它**不替换** `@deepseek-ai/dsh-agent-instructions`（后者负责加载/去重/预算/重放），只在其之上叠加提醒。
 
 **可调参数层**：`lib/config-schema.js` 是 8 个参数的**单一事实源**（默认值/范围/说明/警告），
-`lib/config-store.js` 负责读值、写回、恢复默认、写能力探测。**落盘必须走 DSH 官方
+`lib/config-store.js` 负责读值、写回、恢复默认、写能力探测。**全局值落盘必须走 DSH 官方
 `ctx.configEditor.edit()`**，不要自己拼 YAML——官方实现已保证原子写入、保留注释与
-`!!js`、写入前校验、失败回滚、与 HMR 串行。测试：`npm run test:config`。
+`!!js`、写入前校验、失败回滚、与 HMR 串行；**按工作区的值走 `lib/workspace-config.js` 自己的原子写**（见下段）。测试：`npm run test:config`。
 **工作区覆盖层**：`lib/workspace-config.js` 存「按工作区」的参数覆盖（JSON，路径
 `$DSH_HOME/agent-team-playbook/workspace-config.json`，按工作区绝对路径为键，最多 200 条，原子写）。
 读取时用 `resolveWorkspaceConfig(cwd, rawConfig)` 合并「全局 config + 本工作区覆盖」；没覆盖的工作区回退全局。
@@ -180,13 +180,14 @@ npm 令牌不入库：放在仓库外的 `.secrets/`，用临时 `--userconfig` 
 
 ## 浏览器半身
 
-`client.js` 是**手写 `window.__ModuleLoader__.load`** bundle，无构建步骤，`require` 由 shell 提供（react / primitives / slots）。挂三个插槽：
+`client.js` 是**手写 `window.__ModuleLoader__.load`** bundle，无构建步骤，`require` 由 shell 提供（react / primitives / slots）。挂四个插槽：
 
 - `settings.section` — 设置里的「协作规程」面板
-- `conversation.hero.options` — 首页 chip 行入口
-- `shell.overlay` — 冲突处理弹窗
+- `conversation.hero.options` — 首页 chip 行入口（菜单含安装/覆盖/检查冲突/复制/参数设置）
+- `conversation.composer.dock` — 对话开始后输入框下方的常驻入口（打开面板弹窗）
+- `shell.overlay` — 冲突处理弹窗 + 面板弹窗
 
-写操作一律通过 `remote.commands.execute(sessionId, '/atp apply …')` 回到 host，**不新增 HTTP 写接口**；面板只读状态走 `GET /api/agent-team-playbook/status`（平台在 handler 前已做 Host/Origin 与会话凭据校验）。
+安装/覆盖/改名一律通过 `remote.commands.execute(sessionId, '/atp apply …')` 回到 host（可见可审计）；参数保存走 `POST /api/agent-team-playbook/status/config`（默认本工作区覆盖，可显式全局；全局写入仍由后端官方 configEditor 完成）。状态读取走 `GET …/status`（平台在 handler 前已做 Host/Origin 与会话凭据校验）。
 
 样式全用**内联 style 对象**：早期用 `<style>` 注入曾整体不生效（菜单横排、弹窗不限高），内联没有这个问题。仅保留一条 `div:has(> .atp-wrap)` 调整 chip 左对齐。
 

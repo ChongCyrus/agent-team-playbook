@@ -6,7 +6,7 @@
 
 | 界面 | 入口 | 由什么提供 |
 |---|---|---|
-| Web / 桌面端 | 首页 chip + 设置面板 + 冲突弹窗 | `client.js`（`dsh.client`） |
+| Web / 桌面端 | 首页 chip（含参数设置菜单）+ 对话中输入框下方常驻入口 + 设置面板 + 冲突/面板弹窗 | `client.js`（`dsh.client`） |
 | dsh-go 手机原生 | 输入框上方「协作规程」胶囊 + 两个面板 | `lib/dshgo.js`（`package.json` 的 `dshGo` 清单） |
 | 命令（所有界面） | `/atp …` | `lib/index.js`（`dsh.bundle`） |
 

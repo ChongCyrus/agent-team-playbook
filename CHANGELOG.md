@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.45.5
+
+**中文**
+
+- 文档与说明同步（不改功能）：README 中英更新参数写盘路径（全局走官方配置写入 / 本工作区写覆盖文件）、Web 面板入口（首页 chip + 对话中常驻入口 + 菜单参数设置）、面板接口说明（GET 读取、POST 保存参数）；CONTRIBUTING 更新配置写入口径与 Web 插槽；`dsh-go/README.md` 与 patch 注释同步；核心规程文档升到 v1.61（§5 参数写盘口径、§8 参数索引补工作区覆盖路径）
+- 架构图 SVG 不涉及参数与入口，无需改动（版本标签不变）
+
+**English**
+
+- Documentation sync only (no behaviour change): README (both languages) now describes the parameter write paths (global via the official config editor, per-workspace via an override file), the web entries (home chip + persistent composer entry + Settings… menu), and the panel API (GET status, POST config). CONTRIBUTING updated for the write paths and web slots; `dsh-go/README.md` and the patch comments synced; the core playbook doc bumped to v1.61
+- The architecture SVGs do not cover parameters or entries, so they are unchanged (image tag unchanged)
+
 ### 1.45.4
 
 **中文**
