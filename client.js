@@ -98,6 +98,20 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       return res.json()
     }
 
+    /**
+     * 复制文本。**不抛错**，返回是否成功——调用方必须据此给出可见反馈，
+     * 否则按钮点了就像没反应（剪贴板在非安全上下文 / 无权限时一定会失败）。
+     */
+    async function copyText(text) {
+      try {
+        if (typeof navigator === 'undefined' || typeof navigator?.clipboard?.writeText !== 'function') return false
+        await navigator.clipboard.writeText(String(text))
+        return true
+      } catch {
+        return false
+      }
+    }
+
     /** 取"当前正在看的会话"的 cwd（客户端 sessions 快照里就有）。 */
     function currentCwd(ctx) {
       try {
@@ -120,25 +134,31 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       )
     }
 
-    /** 文字链式按钮（无边框），hover 出淡底；primary 用主色加粗。 */
-    function LinkButton({ onClick, children, primary = false }) {
+    /**
+     * 文字链式按钮（无边框），hover 出淡底；primary 用主色加粗。
+     * disabled 时不挂 onClick —— 让"点不动"在视觉上也看得出来（变淡 + 默认光标），
+     * 而不是按钮能点但点了什么都不发生。
+     */
+    function LinkButton({ onClick, children, primary = false, disabled = false }) {
       const [hover, setHover] = React.useState(false)
       return h('button', {
         type: 'button',
+        disabled,
         style: {
           border: 0,
           borderRadius: 6,
-          background: hover ? 'var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.18))' : 'none',
+          background: hover && !disabled ? 'var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.18))' : 'none',
           color: primary ? 'var(--dsw-alias-label-primary, inherit)' : 'var(--dsw-alias-label-secondary, #98a2b3)',
           font: 'inherit',
           fontSize: 13,
           fontWeight: primary ? 600 : 400,
           padding: '4px 8px',
-          cursor: 'pointer',
+          cursor: disabled ? 'default' : 'pointer',
+          opacity: disabled ? 0.55 : 1,
         },
         onMouseEnter: () => setHover(true),
         onMouseLeave: () => setHover(false),
-        onClick,
+        onClick: disabled ? undefined : onClick,
       }, children)
     }
 
@@ -169,9 +189,10 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
     }
 
     /**
-     * 共享动作：检测当前工作区 → 有冲突打开弹窗，没有就直接装。
-     * 面板按钮与首页 chip 都走这一条路径。
-     * @returns {Promise<{started: boolean, conflicts: number, error?: string}>}
+     * 检测冲突并按需安装/弹窗。
+     * @returns {{started: boolean, conflicts: number, installed?: boolean, error?: string}}
+     *   started=false 表示没发起；conflicts>0 表示弹了冲突窗；installed=true 表示已装好。
+     *   面板按钮与首页 chip 都走这一条路径。
      */
     async function detectThenInstall(ctx, onDone) {
       try {
@@ -188,7 +209,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           return { started: false, conflicts: 0, error: result?.error?.message ?? '安装命令执行失败' }
         }
         if (typeof onDone === 'function') await onDone()
-        return { started: true, conflicts: 0 }
+        return { started: true, conflicts: 0, installed: true }
       } catch (error) {
         return { started: false, conflicts: 0, error: String(error?.message ?? error) }
       }
@@ -298,6 +319,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
             return
           }
           const line = buildApplySpec(normalized)
+          if (typeof state.execute !== 'function') throw new Error(`当前界面拿不到命令服务，请手动执行：${line}`)
           const result = await state.execute(state.sessionId, line)
           if (result && result.ok === false) throw new Error(result?.error?.message ?? '命令执行失败')
           writeStore({ open: false })
@@ -417,7 +439,19 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       const [open, setOpen] = React.useState(false)
       const [busy, setBusy] = React.useState(false)
       const [hover, setHover] = React.useState('')
+      // 按钮结果提示：原来失败只 console.warn，用户完全看不到
+      const [note, setNote] = React.useState('')
       const wrapRef = React.useRef(null)
+      // 提示的定时器：连续操作时只让最后一条生效，避免前一条的 timeout 把新提示提前清掉
+      const noteTimer = React.useRef(null)
+      const showNote = (text) => {
+        if (noteTimer.current !== null) {
+          clearTimeout(noteTimer.current)
+          noteTimer.current = null
+        }
+        setNote(text)
+        if (text) noteTimer.current = setTimeout(() => setNote(''), 3000)
+      }
 
       React.useEffect(() => {
         let alive = true
@@ -458,6 +492,14 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         }
       }
 
+      // 冲突窗处理完关闭 → chip 上的冲突数跟着更新（否则用户以为没生效）
+      const dialog = useStore()
+      const dialogOpenRef = React.useRef(dialog.open)
+      React.useEffect(() => {
+        if (dialogOpenRef.current && !dialog.open) void refreshBadge()
+        dialogOpenRef.current = dialog.open
+      }, [dialog.open])
+
       const run = async (fn) => {
         setOpen(false)
         if (busy) return
@@ -465,8 +507,21 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         try {
           const res = await fn()
           if (res !== undefined && res !== null && res.started === false && res.error) {
-            console.warn('agent-team-playbook:', res.error)
+            showNote(`失败：${res.error}`)
+          } else if (res?.conflicts > 0) {
+            showNote(`发现 ${res.conflicts} 处同名文件，已打开处理窗口`)
+          } else if (res?.installed) {
+            showNote('已安装到工作区')
+          } else if (res?.done) {
+            showNote(res.done)
+          } else if (res?.started === false) {
+            showNote('失败：没有发起任何操作')
+          } else {
+            // 兜底：handler 没报结果也不能一声不响
+            showNote('已执行')
           }
+        } catch (error) {
+          showNote(`失败：${String(error?.message ?? error)}`)
         } finally {
           setBusy(false)
           void refreshBadge()
@@ -480,20 +535,32 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           label: '覆盖式安装',
           onSelect: async () => {
             const { sessionId } = currentSession(HeroEntry.ctx)
-            await remoteExecute(HeroEntry.ctx, sessionId, '/atp install force')
+            const result = await remoteExecute(HeroEntry.ctx, sessionId, '/atp install force')
+            if (result && result.ok === false) {
+              return { started: false, error: result?.error?.message ?? '覆盖式安装失败' }
+            }
+            return { done: '已发起覆盖式安装（原件会暂存，可回滚）' }
           },
         },
-        { key: 'check', label: '检查冲突…', onSelect: () => detectThenInstall(HeroEntry.ctx, undefined) },
+        {
+          key: 'check',
+          label: '检查冲突…',
+          // 只检查不安装：0 冲突时也要有反馈
+          onSelect: async () => {
+            const { cwd } = currentSession(HeroEntry.ctx)
+            const data = await fetchStatus(cwd)
+            const n = data?.conflicts?.length ?? 0
+            if (n > 0) return detectThenInstall(HeroEntry.ctx, undefined)
+            return { done: '没有同名冲突，可直接安装' }
+          },
+        },
         {
           key: 'copy',
           label: '复制 /atp install',
-          onSelect: async () => {
-            try {
-              await navigator.clipboard.writeText('/atp install')
-            } catch {
-              /* 剪贴板不可用时忽略 */
-            }
-          },
+          onSelect: async () =>
+            (await copyText('/atp install'))
+              ? { done: '已复制：/atp install' }
+              : { started: false, error: '剪贴板不可用，请手动复制 /atp install' },
         },
       ]
 
@@ -501,6 +568,18 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       const label = busy ? '协作规程…' : `协作规程${badge}`
 
       return h('div', { style: S.wrap, ref: wrapRef },
+        note
+          ? h('div', {
+              key: 'note',
+              style: {
+                position: 'absolute', top: '100%', left: 0, marginTop: 4, zIndex: 30,
+                padding: '4px 8px', borderRadius: 6, fontSize: 12, whiteSpace: 'nowrap',
+                background: 'var(--dsw-alias-bg-elevated, rgba(30,30,30,.92))',
+                color: 'var(--dsw-alias-label-primary, #eee)',
+                boxShadow: '0 2px 8px rgba(0,0,0,.25)',
+              },
+            }, note)
+          : null,
         h('button', {
           type: 'button',
           style: { ...S.chip, background: open ? 'var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.16))' : 'none' },
@@ -541,11 +620,29 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       const [busy, setBusy] = React.useState(false)
       const [note, setNote] = React.useState('')
       const [open, setOpen] = React.useState(false)
+      // 复制结果要自己给反馈：本组件是独立作用域，不能借用 Panel 里的 copied
+      const [copied, setCopied] = React.useState(false)
+      const [copyErr, setCopyErr] = React.useState('')
+      const copyTimer = React.useRef(null)
 
       // 外部数据换了 → 重置草稿（例如保存后重新拉取）
       React.useEffect(() => { setDraft({ ...(config?.values ?? {}) }) }, [config])
 
       const writable = config?.writable === true
+
+      const copySnippet = async () => {
+        const ok = await copyText(config?.snippet ?? '')
+        if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+        if (!ok) {
+          setCopied(false)
+          setCopyErr('剪贴板不可用，请手动选中下面的片段复制')
+          copyTimer.current = setTimeout(() => setCopyErr(''), 3000)
+          return
+        }
+        setCopyErr('')
+        setCopied(true)
+        copyTimer.current = setTimeout(() => setCopied(false), 1600)
+      }
 
       const save = useCallback(async (payload) => {
         setBusy(true)
@@ -631,12 +728,17 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           systemWarn ? h('div', { key: 'warn', style: { marginTop: 8, padding: 6, borderRadius: 6, background: 'rgba(184,134,43,.12)', color: 'var(--dsw-alias-label-warning, #b8862b)', fontSize: 12 } },
             '选 system 时必须在 profile 里把 dsh-agent-instructions 设为 disabled: true，否则会双份注入。') : null,
           h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
-            h(LinkButton, { primary: true, onClick: () => { if (writable && changed) void save({ patch: draft }) } },
+            h(LinkButton, {
+              primary: true,
+              disabled: !writable || busy || !changed,
+              onClick: () => void save({ patch: draft }),
+            },
               busy ? '保存中…' : (writable ? (changed ? '保存并生效' : '无改动') : '只读')),
-            h(LinkButton, { onClick: () => void save({ reset: true }) }, '恢复默认'),
-            h(LinkButton, { onClick: () => void copy(config?.snippet ?? '') }, '复制配置片段'),
+            h(LinkButton, { disabled: !writable || busy, onClick: () => void save({ reset: true }) }, '恢复默认'),
+            h(LinkButton, { onClick: () => void copySnippet() }, copied ? '已复制 ✓' : '复制配置片段'),
           ),
           note ? h('div', { key: 'note', style: { marginTop: 6, fontSize: 12, opacity: 0.85 } }, note) : null,
+          copyErr ? h('div', { key: 'copyerr', style: { marginTop: 6, fontSize: 12, color: 'var(--dsw-alias-label-warning, #b8862b)' } }, copyErr) : null,
           h('div', { key: 'snippet', style: { marginTop: 8 } },
             h('div', { style: { ...S.muted, fontSize: 12, marginBottom: 4 } }, '当前配置片段（可粘贴到 profile 的 cordis.patch.yml）：'),
             h('pre', { style: { margin: 0, padding: 6, borderRadius: 6, background: 'rgba(127,127,127,0.12)', fontSize: 11, overflowX: 'auto' } }, config?.snippet ?? ''),
@@ -648,6 +750,9 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
     function Panel() {
       const [state, setState] = useState({ phase: 'loading' })
       const [copied, setCopied] = useState('')
+      // 一次性操作反馈（安装/检测/保存/复制失败），避免"点了没反应"
+      const [busyMsg, setBusyMsg] = useState('')
+      const [copyErr, setCopyErr] = useState('')
 
       const refresh = useCallback(async () => {
         setState({ phase: 'loading' })
@@ -655,8 +760,10 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           const cwd = currentCwd(Panel.ctx)
           const data = await fetchStatus(cwd)
           setState({ phase: 'ready', data, cwd })
+          return true
         } catch (error) {
           setState({ phase: 'error', message: String(error?.message ?? error) })
+          return false
         }
       }, [])
 
@@ -686,13 +793,17 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       }, [conflicts])
 
       const copy = useCallback(async (text) => {
-        try {
-          await navigator.clipboard.writeText(text)
-          setCopied(text)
-          setTimeout(() => setCopied(''), 1500)
-        } catch {
+        const ok = await copyText(text)
+        if (!ok) {
+          // 剪贴板失败必须说出来：否则按钮点了完全没反应
+          setCopyErr('剪贴板不可用，请手动复制')
+          setTimeout(() => setCopyErr(''), 2500)
           setCopied('')
+          return
         }
+        setCopyErr('')
+        setCopied(text)
+        setTimeout(() => setCopied(''), 1500)
       }, [])
 
       const children = []
@@ -750,14 +861,38 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
 
       // 安装：无冲突直接装；有冲突**直接弹窗**（等价于"install 后自动弹 UI"）
       const install = useCallback(async () => {
+        setBusyMsg('正在安装…')
         const result = await detectThenInstall(Panel.ctx, refresh)
-        if (!result.started && result.error) setState({ phase: 'error', message: result.error })
+        if (!result.started && result.error) {
+          // 命令/检测失败 ≠ 接口连不上：用按钮旁的一行提示说清楚，不要把整块状态改成错误
+          setBusyMsg(`安装失败：${result.error}`)
+          setTimeout(() => setBusyMsg(''), 4000)
+          return
+        }
+        setBusyMsg(result.conflicts > 0
+          ? `发现 ${result.conflicts} 处同名文件，已打开处理窗口`
+          : '已安装到工作区')
+        setTimeout(() => setBusyMsg(''), 2600)
       }, [refresh])
+
+      if (busyMsg) {
+        children.push(h('div', { key: 'busymsg', style: { marginTop: 8, fontSize: 12, opacity: 0.9, color: 'var(--dsw-alias-label-primary, inherit)' } }, busyMsg))
+      }
+      if (copyErr) {
+        children.push(h('div', { key: 'copyerr', style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-label-warning, #b8862b)' } }, copyErr))
+      }
 
       children.push(
         h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
           h(LinkButton, { onClick: () => void install(), primary: true }, '安装到工作区'),
-          h(LinkButton, { onClick: () => void refresh() }, '重新检测'),
+          h(LinkButton, {
+            onClick: async () => {
+              setBusyMsg('正在检测…')
+              const ok = await refresh()
+              setBusyMsg(ok ? '检测完成' : '检测失败，请看上面的状态')
+              setTimeout(() => setBusyMsg(''), 1800)
+            },
+          }, '重新检测'),
           h(LinkButton, { onClick: () => void copy('/atp install') }, copied === '/atp install' ? '已复制 ✓' : '复制 /atp install')),
       )
 
@@ -805,8 +940,8 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
     exports.apply = apply
     exports.inject = ['slots', 'sessions', 'remote', 'remote.commands']
     exports.name = NAME
-    // 测试缝：拼命令是纯函数，单独可测
-    exports.__test = { buildApplySpec, detectThenInstall, ResolveDialog, ChoiceRow, readStore }
+    // 测试缝：拼命令是纯函数，单独可测；三个界面组件供「按钮必有反馈」回归测试渲染
+    exports.__test = { buildApplySpec, detectThenInstall, ResolveDialog, ChoiceRow, readStore, copyText, Panel, HeroEntry, ConfigSection }
     return module.exports
   },
 })

@@ -42,6 +42,8 @@ lib/dshgo.js                  dsh-go 手机原生界面桥接（可选能力，�
 client.js                     浏览器半身（ModuleLoader bundle，无构建）
 scripts/sync-playbook.mjs     AGENTS.md + docs → playbook/ 同步
 scripts/smoke-install.mjs     安装自检（真实 dsh plugin add）
+scripts/test-ui-feedback.mjs  Web 端交互回归（每个按钮都必须有可见反馈）
+scripts/test-dshgo-actions.mjs dsh-go 端动作回归（每个 action 都必须有 toast）
 cordis.patch.yml              bundle patch（挂载本插件）
 screenshots.json              市场详情页展示图声明
 ```
@@ -104,6 +106,18 @@ UI 有两处：Web 面板（`client.js` 的 `ConfigSection`）与 dsh-go 原生�
 `package.json` 的 `dshGo.contributes.panels` 声明**，否则会被静默忽略。
 
 **写作约定**：举例一律写「**如：**」或「（如…）」，不要裸列示例；封闭列举要标「不限于此 / 可按项目增删」。
+
+**交互回归（按钮不许"点了没反应"）**：用户点得到的每个入口都必须有可见反馈——成功、失败、
+不可用都要说清楚，不能只 `console.warn`，也不能"按钮能点但什么都不发生"。两道测试守这条线
+（`npm run test:ui`，也在 `npm test` 里）：
+
+- `scripts/test-ui-feedback.mjs`：用约 180 行迷你 React 把 `client.js` 的真实组件渲染出来、真点按钮、
+  真跑状态更新，断言「不抛错 + 必须有可见变化（文字变了或真的发了命令/写了剪贴板/调了接口）」，
+  并把菜单与参数区展开后**逐个**点一遍全部可点元素；接口失败、只读主机、剪贴板不可用三种降级路径都覆盖。
+- `scripts/test-dshgo-actions.mjs`：逐个调用 dsh-go 每个面板动作，断言都带 `toast`；并检查
+  「视图里引用的 action 必须已注册」（拼错会被 App **静默忽略**）和「注册的 action 不能没人用」。
+
+新增按钮/动作时这两道测试会失败——是提醒你补反馈，而不是改测试绕过。
 
 **市场条目**（`awesome-dsh-plugin`、`dshfind` 等）在外部仓库，改文案要另提 PR；本仓库只维护 `docs/repo-description.json` 这一个事实源并同步到 GitHub 描述。
 
