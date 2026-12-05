@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.45.2
+
+**中文**
+
+- **修掉手机参数保存后「数值显示」仍停在旧值的问题**（真机实测发现）：面板底部的生效值摘要之前读的是全局值，且保存后没有把新值推回表单数据。现在摘要显示本工作区的生效值、保存/清除覆盖后表单数据立即同步，不用重开面板
+- 覆盖期间会额外显示一行「全局值」，方便对比本工作区与全局的差异
+
+**English**
+
+- **Fixed the mobile settings panel still showing old numbers after saving** (found on a real device): the summary at the bottom read global values, and the new values were not pushed back into the form data. The summary now shows this workspace's effective values and the form data updates immediately after save/clear — no need to reopen the panel
+- While an override exists, an extra "Global values" row shows the difference from the global configuration
+
 ### 1.45.1
 
 **中文**
