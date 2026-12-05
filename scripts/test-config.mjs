@@ -9,7 +9,7 @@ let pass = 0, fail = 0
 const t = (name, fn) => { try { fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
 
 // ── 默认值 ───────────────────────────────────────────────────────────
-t('6 个参数', () => assert.equal(S.PARAM_SPECS.length, 6))
+t('8 个参数（含作用范围两个开关）', () => assert.equal(S.PARAM_SPECS.length, 8))
 t('refreshEnabled 默认 true', () => assert.equal(S.defaults().refreshEnabled, true))
 t('refreshIntervalTurns 默认 7', () => assert.equal(S.defaults().refreshIntervalTurns, 7))
 t('injectMode 默认 off（不干扰原生加载器）', () => assert.equal(S.defaults().injectMode, 'off'))
@@ -107,7 +107,7 @@ t('canWrite false → 不可写（被更高层覆盖）', () => {
 // ── viewModel ────────────────────────────────────────────────────────
 t('viewModel 结构完整', () => {
   const vm = C.viewModel(undefined, {})
-  assert.ok(Array.isArray(vm.specs) && vm.specs.length === 6)
+  assert.ok(Array.isArray(vm.specs) && vm.specs.length === 8)
   assert.deepEqual(vm.values, S.defaults())
   assert.equal(vm.writable, false)
   assert.ok(typeof vm.snippet === 'string')

@@ -6,9 +6,22 @@
 //   · `agent/pre-step` 的 payload 形如 { agent, messages, turn, step, signal }，且真实实现
 //     会先把 inbox.next-step **清空**再进 waterfall —— 所以去重不能靠 inbox，必须用 payload.turn
 import { fileURLToPath } from 'node:url'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const A = await import(ROOT + '/lib/inject-attach.js')
 const I = await import(ROOT + '/lib/inject.js')
+const { OURS_SIGNATURE } = await import(ROOT + '/lib/install.js')
+
+// 沙箱里造两个工作区：装了规程 / 没装（作用范围判定用）
+const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-inject-'))
+const INSTALLED = path.join(sandbox, 'installed')
+const PLAIN = path.join(sandbox, 'plain')
+mkdirSync(INSTALLED, { recursive: true })
+mkdirSync(PLAIN, { recursive: true })
+writeFileSync(path.join(INSTALLED, 'AGENTS.md'), `${OURS_SIGNATURE} 常驻核心 · vtest）\n`)
+writeFileSync(path.join(PLAIN, 'AGENTS.md'), '# 用户自己的 AGENTS.md\n')
 import assert from 'node:assert'
 
 let pass = 0, fail = 0
@@ -78,7 +91,7 @@ const makeAgent = (sink = [], options = {}) => {
   const events = new Map()
   const agent = {
     id: 'sess-1',
-    session: { id: 'sess-1' },
+    session: { id: 'sess-1', header: { cwd: options.cwd ?? INSTALLED, ...(options.header ?? {}) } },
     inbox: {
       nextStep: [],
       nextTurn: [],
@@ -144,7 +157,7 @@ await t('system 模式默认 order=100', async () => {
 await t('system 模式内容含核心全文', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  const text = ctx._sections[0].text
+  const text = ctx._sections[0].text({ agent: makeAgent([], { cwd: INSTALLED }) })
   assert.ok(text.includes('事件 → 任务 → 调度器'), '应含核心章节标题')
   assert.ok(text.startsWith('<system-reminder>'), '应是 system-reminder 帧')
 })
@@ -152,7 +165,7 @@ await t('system 模式内容含核心全文', async () => {
 await t('system 模式可只注入摘要（省上下文）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', injectContent: 'summary' }, ROOT + '/playbook')
-  const text = ctx._sections[0].text
+  const text = ctx._sections[0].text({ agent: makeAgent([], { cwd: INSTALLED }) })
   assert.ok(text.length < 2000, `摘要应短，实际 ${text.length}`)
   assert.ok(text.includes('03-流水线.md'))
 })
@@ -160,7 +173,7 @@ await t('system 模式可只注入摘要（省上下文）', async () => {
 await t('system 模式字节上限生效（截断 + 标注）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', injectMaxBytes: 2048 }, ROOT + '/playbook')
-  const text = ctx._sections[0].text
+  const text = ctx._sections[0].text({ agent: makeAgent([], { cwd: INSTALLED }) })
   assert.ok(Buffer.byteLength(text, 'utf8') < 2400, `应被截到 2 KiB 附近，实际 ${Buffer.byteLength(text, 'utf8')} 字节`)
   assert.ok(text.includes('已截断'), '截断要有标注')
 })
@@ -310,6 +323,45 @@ await t('找不到 AGENTS.md 时不挂载（不注入空内容）', async () => 
   assert.equal(r, undefined)
   assert.equal(ctx._sections.length, 0)
 })
+
+// ── 作用范围（用户要求：别干扰没装规程的会话；子代理/队友可关）──────────
+await t('user 模式：没装规程的工作区完全不注入（不破坏用户自己的组织）', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected, { cwd: PLAIN })
+  await preStep(ctx._listeners.get('agent/pre-step'), agent, { turn: 1, step: 1 })
+  assert.equal(injected.length, 0, '没装规程不该注入')
+})
+
+await t('user 模式：普通子代理可关闭（主会话不受影响）', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user', applyToSubagents: false }, ROOT + '/playbook')
+  const injected = []
+  const sub = makeAgent(injected, { header: { origin: 'subagent' } })
+  const main = makeAgent(injected)
+  const h = ctx._listeners.get('agent/pre-step')
+  await preStep(h, sub, { turn: 1, step: 1 })
+  await preStep(h, main, { turn: 1, step: 1 })
+  assert.equal(injected.length, 1, '只应给主会话注入 1 次')
+})
+
+await t('system 模式：section 文本按会话判定（装了才给正文）', async () => {
+  const ctx = makeCtx({ systemPrompt: true })
+  const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
+  const section = ctx._sections[0]
+  const textFn = section.text
+  assert.equal(typeof textFn, 'function', 'system 段文本必须是函数（按会话判定）')
+  const installed = textFn({ agent: makeAgent([], { cwd: INSTALLED }) })
+  const plain = textFn({ agent: makeAgent([], { cwd: PLAIN }) })
+  assert.ok(installed.includes('事件 → 任务 → 调度器'), '装了规程应返回正文')
+  assert.equal(plain, '', '没装规程应返回空串（不干扰）')
+  const noAgent = textFn({})
+  assert.equal(noAgent, '', '拿不到会话时也不注入（fail-closed）')
+  r.dispose()
+})
+
+rmSync(sandbox, { recursive: true, force: true })
 
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)
 process.exit(fail === 0 ? 0 : 1)

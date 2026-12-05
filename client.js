@@ -678,6 +678,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       const groups = [
         { id: 'refresh', title: '定期重读提醒（对抗遗忘）' },
         { id: 'inject', title: '注入方式（角色 / 位置 / 内容量）' },
+        { id: 'scope', title: '生效范围（子代理 / 团队协作成员）' },
       ]
 
       const rows = []

@@ -7,19 +7,30 @@
 //     且 loop 会**先清空 inbox.next-step** 再进 waterfall
 //   · agent 上取 session id：agent.session.id，回退 agent.id
 import { fileURLToPath } from 'node:url'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const A = await import(ROOT + '/lib/refresh-attach.js')
+const { OURS_SIGNATURE } = await import(ROOT + '/lib/install.js')
+const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-refresh-'))
+const INSTALLED = path.join(sandbox, 'installed')
+const PLAIN = path.join(sandbox, 'plain')
+mkdirSync(INSTALLED, { recursive: true })
+mkdirSync(PLAIN, { recursive: true })
+writeFileSync(path.join(INSTALLED, 'AGENTS.md'), `${OURS_SIGNATURE} 常驻核心 · vtest）\n`)
+writeFileSync(path.join(PLAIN, 'AGENTS.md'), '# 用户自己的 AGENTS.md\n')
 import assert from 'node:assert'
 
 let pass = 0, fail = 0
 const t = async (name, fn) => { try { await fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
 
 /** 造一个带 inbox 的 agent（session id 可指定，模拟"同一会话换了 agent 实例"）。 */
-const makeAgent = (sessionId = 'sess-1') => {
+const makeAgent = (sessionId = 'sess-1', options = {}) => {
   const injected = []
   const agent = {
     id: sessionId,
-    session: { id: sessionId },
+    session: { id: sessionId, header: { cwd: options.cwd ?? INSTALLED, ...(options.header ?? {}) } },
     inbox: {
       nextStep: [],
       nextTurn: [],
@@ -51,7 +62,8 @@ const makeCtx = () => {
  * @param {object} session 至少带 id
  */
 const endTurn = async (ctx, session) => {
-  await ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+  // 真实 Session 有 header.cwd；计数前会用它判定"这个工作区装没装规程"
+  await ctx.emit('session/event', { ...session, header: { cwd: session?.cwd ?? INSTALLED } }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
 }
 
 /** 模拟一次 pre-step：先 claim 清空 next-step，再进 waterfall（对齐真实实现）。 */
@@ -142,12 +154,12 @@ await t('不同会话各自计数，互不串', async () => {
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 2 }))
   const a = makeAgent('sess-a')
   const b = makeAgent('sess-b')
-  await endTurn(ctx, { id: 'sess-a' })
-  await endTurn(ctx, { id: 'sess-b' })
+  await endTurn(ctx, { id: 'sess-a', cwd: INSTALLED })
+  await endTurn(ctx, { id: 'sess-b', cwd: INSTALLED })
   await step(ctx, a) // a 才 1 轮，不该触发
   await step(ctx, b) // b 也 1 轮
   assert.equal(a._injected.length + b._injected.length, 0)
-  await endTurn(ctx, { id: 'sess-a' }) // a 到 2 轮
+  await endTurn(ctx, { id: 'sess-a', cwd: INSTALLED }) // a 到 2 轮
   await step(ctx, a)
   await step(ctx, b)
   assert.equal(a._injected.length, 1, 'a 应在第 2 轮触发')
@@ -159,7 +171,7 @@ await t('同一会话换了 agent 实例仍能对上（会话恢复场景）', a
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const first = makeAgent('sess-1')
   const second = makeAgent('sess-1') // 恢复后是新 agent 对象，但 session id 相同
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, second)
   assert.equal(second._injected.length, 1, '按 session id 记，换实例也能注入')
   assert.equal(first._injected.length, 0)
@@ -170,7 +182,7 @@ await t('注入消息 role=user 且带来源', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, agent)
   const msg = agent._injected[0].msg
   assert.equal(msg.role, 'user')
@@ -181,7 +193,7 @@ await t('注入内容含「不凭记忆」与分册指引', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, agent)
   const text = agent._injected[0].msg.content[0].text
   assert.ok(text.includes('不要凭记忆') || text.includes('不凭记忆'))
@@ -193,7 +205,7 @@ await t('注入到 next-step（不是 next-turn）', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, agent)
   assert.equal(agent._injected[0].which, 'next-step')
 })
@@ -203,7 +215,7 @@ await t('reject 时不注入但不清掉到期标记', async () => {
   const ctx = makeCtx()
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   const h = ctx._listeners.get('agent/pre-step')
   await h({ agent, messages: [], turn: 1, step: 1 }, async () => ({ kind: 'reject' }))
   assert.equal(agent._injected.length, 0, 'reject 不应注入')
@@ -216,14 +228,14 @@ await t('同源提醒已在排队时不重复插（防御堆积）', async () =>
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
   const agent = makeAgent()
   const h = ctx._listeners.get('agent/pre-step')
-  await endTurn(ctx, { id: 'sess-1' }) // 到点
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED }) // 到点
   // 模拟"上一条提醒还没被消费"：已有一条同源消息在 next-step 里
   agent.inbox.nextStep.push({ id: 'm1', source: { kind: 'agent-team-playbook-refresh' } })
   await h({ agent, messages: [], turn: 1, step: 1 }, async () => ({ kind: 'enter', messages: [] }))
   assert.equal(agent._injected.length, 0, `不应堆积，实际 ${agent._injected.length}`)
   // 那条提醒被消费后，下一轮到期仍应正常注入
   await step(ctx, agent) // 领走 m1
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, agent)
   assert.equal(agent._injected.length, 1, '正常间隔仍应触发')
 })
@@ -233,11 +245,11 @@ await t('无效间隔回落到默认 7（不崩、不刷屏）', async () => {
   await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 0 }))
   const agent = makeAgent()
   for (let turn = 1; turn <= 6; turn++) {
-    await endTurn(ctx, { id: 'sess-1' })
+    await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
     await step(ctx, agent)
   }
   assert.equal(agent._injected.length, 0, '6 轮不该触发（默认 7）')
-  await endTurn(ctx, { id: 'sess-1' })
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, agent)
   assert.equal(agent._injected.length, 1, '第 7 轮应触发')
 })
@@ -261,6 +273,31 @@ await t('disposer 卸载全部监听', async () => {
   dispose()
   assert.equal(ctx._listeners.size, 0)
 })
+
+// ── 作用范围（用户要求：没装规程不提醒；子代理/队友可关）──────────────
+await t('没装规程的工作区：到点也不提醒（连计数都不进）', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1 }))
+  const agent = makeAgent('sess-plain', { cwd: PLAIN })
+  await endTurn(ctx, { id: 'sess-plain', cwd: PLAIN })
+  await step(ctx, agent)
+  assert.equal(agent._injected.length, 0, '没装规程不该提醒')
+})
+
+await t('普通子代理：开关关掉后不提醒（主会话照常）', async () => {
+  const ctx = makeCtx()
+  await A.attachRefresh(ctx, A.normalizeConfig({ refreshIntervalTurns: 1, applyToSubagents: false }))
+  const sub = makeAgent('sess-sub', { header: { origin: 'subagent' } })
+  const main = makeAgent('sess-main')
+  await endTurn(ctx, { id: 'sess-sub', cwd: INSTALLED })
+  await endTurn(ctx, { id: 'sess-main', cwd: INSTALLED })
+  await step(ctx, sub)
+  await step(ctx, main)
+  assert.equal(sub._injected.length, 0, '子代理开关关了不该提醒')
+  assert.equal(main._injected.length, 1, '主会话应照常提醒')
+})
+
+rmSync(sandbox, { recursive: true, force: true })
 
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)
 process.exit(fail === 0 ? 0 : 1)

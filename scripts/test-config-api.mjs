@@ -22,7 +22,7 @@ await t('GET 无 cwd → 返回 config 视图', async () => {
   const r = await req('')
   const d = await r.json()
   if (!d.config) throw new Error('缺 config 字段')
-  if (d.config.specs.length !== 6) throw new Error('specs 数不对')
+  if (d.config.specs.length !== 8) throw new Error('specs 数不对')
   if (d.config.values.refreshIntervalTurns !== 3) throw new Error('未反映传入的 config')
   if (d.config.writable !== false) throw new Error('无 configEditor 时应只读')
 })

@@ -4,6 +4,26 @@
 
 ## 插件包
 
+### 1.44.0
+
+**中文**
+
+- **只作用于装了规程的工作区**：以前注入与重读提醒是"整台主机都生效"，同一台 DSH 里其它项目/其它会话也会被塞进你的规程。现在会先看这个会话的工作区里有没有本规程（AGENTS.md 有签名或参考文档存在）：**没装的项目完全不注入、不提醒，完全按你自己的 DSH 组织**
+- **新增两个作用范围开关**（默认都开，面板可直接改）：
+  - **对子代理生效**：关掉后，主会话派生的普通子代理不再收到规程注入与重读提醒
+  - **对团队协作成员生效**：关掉后，Agent Teams 的协作成员不再收到；**Lead 与主会话不受这两个开关影响**
+- 判定失败一律"不作用"（拿不到工作区就跳过），宁可少注入也不弄脏别人的会话
+- Web「参数设置」与手机「协作规程参数」都新增「生效范围」分组
+
+**English**
+
+- **It now only applies to workspaces where the playbook is installed**: injection and re-read reminders used to be host-wide, so other projects and sessions in the same DSH could receive your playbook. It now checks whether the session's workspace actually has the playbook (AGENTS.md signature or the reference docs): **projects without it get no injection and no reminders, and keep running exactly as your own DSH is organised**
+- **Two new scope switches** (both on by default, adjustable in the panel):
+  - **Apply to subagents**: when off, ordinary subagents spawned from the main session no longer receive playbook injection or re-read reminders
+  - **Apply to Team teammates**: when off, Agent Teams teammate sessions no longer receive them; **the Team Lead and the main session are unaffected by either switch**
+- Scope decisions fail closed: if the workspace cannot be determined, it does nothing — better to inject less than to dirty someone else's session
+- Both the Web "Settings" section and the mobile "Playbook options" panel gain a "Scope" group
+
 ### 1.43.3
 
 **中文**
