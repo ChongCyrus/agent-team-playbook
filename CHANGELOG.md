@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.45.7
+
+**中文**
+
+- 核心 `AGENTS.md` v1.63：在「事件 → 任务 → 调度器（闭环）」开头补一句默认运行方式——**平时默认按「事件 → 任务 → 调度器（调度表）」运行**，让默认流程成为正文首句；后面「机制不是强制律令、可自行变通」的说明保留不变
+- 纯文档改动，安装后新开会话生效；已装规程的工作区需重新安装一次才会拿到 v1.63
+
+**English**
+
+- Core `AGENTS.md` v1.63: added the default operating mode as the first sentence of "Events → Tasks → Scheduler (closed loop)" — **by default, work runs as events → tasks → scheduler (dispatch table)**; the following note that these mechanisms are defaults you may adapt is unchanged
+- Documentation only; takes effect for new sessions after installing, and workspaces with an installed copy need a re-install to pick up v1.63
+
 ### 1.45.6
 
 **中文**
