@@ -252,7 +252,7 @@ const configView = (options = {}) => ({
   ...C.viewModel({}, {}),
   writable: options.writable !== false,
   ...(options.scope === undefined ? {} : { scope: options.scope }),
-  ...(options.native === undefined ? {} : { native: options.native }),
+  ...(options.layout === undefined ? {} : { layout: options.layout }),
   ...(options.values === undefined ? {} : { values: { ...S.defaults(), ...options.values } }),
 })
 
@@ -493,13 +493,13 @@ await t('参数区：保存失败要说明原因', async () => {
   const r = await click(app, '清除本工作区覆盖')
   assert.ok(has(app, '保存失败') && has(app, '写入失败'), `保存失败要显示原因：${r.after}`)
 })
-await t('参数区：system 模式按真实检测提示原生加载器（开启/已禁用）', async () => {
-  const badApp = await mountApp(makeEnv({ status: { config: configView({ native: { known: true, enabled: true, files: ['AGENTS.md'], conflict: true }, values: { injectMode: 'system' } }) } }))
-  await openConfig(badApp)
-  assert.ok(has(badApp, '检测到原生加载器仍开启'), `应提示会双份：${text(badApp).slice(0, 300)}`)
-  const goodApp = await mountApp(makeEnv({ status: { config: configView({ native: { known: true, enabled: false, files: ['AGENTS.md'], conflict: false }, values: { injectMode: 'system' } }) } }))
-  await openConfig(goodApp)
-  assert.ok(has(goodApp, '已检测到原生加载器已禁用'), `应提示已禁用：${text(goodApp).slice(0, 300)}`)
+await t('参数区：system 模式按布局提示（未启用会重复 / 已启用不重复）', async () => {
+  const duplicate = await mountApp(makeEnv({ status: { config: configView({ layout: { active: false, coreExists: true }, values: { injectMode: 'system' } }) } }))
+  await openConfig(duplicate)
+  assert.ok(has(duplicate, 'system 模式会重复注入') && has(duplicate, '/atp system on'), `应提示布局命令：${text(duplicate).slice(0, 300)}`)
+  const on = await mountApp(makeEnv({ status: { config: configView({ layout: { active: true, coreExists: true }, values: { injectMode: 'system' } }) } }))
+  await openConfig(on)
+  assert.ok(has(on, '已启用 system 布局'), `布局启用后应提示不重复：${text(on).slice(0, 300)}`)
 })
 
 await t('参数区：保存到本工作区（POST patch + 工作区坐标）', async () => {

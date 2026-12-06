@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.47.1
+
+**中文**
+
+- **简化：移除原生加载器检测与“禁用”建议**。有了 system 布局后，只凭两个可靠事实就能判断会不会重复：工作区里有没有 `AGENTS.md`、布局是否启用
+- system 模式下现在只显示三种提示：未启用布局 → 会重复，执行 `/atp system on`；已启用布局 → 不重复；本工作区没有 `AGENTS.md` → 原生不会注入
+- 删除 loader/preset 状态猜测与运行期证据代码（不再有“已禁用/无法确认”等状态），也不再建议禁用整个原生加载器
+- 无功能变化（布局能力不变）
+
+**English**
+
+- **Simplified: removed native-loader detection and the "disable it" advice.** With the system layout, two reliable facts are enough to decide whether duplication happens: whether `AGENTS.md` exists in the workspace, and whether the layout is enabled
+- System mode now shows only three hints: layout off → duplication, run `/atp system on`; layout on → no duplication; no `AGENTS.md` → the native loader injects nothing here
+- Removed the loader/preset state guessing and runtime-evidence code (no more "disabled / cannot confirm" states) and stopped suggesting to disable the whole native loader
+- No behaviour change (the layout capability is unchanged)
+
 ### 1.47.0
 
 **中文**

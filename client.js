@@ -737,28 +737,22 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
 
       const changed = specs.some((s) => String(draft[s.key]) !== String(config?.values?.[s.key]))
       const systemWarn = draft.injectMode === 'system'
-      const native = config?.native ?? {}
-      const nativeFiles = Array.isArray(native.files) ? native.files : []
+      const layout = config?.layout ?? {}
       let nativeHint = null
       if (systemWarn) {
-        const bad = native.conflict === true
-        const good = native.known === true && native.enabled === false
-        const noFiles = nativeFiles.length === 0
-        const text = bad
-          ? '检测到原生加载器仍开启：本工作区会收到两份 AGENTS.md（user + system）。禁用它会同时失去原生加载器提供的 ~/.dsh/AGENTS.md（手机运行环境规则）、嵌套/本地 AGENTS.md·CLAUDE.md 及文件变化刷新；不确定时建议改用 off（交回原生加载器），确需 system 位置再彻底禁用 profile 里所有 agent-instructions 条目。'
-          : good
-            ? '已检测到原生加载器已禁用，不会双份注入。'
-            : noFiles
-              ? '本工作区没有 AGENTS.md / CLAUDE.md，原生加载器不会注入。'
-              : '无法确认原生加载器状态：请确认它已禁用，否则可能双份注入。'
+        const text = layout.active === true
+          ? '已启用 system 布局：核心已改名 AGENTS.playbook.md，原生加载器不再注入它，不会重复；其它指令（~/.dsh/AGENTS.md、CLAUDE.md 等）仍由原生注入。'
+          : layout.coreExists === true
+            ? 'system 模式会重复注入 AGENTS.md：原生加载器注入一份 user 消息，本插件再注入一份 system 消息。运行 /atp system on 把核心改名（AGENTS.playbook.md）即可——原生只跳过这份文件。'
+            : '本工作区没有 AGENTS.md，原生加载器不会注入本规程核心。'
         nativeHint = h('div', {
           key: 'warn',
           style: {
             marginTop: 8,
             padding: 6,
             borderRadius: 6,
-            background: bad ? 'rgba(200,60,60,.14)' : good ? 'rgba(60,160,90,.14)' : 'rgba(184,134,43,.12)',
-            color: bad ? 'var(--dsw-alias-label-danger, #c0392b)' : good ? 'var(--dsw-alias-label-success, #2e8b57)' : 'var(--dsw-alias-label-warning, #b8862b)',
+            background: layout.active === true ? 'rgba(60,160,90,.14)' : 'rgba(184,134,43,.12)',
+            color: layout.active === true ? 'var(--dsw-alias-label-success, #2e8b57)' : 'var(--dsw-alias-label-warning, #b8862b)',
             fontSize: 12,
           },
         }, text)

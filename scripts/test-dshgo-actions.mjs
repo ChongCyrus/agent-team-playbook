@@ -269,29 +269,24 @@ try {
     assert.equal(reset.toast, '没有工作区：请先在这个对话里打开一个项目')
   })
 
-  await t('system 模式：按真实检测提示原生加载器状态（开启/已禁用/无法确认）', async () => {
-    const { writeFileSync, mkdirSync } = await import('node:fs')
-    const dir = path.join(sandbox, 'native-check')
+  await t('system 模式：按布局状态提示（未启用→重复；已启用→不重复；无 AGENTS.md→不注入）', async () => {
+    const { writeFileSync, mkdirSync, renameSync } = await import('node:fs')
+    const dir = path.join(sandbox, 'layout-check')
     mkdirSync(dir, { recursive: true })
-    writeFileSync(path.join(dir, 'AGENTS.md'), '# test\n')
+    writeFileSync(path.join(dir, 'AGENTS.md'), '# AGENTS.md（常驻核心 · v1.67）\n\n测试\n')
     W.saveWorkspaceConfig(dir, { injectMode: 'system' })
-    const makePanel = (loaderEntries) => {
-      const c = makeCtx({ dir, loaderEntries })
+    const makePanel = () => {
+      const c = makeCtx({ dir })
       D.attachDshGo(c.ctx, { playbookDir: ROOT, rawConfig: {} })
       return c.panels.get('settings')
     }
-    const bad = JSON.stringify(makePanel([{ options: { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions' }, disabled: false, fiber: {} }]).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
-    assert.ok(bad.includes('检测到原生加载器仍开启'), `应检测到开启：${bad.slice(0, 200)}`)
-    const allDisabled = JSON.stringify(makePanel([{ options: { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions' }, disabled: true, fiber: {} }]).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
-    assert.ok(allDisabled.includes('无法确认原生加载器状态'), `只看到禁用条目（preset 可能还有一份）时应提示无法确认：${allDisabled.slice(0, 200)}`)
-    const unknown = JSON.stringify(makePanel(undefined).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
-    assert.ok(unknown.includes('无法确认原生加载器状态'), `loader 不可见时应提示无法确认：${unknown.slice(0, 200)}`)
-    // 运行期证据：确实看到原生注入 → 明确提示会双份
-    const N = await import(ROOT + '/lib/native-status.js')
-    N.noteNativeInstructionsSeen(dir)
-    const seen = JSON.stringify(makePanel([{ options: { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions' }, disabled: true, fiber: {} }]).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
-    assert.ok(seen.includes('检测到原生加载器仍开启'), `运行期证据应升级为“会双份”：${seen.slice(0, 200)}`)
-    N.resetNativeSeen()
+    const duplicate = JSON.stringify(makePanel().view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(duplicate.includes('system 模式会重复注入'), `未启用布局应提示会重复：${duplicate.slice(0, 300)}`)
+    assert.ok(duplicate.includes('/atp system on'), `应提示布局命令：${duplicate.slice(0, 300)}`)
+    renameSync(path.join(dir, 'AGENTS.md'), path.join(dir, 'AGENTS.playbook.md'))
+    writeFileSync(path.join(dir, '.atp-layout.json'), JSON.stringify({ version: 1, core: 'AGENTS.playbook.md', active: true }))
+    const ok = JSON.stringify(makePanel().view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(ok.includes('已启用 system 布局'), `布局启用后应提示不重复：${ok.slice(0, 300)}`)
     W.clearWorkspaceConfig(dir)
   })
 

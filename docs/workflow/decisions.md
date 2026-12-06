@@ -217,3 +217,11 @@
   本插件注入读插件包核心不受影响；其它指令仍由原生注入。写 `.atp-layout.json` 标记；`/atp system off` 或切回非 system
   自动还原；安装器/冲突扫描/已安装判定认布局；签名校验防止误改用户文件。
 - **代价**：其它工具默认找不到 `AGENTS.md`（这是接受该方案的前提）；本轮不自动改名，必须用户显式执行命令。
+
+### 2026-12-07 · 移除原生加载器检测/禁用提示（1.47.1）
+
+- **背景**：system 布局（改名 + `.atp-layout.json`）已经能确定性消除重复，不再需要猜 loader/preset 是否启用；
+  检测逻辑（loader entries、preset 不可见、运行期证据、四种状态）反而增加复杂度和误报。
+- **决定**：删除 `lib/native-status.js` 及其接线；面板只依据 `layoutStatus(cwd)`（布局是否启用、`AGENTS.md` 是否存在）
+  给三种提示：未启用布局（会重复，跑 `/atp system on`）/ 已启用（不重复）/ 无 AGENTS.md（不注入）。
+  不再建议禁用原生加载器（会丢 `~/.dsh/AGENTS.md`、`CLAUDE.md`、嵌套指令与刷新）。
