@@ -417,6 +417,28 @@ await t('按工作区独立：覆盖 systemOrder=600 后，激活位置从 100 �
   W.resetWorkspaceConfigCache()
 })
 
+await t('多 section 注册：同一会话只有一个位置出正文（不重复注入）', async () => {
+  const ctx = makeCtx({ systemPrompt: true })
+  await A.attachInject(ctx, { injectMode: 'system', systemOrder: 100 }, ROOT + '/playbook')
+  const agent = makeAgent([], { cwd: INSTALLED })
+  const texts = ctx._sections.map((section) => section.text({ agent }))
+  const nonEmpty = texts.filter((text) => text.length > 0)
+  assert.equal(nonEmpty.length, 1, `应只有 1 个位置出正文，实际 ${nonEmpty.length}`)
+  assert.equal(nonEmpty[0], texts[ctx._sections.findIndex((section) => section.order === 100)])
+  // 同一位置只出一份正文，不因多 section 而重复
+  assert.equal(texts.filter((text) => text.includes('事件 → 任务 → 调度器')).length, 1)
+})
+
+await t('多 section 注册：off/user 模式下所有位置都不出正文', async () => {
+  for (const injectMode of ['off', 'user']) {
+    const ctx = makeCtx({ systemPrompt: true })
+    await A.attachInject(ctx, { injectMode }, ROOT + '/playbook')
+    const agent = makeAgent([], { cwd: INSTALLED })
+    const nonEmpty = ctx._sections.filter((section) => section.text({ agent }).length > 0)
+    assert.equal(nonEmpty.length, 0, `${injectMode} 模式不应有 section 出正文`)
+  }
+})
+
 // ── 作用范围（用户要求：别干扰没装规程的会话；子代理/队友可关）──────────
 await t('user 模式：没装规程的工作区完全不注入（不破坏用户自己的组织）', async () => {
   const ctx = makeCtx()

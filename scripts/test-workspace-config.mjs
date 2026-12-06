@@ -106,6 +106,16 @@ await t('systemOrder 可按工作区保存并生效（值非预设时归一到�
   assert.ok([-1000, 0, 100, 500, 600, 9000].includes(snapped), `应归一到预设值：${snapped}`)
 })
 
+await t('旧数据/手改的非预设 systemOrder 读取时归一到最近预设（避免无 section 可激活）', () => {
+  A.resetWorkspaceConfigCache()
+  const file = process.env.ATP_WORKSPACE_CONFIG
+  const raw = { version: 1, workspaces: { [wsB]: { values: { systemOrder: 250 }, updatedAt: Date.now() } } }
+  writeFileSync(file, JSON.stringify(raw))
+  const got = A.resolveWorkspaceConfig(wsB, { systemOrder: 100 }).values.systemOrder
+  assert.ok([-1000, 0, 100, 500, 600, 9000].includes(got), `应归一到预设：${got}`)
+  assert.equal(got, 100, '250 最近的是 100')
+})
+
 await t('条目数有上限（不会无限增长）', () => {
   A.resetWorkspaceConfigCache()
   for (let i = 0; i < 230; i++) {

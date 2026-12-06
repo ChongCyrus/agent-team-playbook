@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.46.2
+
+**中文**
+
+- 参数位置（`systemOrder`）实现的加固（无可见行为变化）：①旧版本/手改的覆盖里若存了非预设位置，**读取时**归一到最近预设，避免“没有对应注入点可用”；②同一轮装配里多个候选注入点共享一次参数解析（按装配上下文缓存），避免按位置数量重复解析；③补测试：同一会话只有**一个**位置输出正文（不会重复注入）、`off/user` 模式下所有位置均不输出、旧数据归一生效
+- 说明：位置目前只支持预设档位（身份后 / 人格后 / 默认 / 计划前 / 团队前 / 工具后），这是 system prompt 所在平台的限制（section 顺序在注册时固定），不是配置丢失
+
+**English**
+
+- Hardened the injection-position (`systemOrder`) implementation (no visible behaviour change): (1) overrides written by older versions or by hand with a non-preset position are snapped to the nearest preset **on read**, so there is always an active injection point; (2) the candidate sections share one config resolution per assembly (cached by assembly context) instead of resolving once per position; (3) added tests: exactly **one** position emits text per session (no duplicate injection), `off/user` modes emit nothing, and legacy data snaps correctly
+- Note: positions are limited to preset slots (after identity / after persona / default / before plan / before team / after tools) because the platform fixes section order at registration; this is a platform constraint, not lost configuration
+
 ### 1.46.1
 
 **中文**
