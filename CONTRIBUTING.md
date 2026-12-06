@@ -106,7 +106,7 @@ GITHUB_TOKEN=... npm run sync:desc
 读取时用 `resolveWorkspaceConfig(cwd, rawConfig)` 合并「全局 config + 本工作区覆盖」；没覆盖的工作区回退全局。
 **注入/提醒/作用范围判定都必须用它取生效值**（不要直接读 rawConfig），否则「按工作区独立」会失真；
 工作区保存不走 profile 写入、不触发热重载，保存后立即生效；**面板只有工作区一套设置**（UI 不再提供任何全局写入入口，profile 里的 config 仅作为低层基线/高级 patch 使用）；
-`systemOrder` 是结构性位置，按工作区改不会生效，`workspace-config` 保存与读取都把它剔除（不要加回 UI/覆盖）。
+`systemOrder`（注入位置）是结构性参数：system prompt 的 section order 在注册时固定，因此用「按候选位置预注册多个 section」实现按工作区生效（见 `inject-attach.js`：候选 = `SYSTEM_ORDER_PRESETS` + 基线值，只有本会话生效值对应的 section 出正文，空 section 会被过滤）；`workspace-config` 允许保存，非预设值归一到最近预设。**新增/调整预设位置时同步 `config-schema.js` 的 `presets`**，注册列表会自动跟着变。
 测试：`npm run test:workspace`。
 **作用范围层**：`lib/scope.js` 决定"要不要对某个会话生效"，两个原则：
 ①只对**装了本规程的工作区**生效（AGENTS.md 有签名或分册存在；判定失败 fail-closed 为"不作用"），

@@ -156,18 +156,18 @@ try {
   const settings = () => workspace.panels.get('settings')
   const workDir = path.join(sandbox, 'work')
 
-  await t('settings.data 只推送工作区可配置的 7 项（不含位置/保存目标）', () => {
+  await t('settings.data 推送工作区可配置的 8 项（含位置，不含保存目标）', () => {
     const emitted = []
     const def = settings()
     assert.equal(typeof def.data, 'function', 'settings 面板必须有 data（v2 表单按 bind 取 data）')
     const stop = def.data({ sessionId: 's1' }, (value) => emitted.push(value))
     assert.ok(emitted.length > 0, 'data 应至少推送一次')
     const first = emitted[0]
-    for (const key of ['refreshEnabled', 'refreshIntervalTurns', 'injectMode', 'injectContent', 'injectMaxBytes', 'applyToSubagents', 'applyToTeam']) {
+    for (const key of ['refreshEnabled', 'refreshIntervalTurns', 'injectMode', 'systemOrder', 'injectContent', 'injectMaxBytes', 'applyToSubagents', 'applyToTeam']) {
       assert.ok(Object.hasOwn(first, key), `data 缺少 ${key}（对应控件会显示默认/空白）`)
     }
-    assert.equal(Object.hasOwn(first, 'systemOrder'), false, 'systemOrder 不参与工作区设置')
     assert.equal(Object.hasOwn(first, 'saveTarget'), false, '没有保存目标选项')
+    assert.equal(typeof first.systemOrder, 'string')
     assert.equal(typeof first.injectMode, 'string')
     assert.equal(typeof first.injectContent, 'string')
     assert.equal(typeof first.refreshIntervalTurns, 'number')
@@ -176,13 +176,13 @@ try {
     stop()
   })
 
-  await t('settings.view 不再出现「全局」或 system 位置控件', () => {
+  await t('settings.view 不含「全局」，但保留 system 位置控件', () => {
     for (const locale of ['zh-CN', 'en-US']) {
       const json = JSON.stringify(settings().view({ sessionId: 's1' }, { locale }))
       assert.ok(!json.includes('全局'), `中文视图不应出现全局：${json.slice(0, 300)}`)
       assert.ok(!/global/i.test(json), `英文视图不应出现 global：${json.slice(0, 300)}`)
       assert.ok(!json.includes('保存到'), '不应有保存目标选择')
-      assert.ok(!json.includes('system 内位置') && !json.includes('Position (system)'), '不应再有 system 位置控件')
+      assert.ok(json.includes('system 内位置') || json.includes('Position (system)'), '应保留位置控件')
     }
   })
 
@@ -200,19 +200,20 @@ try {
     assert.equal(info.values.refreshIntervalTurns, 5)
   })
 
-  await t('save 过滤非参数字段，且不允许保存 systemOrder（防止改了不生效）', async () => {
+  await t('save 过滤非参数字段；systemOrder 可保存并生效', async () => {
     const result = await settings().actions.save({ sessionId: 's1' }, {
       locale: 'zh-CN',
-      data: { refreshIntervalTurns: 6, systemOrder: 9000, _form: { touched: true }, unknownKey: 1 },
+      data: { refreshIntervalTurns: 6, systemOrder: 600, _form: { touched: true }, unknownKey: 1 },
     })
     assertVisible('settings.save(过滤)', result)
     const info = W.resolveWorkspaceConfig(workDir, {})
     assert.equal(info.values.refreshIntervalTurns, 6)
+    assert.equal(info.values.systemOrder, 600, 'systemOrder 应按工作区保存生效')
     const raw = JSON.parse(readFileSync(process.env.ATP_WORKSPACE_CONFIG, 'utf8'))
     const stored = raw.workspaces[workDir].values
     assert.equal(Object.hasOwn(stored, '_form'), false)
     assert.equal(Object.hasOwn(stored, 'unknownKey'), false)
-    assert.equal(Object.hasOwn(stored, 'systemOrder'), false, 'systemOrder 不应进入工作区覆盖')
+    assert.equal(stored.systemOrder, 600)
   })
 
   await t('save 兼容 form 的多种数据形态（含真机 event.value.values）', async () => {

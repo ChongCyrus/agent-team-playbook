@@ -413,7 +413,7 @@ await t('面板加载出状态与参数区', async () => {
   assert.ok(has(app, '参数设置'))
   await openConfig(app)
   for (const spec of S.PARAM_SPECS.filter((item) => item.key !== 'systemOrder')) assert.ok(has(app, spec.label), `参数区缺少「${spec.label}」`)
-  assert.ok(!has(app, 'system 内位置'), 'systemOrder 不应出现在工作区参数里')
+  assert.ok(has(app, 'system 内位置'), 'systemOrder 位置应出现在工作区参数里')
 })
 await t('chip：检查冲突…（0 冲突也要有反馈）', async () => {
   const app = await mountApp(makeEnv({ status: { config: configView() } }))

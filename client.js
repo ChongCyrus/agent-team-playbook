@@ -649,9 +649,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
      * - 没有时退化为只读 + 「复制配置片段」
      */
     function ConfigSection({ config, cwd, onSaved }) {
-      const allSpecs = config?.specs ?? []
-      // systemOrder 是结构性位置（system prompt 顺序在加载时固定），不提供按工作区修改
-      const specs = allSpecs.filter((spec) => spec.key !== 'systemOrder')
+      const specs = config?.specs ?? []
       const [draft, setDraft] = React.useState(() => ({ ...(config?.values ?? {}) }))
       const [busy, setBusy] = React.useState(false)
       const [note, setNote] = React.useState('')
@@ -692,7 +690,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
 
       const groups = [
         { id: 'refresh', title: '定期重读提醒（对抗遗忘）' },
-        { id: 'inject', title: '注入方式（角色 / 内容量）' },
+        { id: 'inject', title: '注入方式（角色 / 位置 / 内容量）' },
         { id: 'scope', title: '生效范围（子代理 / 团队协作成员）' },
       ]
 

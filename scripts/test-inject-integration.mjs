@@ -117,13 +117,17 @@ const makeAgent = (sink = [], options = {}) => {
   return agent
 }
 
+// 多 section 注册下：按 order 找 section / 取当前激活的正文
+const sectionAt = (ctx, order) => ctx._sections.find((section) => section.order === order)
+const activeTextAt = (ctx, order, agent) => sectionAt(ctx, order)?.text({ agent }) ?? ''
+
 // ── off 模式：什么都不做 ──────────────────────────────────────────────
 await t('off 模式：挂载但不注入（装配时返回空串；不干扰内置加载器）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, {}, ROOT + '/playbook')
   assert.ok(r && r.mode === 'dynamic')
-  assert.equal(ctx._sections.length, 1, 'section 恒定注册，是否注入由装配时参数决定（支持按工作区覆盖模式）')
-  assert.equal(ctx._sections[0].text({ agent: undefined }), '', 'off 时正文必须是空串')
+  assert.ok(ctx._sections.length >= 6, '按候选位置预注册 section（支持按工作区调位置）')
+  for (const section of ctx._sections) assert.equal(section.text({ agent: undefined }), '', 'off 时正文必须是空串')
 })
 
 // ── system 模式 ──────────────────────────────────────────────────────
@@ -131,33 +135,38 @@ await t('回归：未声明 inject 时 ctx.get(systemPrompt) 拿不到（真机�
   const ctx = makeCtx({ systemPrompt: true })
   assert.equal(ctx.get('systemPrompt'), undefined, '未 inject 就不该拿到服务')
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.equal(ctx._sections.length, 1, '必须走 ctx.inject 才能真正注册上')
+  assert.ok(ctx._sections.length >= 6, '必须走 ctx.inject 才能真正注册上（按候选位置各注册一个）')
 })
 
 await t('system 模式注册 section', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
   assert.ok(r && r.mode === 'dynamic', '模式改为按会话动态判定（支持工作区覆盖）')
-  assert.equal(ctx._sections.length, 1)
-  assert.equal(ctx._sections[0].name, 'agent-team-playbook:instructions')
+  assert.ok(ctx._sections.length >= 6)
+  assert.ok(ctx._sections.every((section) => section.name.startsWith('agent-team-playbook:instructions@')))
 })
 
-await t('system 模式 order 可设置（前置 -500）', async () => {
+await t('system 模式 order 可设置（前置 -500，只有该位置出正文）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', systemOrder: -500 }, ROOT + '/playbook')
-  assert.equal(ctx._sections[0].order, -500)
+  assert.ok(sectionAt(ctx, -500) !== undefined, '应注册 -500 的 section')
+  const agent = makeAgent([], { cwd: INSTALLED })
+  assert.ok(activeTextAt(ctx, -500, agent).length > 0, '-500 位置应激活')
+  assert.equal(activeTextAt(ctx, 100, agent), '', '其它位置不应出正文')
 })
 
 await t('system 模式默认 order=100', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.equal(ctx._sections[0].order, I.DEFAULT_SYSTEM_ORDER)
+  assert.ok(sectionAt(ctx, I.DEFAULT_SYSTEM_ORDER) !== undefined)
+  const agent = makeAgent([], { cwd: INSTALLED })
+  assert.ok(activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, agent).length > 0)
 })
 
 await t('system 模式内容含核心全文', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  const text = ctx._sections[0].text({ agent: makeAgent([], { cwd: INSTALLED }) })
+  const text = activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, makeAgent([], { cwd: INSTALLED }))
   assert.ok(text.includes('事件 → 任务 → 调度器'), '应含核心章节标题')
   assert.ok(text.startsWith('<system-reminder>'), '应是 system-reminder 帧')
 })
@@ -165,7 +174,7 @@ await t('system 模式内容含核心全文', async () => {
 await t('system 模式可只注入摘要（省上下文）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', injectContent: 'summary' }, ROOT + '/playbook')
-  const text = ctx._sections[0].text({ agent: makeAgent([], { cwd: INSTALLED }) })
+  const text = activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, makeAgent([], { cwd: INSTALLED }))
   assert.ok(text.length < 2000, `摘要应短，实际 ${text.length}`)
   assert.ok(text.includes('03-流水线.md'))
 })
@@ -173,7 +182,7 @@ await t('system 模式可只注入摘要（省上下文）', async () => {
 await t('system 模式字节上限生效（截断 + 标注）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system', injectMaxBytes: 2048 }, ROOT + '/playbook')
-  const text = ctx._sections[0].text({ agent: makeAgent([], { cwd: INSTALLED }) })
+  const text = activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, makeAgent([], { cwd: INSTALLED }))
   assert.ok(Buffer.byteLength(text, 'utf8') < 2400, `应被截到 2 KiB 附近，实际 ${Buffer.byteLength(text, 'utf8')} 字节`)
   assert.ok(text.includes('已截断'), '截断要有标注')
 })
@@ -181,7 +190,7 @@ await t('system 模式字节上限生效（截断 + 标注）', async () => {
 await t('system 模式 interpolate:false（避免 {{}} 被当变量）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.equal(ctx._sections[0].interpolate, false)
+  assert.equal(sectionAt(ctx, I.DEFAULT_SYSTEM_ORDER).interpolate, false)
 })
 
 await t('没有 systemPrompt 服务时降级（不抛错、不注册）', async () => {
@@ -202,7 +211,7 @@ await t('主机不支持 ctx.inject 时降级（system 不可用，但 user 监�
 await t('section 的 disposer 可卸载', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  assert.equal(ctx._sections.length, 1)
+  assert.ok(ctx._sections.length >= 6)
   r.dispose()
   assert.equal(ctx._sections.length, 0)
 })
@@ -322,9 +331,9 @@ await t('找不到 AGENTS.md 时不挂载（不注入空内容）', async () => 
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, '/nonexistent-dir-xyz')
   assert.ok(r && r.mode === 'dynamic')
-  assert.equal(ctx._sections.length, 1)
+  assert.ok(ctx._sections.length >= 6)
   // 内容为空时装配返回空串（不注入空内容）
-  assert.equal(ctx._sections[0].text({ agent: undefined }), '')
+  for (const section of ctx._sections) assert.equal(section.text({ agent: undefined }), '')
 })
 
 // ── 按工作区独立（全局参数 + 工作区覆盖）──────────────────────────────
@@ -342,8 +351,8 @@ await t('按工作区独立：全局 off，本工作区覆盖 system → 只对�
 
   const installedAgent = makeAgent([], { cwd: INSTALLED })
   const plainAgent = makeAgent([], { cwd: PLAIN })
-  const a = ctx._sections[0].text({ agent: installedAgent })
-  const b = ctx._sections[0].text({ agent: plainAgent })
+  const a = activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, installedAgent)
+  const b = activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, plainAgent)
   assert.ok(a.length > 100, '本工作区覆盖 system 后应注入正文')
   assert.equal(b, '', '没覆盖的工作区仍应按全局 off 不注入')
 
@@ -391,6 +400,23 @@ await t('按工作区独立：作用范围开关覆盖后，子代理按本工�
   W.resetWorkspaceConfigCache()
 })
 
+await t('按工作区独立：覆盖 systemOrder=600 后，激活位置从 100 切到 600', async () => {
+  const cfgFile = path.join(sandbox, 'ws-order.json')
+  process.env.ATP_WORKSPACE_CONFIG = cfgFile
+  const W = await import(ROOT + '/lib/workspace-config.js')
+  W.resetWorkspaceConfigCache()
+  const ok = W.saveWorkspaceConfig(INSTALLED, { injectMode: 'system', systemOrder: 600 })
+  assert.equal(ok.ok, true, 'systemOrder 600 应可保存')
+  const ctx = makeCtx({ systemPrompt: true })
+  await A.attachInject(ctx, { injectMode: 'system', systemOrder: 100 }, ROOT + '/playbook')
+  const agent = makeAgent([], { cwd: INSTALLED })
+  assert.equal(activeTextAt(ctx, 100, agent), '', '基线的 100 位置不应再出正文')
+  assert.ok(activeTextAt(ctx, 600, agent).length > 0, '工作区选择的 600 位置应出正文')
+  W.clearWorkspaceConfig(INSTALLED)
+  delete process.env.ATP_WORKSPACE_CONFIG
+  W.resetWorkspaceConfigCache()
+})
+
 // ── 作用范围（用户要求：别干扰没装规程的会话；子代理/队友可关）──────────
 await t('user 模式：没装规程的工作区完全不注入（不破坏用户自己的组织）', async () => {
   const ctx = makeCtx()
@@ -416,7 +442,7 @@ await t('user 模式：普通子代理可关闭（主会话不受影响）', asy
 await t('system 模式：section 文本按会话判定（装了才给正文）', async () => {
   const ctx = makeCtx({ systemPrompt: true })
   const r = await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
-  const section = ctx._sections[0]
+  const section = sectionAt(ctx, I.DEFAULT_SYSTEM_ORDER)
   const textFn = section.text
   assert.equal(typeof textFn, 'function', 'system 段文本必须是函数（按会话判定）')
   const installed = textFn({ agent: makeAgent([], { cwd: INSTALLED }) })

@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.46.1
+
+**中文**
+
+- **恢复 `systemOrder`（注入在 system prompt 里的位置）并按工作区生效**：上一版为了“面板里每一项都生效”把它从工作区设置里移除了，但它本来是业务需求。现在改为按候选位置预注册、按当前工作区选择的顺序激活——每个项目都能从预设位置里选（身份后/人格后/默认/计划前/团队前/工具后），改完立即生效
+- 工作区保存 `systemOrder` 时，非预设值会自动归一到最近预设，避免“存了但没生效”
+- 其余不变：面板仍只设置当前工作区，没有全局设置概念；保存立即生效、不触发插件重载
+
+**English**
+
+- **Restored `systemOrder` (the position inside the system prompt) and made it work per workspace**: the previous release removed it from workspace settings so that "every panel item takes effect", but it is a real requirement. It now pre-registers the candidate positions and activates the one selected by the current workspace — each project picks from presets (after identity / after persona / default / before plan / before team / after tools), applied immediately
+- Non-preset values are snapped to the nearest preset when saving per workspace, so nothing is stored that would silently not take effect
+- Everything else is unchanged: the panel still only configures the current workspace (no global settings), saving applies immediately without a plugin reload
+
 ### 1.46.0
 
 **中文**

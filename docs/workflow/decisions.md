@@ -185,3 +185,13 @@
   作用范围开关、提醒开关；`systemOrder` 不再可改）。
 - **验证**：`test-workspace-config`（10 项）、`test-inject-integration`（28 项）、`test-refresh-integration`（22 项）、
   `test-dshgo-actions`（29 项，含“视图不含全局”“systemOrder 不落盘”）、`test-ui-feedback`（28 项，含无全局文案）。
+
+### 2026-12-07 · 纠正：systemOrder 不能删，要用多 section 注册实现按工作区生效
+
+- **背景/证据**：1.46.0 为满足“面板里每一项都生效”把 `systemOrder`（注入位置）从工作区设置和 UI 移除；用户指出这是明确业务需求
+  （调控 system prompt 位置）。根因不是该字段不重要，而是 systemPrompt section 的 order 在注册时固定。
+- **决定**：`inject-attach` 按候选位置（`SYSTEM_ORDER_PRESETS` + 基线值）**各注册一个 section**，装配时只有本会话生效
+  `systemOrder` 对应的 section 返回正文（空 section 被 systemPrompt 过滤）；`workspace-config` 恢复保存 `systemOrder`，
+  非预设值归一到最近预设；两个面板恢复「system 位置」预设下拉。仍保持“面板只设置当前工作区、无全局设置”。
+- **验证**：`test-inject-integration` 新增「覆盖 systemOrder=600 后激活位置从 100 切到 600」；`test-workspace-config`
+  覆盖保存/归一生效；`test-dshgo-actions`/`test-ui-feedback` 恢复位置控件断言；全部 265 项通过。

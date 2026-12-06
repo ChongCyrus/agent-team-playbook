@@ -97,13 +97,13 @@ function sessionStorageReset() {
   A.resetWorkspaceConfigCache()
 }
 
-await t('systemOrder 不写入工作区覆盖（结构性位置，避免"改了不生效"）', () => {
+await t('systemOrder 可按工作区保存并生效（值非预设时归一到最近预设）', () => {
   A.resetWorkspaceConfigCache()
-  A.saveWorkspaceConfig(wsA, { systemOrder: 9000, refreshIntervalTurns: 4 })
-  const raw = JSON.parse(readFileSync(process.env.ATP_WORKSPACE_CONFIG, 'utf8'))
-  assert.equal(Object.hasOwn(raw.workspaces[wsA].values, 'systemOrder'), false)
-  const r = A.resolveWorkspaceConfig(wsA, { systemOrder: 100 })
-  assert.equal(r.values.systemOrder, 100, '位置应保持传入的基线值')
+  A.saveWorkspaceConfig(wsA, { systemOrder: 600, refreshIntervalTurns: 4 })
+  assert.equal(A.resolveWorkspaceConfig(wsA, { systemOrder: 100 }).values.systemOrder, 600)
+  A.saveWorkspaceConfig(wsA, { systemOrder: 250 })
+  const snapped = A.resolveWorkspaceConfig(wsA, { systemOrder: 100 }).values.systemOrder
+  assert.ok([-1000, 0, 100, 500, 600, 9000].includes(snapped), `应归一到预设值：${snapped}`)
 })
 
 await t('条目数有上限（不会无限增长）', () => {
