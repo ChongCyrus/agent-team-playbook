@@ -649,38 +649,21 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
      * - 没有时退化为只读 + 「复制配置片段」
      */
     function ConfigSection({ config, cwd, onSaved }) {
-      const specs = config?.specs ?? []
+      const allSpecs = config?.specs ?? []
+      // systemOrder 是结构性位置（system prompt 顺序在加载时固定），不提供按工作区修改
+      const specs = allSpecs.filter((spec) => spec.key !== 'systemOrder')
       const [draft, setDraft] = React.useState(() => ({ ...(config?.values ?? {}) }))
       const [busy, setBusy] = React.useState(false)
       const [note, setNote] = React.useState('')
       const [open, setOpen] = React.useState(false)
-      // 复制结果要自己给反馈：本组件是独立作用域，不能借用 Panel 里的 copied
-      const [copied, setCopied] = React.useState(false)
-      const [copyErr, setCopyErr] = React.useState('')
-      const copyTimer = React.useRef(null)
 
-      // 外部数据换了 → 重置草稿（例如保存后重新拉取）
       React.useEffect(() => { setDraft({ ...(config?.values ?? {}) }) }, [config])
 
-      const writable = config?.writable === true
-      const hasOverride = config?.scope?.hasOverride === true
       const scopeCwd = typeof cwd === 'string' ? cwd : config?.scope?.cwd
+      const editable = typeof scopeCwd === 'string' && scopeCwd !== ''
+      const hasOverride = config?.scope?.hasOverride === true
 
-      const copySnippet = async () => {
-        const ok = await copyText(config?.snippet ?? '')
-        if (copyTimer.current !== null) clearTimeout(copyTimer.current)
-        if (!ok) {
-          setCopied(false)
-          setCopyErr('剪贴板不可用，请手动选中下面的片段复制')
-          copyTimer.current = setTimeout(() => setCopyErr(''), 3000)
-          return
-        }
-        setCopyErr('')
-        setCopied(true)
-        copyTimer.current = setTimeout(() => setCopied(false), 1600)
-      }
-
-      const save = useCallback(async (payload) => {
+      const post = useCallback(async (payload) => {
         setBusy(true)
         setNote('')
         try {
@@ -688,13 +671,16 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ ...payload, cwd: scopeCwd, scope: 'workspace' }),
           })
           const data = await res.json().catch(() => ({}))
           if (!res.ok || data?.ok !== true) {
             setNote(`保存失败：${data?.error ?? `HTTP ${res.status}`}`)
+          } else if (payload.reset === true) {
+            setNote(data?.cleared === true ? '已清除本工作区覆盖，恢复默认值' : '当前已是默认值')
+            await onSaved?.()
           } else {
-            setNote(data?.scope === 'workspace' ? '已保存到本工作区（仅该项目生效，立即应用）' : '已保存并生效（全局）')
+            setNote('已保存到本工作区（仅该项目生效，立即应用）')
             await onSaved?.()
           }
         } catch (error) {
@@ -702,11 +688,11 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         } finally {
           setBusy(false)
         }
-      }, [onSaved])
+      }, [scopeCwd, onSaved])
 
       const groups = [
         { id: 'refresh', title: '定期重读提醒（对抗遗忘）' },
-        { id: 'inject', title: '注入方式（角色 / 位置 / 内容量）' },
+        { id: 'inject', title: '注入方式（角色 / 内容量）' },
         { id: 'scope', title: '生效范围（子代理 / 团队协作成员）' },
       ]
 
@@ -717,7 +703,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         rows.push(h('div', { key: `g-${group.id}`, style: { marginTop: 10, fontWeight: 600, fontSize: 13 } }, group.title))
         for (const spec of items) {
           const value = draft[spec.key]
-          const disabled = !writable || busy || (spec.key !== 'refreshEnabled' && spec.key !== 'refreshIntervalTurns' && draft.refreshEnabled === undefined)
+          const disabled = !editable || busy
           rows.push(h('div', { key: `p-${spec.key}`, style: { margin: '6px 0 2px' } },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
               h('span', { style: { opacity: 0.8, minWidth: 132 } }, spec.label),
@@ -758,9 +744,9 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }, onClick: () => setOpen(!open) },
           h('span', { style: { fontWeight: 600 } }, `${open ? '▾' : '▸'} 参数设置`),
           h('span', { style: { ...S.muted, fontSize: 12 } },
-            scopeCwd
-              ? `按工作区独立：${scopeCwd}${hasOverride ? '（已覆盖全局）' : '（当前用全局值）'}${writable ? '' : '；全局写只读'}`
-              : (writable ? '无工作区：只能保存到全局' : '只读（当前主机不支持写入）')),
+            editable
+              ? `仅对本工作区生效：${scopeCwd}${hasOverride ? '（已保存自定义值）' : '（使用默认值）'}`
+              : '请在这个对话中打开工作区后再设置参数'),
         ),
         open ? h('div', null,
           ...rows,
@@ -769,30 +755,16 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
             h(LinkButton, {
               primary: true,
-              disabled: scopeCwd ? (busy || !changed) : (!writable || busy || !changed),
-              onClick: () => void save(scopeCwd ? { cwd: scopeCwd, patch: draft, scope: 'workspace' } : { patch: draft, scope: 'global' }),
+              disabled: !editable || busy || !changed,
+              onClick: () => void post({ patch: draft }),
             },
-              busy
-                ? '保存中…'
-                : scopeCwd
-                  ? (changed ? '保存到本工作区' : '无改动')
-                  : (writable ? (changed ? '保存到全局' : '无改动') : '只读')),
+              busy ? '保存中…' : (editable ? (changed ? '保存并生效' : '无改动') : '未打开工作区')),
             h(LinkButton, {
-              disabled: !writable || busy || !changed,
-              onClick: () => void save({ patch: draft, scope: 'global' }),
-            }, '保存到全局'),
-            h(LinkButton, {
-              disabled: busy || (!hasOverride && !writable),
-              onClick: () => void save(hasOverride && scopeCwd ? { cwd: scopeCwd, reset: true } : { reset: true }),
-            }, hasOverride ? '清除本工作区覆盖' : '恢复默认'),
-            h(LinkButton, { onClick: () => void copySnippet() }, copied ? '已复制 ✓' : '复制配置片段'),
+              disabled: !editable || busy || !hasOverride,
+              onClick: () => void post({ reset: true }),
+            }, '清除本工作区覆盖'),
           ),
           note ? h('div', { key: 'note', style: { marginTop: 6, fontSize: 12, opacity: 0.85 } }, note) : null,
-          copyErr ? h('div', { key: 'copyerr', style: { marginTop: 6, fontSize: 12, color: 'var(--dsw-alias-label-warning, #b8862b)' } }, copyErr) : null,
-          h('div', { key: 'snippet', style: { marginTop: 8 } },
-            h('div', { style: { ...S.muted, fontSize: 12, marginBottom: 4 } }, '当前配置片段（可粘贴到 profile 的 cordis.patch.yml）：'),
-            h('pre', { style: { margin: 0, padding: 6, borderRadius: 6, background: 'rgba(127,127,127,0.12)', fontSize: 11, overflowX: 'auto' } }, config?.snippet ?? ''),
-          ),
         ) : null,
       )
     }
@@ -968,7 +940,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
 
       children.push(
         h('div', { key: 'hint', style: { marginTop: 10, opacity: 0.6, fontSize: 12 } },
-          '安装/覆盖/改名通过 /atp install 与 /atp apply 执行（可见、可审计）；参数修改走 DSH 官方配置写入（原子、可回滚）。'),
+          '安装/覆盖/改名通过 /atp install 与 /atp apply 执行（可见、可审计）；参数设置只作用于当前工作区，保存后立即生效。'),
       )
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, children)

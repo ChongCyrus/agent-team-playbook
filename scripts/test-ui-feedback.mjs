@@ -251,6 +251,7 @@ function makeEnv(options = {}) {
 const configView = (options = {}) => ({
   ...C.viewModel({}, {}),
   writable: options.writable !== false,
+  ...(options.scope === undefined ? {} : { scope: options.scope }),
   ...(options.values === undefined ? {} : { values: { ...S.defaults(), ...options.values } }),
 })
 
@@ -258,6 +259,7 @@ let loads = 0
 
 /** 每个用例都重新 import 一次 client.js：模块内的 store / 自动弹窗标记要回到初始态。 */
 async function mountApp(env, options = {}) {
+  const sessionCwd = 'cwd' in options ? options.cwd : '/work'
   installGlobals(env)
   await import(`${CLIENT_URL}?case=${++loads}`)
   assert.ok(env.captured !== null, 'client.js 没有调用 __ModuleLoader__.load')
@@ -281,7 +283,7 @@ async function mountApp(env, options = {}) {
 
   const ctx = {
     slots: { inject: (name, cb) => cb(), register: () => () => {} },
-    sessions: { list: { getSnapshot: () => ({ byId: { s1: { cwd: '/work', retainedBy: { mainView: 1 } } } }) } },
+    sessions: { list: { getSnapshot: () => ({ byId: { s1: { cwd: sessionCwd, retainedBy: { mainView: 1 } } } }) } },
     remote: {
       commands: {
         execute: async (sessionId, line) => {
@@ -395,10 +397,11 @@ async function openChipMenu(app) {
 }
 
 async function openConfig(app) {
-  if (findClickable(app, '复制配置片段') !== undefined) return
+  const opened = () => has(app, '保存并生效') || has(app, '无改动') || has(app, '未打开工作区') || has(app, '清除本工作区覆盖')
+  if (opened()) return
   // 注意：首页菜单里也有「参数设置…」入口，这里要点设置区标题，别点菜单项
   await click(app, (label) => label.includes('参数设置') && !label.includes('…'))
-  assert.ok(findClickable(app, '复制配置片段') !== undefined, '点开「参数设置」后没有出现按钮')
+  assert.ok(opened(), `点开「参数设置」后没有出现保存区；当前文字：${text(app).slice(0,400)}`)
 }
 
 // ── 1. 干净工作区：正常路径 ──────────────────────────────────────────
@@ -409,7 +412,8 @@ await t('面板加载出状态与参数区', async () => {
   assert.ok(has(app, '未安装'), `面板没有显示安装状态：${text(app)}`)
   assert.ok(has(app, '参数设置'))
   await openConfig(app)
-  for (const spec of S.PARAM_SPECS) assert.ok(has(app, spec.label), `参数区缺少「${spec.label}」`)
+  for (const spec of S.PARAM_SPECS.filter((item) => item.key !== 'systemOrder')) assert.ok(has(app, spec.label), `参数区缺少「${spec.label}」`)
+  assert.ok(!has(app, 'system 内位置'), 'systemOrder 不应出现在工作区参数里')
 })
 await t('chip：检查冲突…（0 冲突也要有反馈）', async () => {
   const app = await mountApp(makeEnv({ status: { config: configView() } }))
@@ -459,31 +463,51 @@ await t('参数区：无改动时保存按钮点不动（而不是点了没反�
   await openConfig(app)
   assert.ok(has(app, '无改动'), '没改参数时按钮应显示「无改动」')
   assertNotClickable(app, '无改动')
-  assert.ok(findClickable(app, '恢复默认') !== undefined, '可写时「恢复默认」应可点')
+  assertNotClickable(app, '清除本工作区覆盖')
 })
-await t('参数区：恢复默认 → POST 并提示', async () => {
-  const app = await mountApp(makeEnv({ status: { config: configView() } }))
+await t('参数区：没有工作区时不可保存（不出现全局字样）', async () => {
+  const app = await mountApp(makeEnv({ status: { cwd: undefined, config: configView() } }), { cwd: undefined })
   await openConfig(app)
-  const r = await click(app, '恢复默认')
+  assert.ok(has(app, '请在这个对话中打开工作区'), `应提示先打开工作区：${text(app)}`)
+  assert.ok(!has(app, '全局'), '参数区不应出现「全局」字样')
+  assertNotClickable(app, '未打开工作区')
+})
+
+await t('参数区：有覆盖时「清除本工作区覆盖」→ POST 并提示', async () => {
+  const app = await mountApp(makeEnv({ status: { config: configView({ scope: { hasOverride: true } }) } }))
+  await openConfig(app)
+  const r = await click(app, '清除本工作区覆盖')
   const post = app.env.fetchCalls.find((c) => c.method === 'POST')
-  assert.ok(post, '恢复默认没有发 POST')
+  assert.ok(post, '清除覆盖没有发 POST')
   assert.equal(post.url.endsWith('/status/config'), true)
-  assert.deepEqual(JSON.parse(post.body), { reset: true })
-  assert.ok(has(app, '已保存并生效'), `恢复默认要有结果提示：${r.after}`)
+  const body = JSON.parse(post.body)
+  assert.equal(body.reset, true)
+  assert.equal(body.cwd, '/work')
+  assert.equal(body.scope, 'workspace')
+  assert.ok(has(app, '已清除本工作区覆盖') || has(app, '当前已是默认值'), `清除覆盖要有结果提示：${r.after}`)
 })
 await t('参数区：保存失败要说明原因', async () => {
-  const app = await mountApp(makeEnv({ status: { config: configView() }, postResult: { ok: false, error: '配置被占用' } }))
+  const app = await mountApp(makeEnv({ status: { config: configView({ scope: { hasOverride: true } }) }, postResult: { ok: false, error: '写入失败' } }))
   await openConfig(app)
-  const r = await click(app, '恢复默认')
-  assert.ok(has(app, '保存失败') && has(app, '配置被占用'), `保存失败要显示原因：${r.after}`)
+  const r = await click(app, '清除本工作区覆盖')
+  assert.ok(has(app, '保存失败') && has(app, '写入失败'), `保存失败要显示原因：${r.after}`)
 })
-await t('参数区：复制配置片段（原来这里引用了未定义的 copy）', async () => {
+await t('参数区：保存到本工作区（POST patch + 工作区坐标）', async () => {
   const app = await mountApp(makeEnv({ status: { config: configView() } }))
   await openConfig(app)
-  await click(app, '复制配置片段')
-  assert.equal(app.env.clipboard.length, 1, '复制配置片段没有真的写剪贴板')
-  assert.ok(app.env.clipboard[0].includes('dsh-agent-team-playbook'), '复制的内容不是配置片段')
-  assert.ok(has(app, '已复制'))
+  const input = app.react.inputs(app.tree).find((n) => Number(n.props.max) === 100 && Number(n.props.min) === 1)
+  assert.ok(input !== undefined, '找不到间隔输入框')
+  await input.props.onChange({ target: { value: '5' } })
+  await app.settle()
+  await click(app, '保存并生效')
+  const post = app.env.fetchCalls.find((c) => c.method === 'POST')
+  assert.ok(post, '保存没有发 POST')
+  const body = JSON.parse(post.body)
+  assert.equal(body.cwd, '/work')
+  assert.equal(body.scope, 'workspace')
+  assert.equal(body.patch.refreshIntervalTurns, 5)
+  assert.ok(!('systemOrder' in (body.patch ?? {})) || body.patch.systemOrder === S.defaults().systemOrder, '不应把位置参数写进工作区 patch')
+  assert.ok(has(app, '已保存到本工作区'), `保存后要有提示：${text(app)}`)
 })
 await t('首页菜单有「参数设置…」入口，点击打开面板（含安装/参数按钮）', async () => {
   const app = await mountApp(makeEnv({ status: { config: configView() } }))
@@ -491,7 +515,7 @@ await t('首页菜单有「参数设置…」入口，点击打开面板（含�
   assert.ok(has(app, '参数设置…'), `菜单应含参数设置入口：${text(app).slice(0, 200)}`)
   await click(app, '参数设置…')
   assert.ok(has(app, '安装到工作区'), '打开面板后应有安装按钮')
-  assert.ok(has(app, '复制配置片段') || has(app, '参数设置'), '打开面板后应能看到参数设置区')
+  assert.ok(has(app, '参数设置'), '打开面板后应能看到参数设置区')
 })
 
 await t('会话进行中也有常驻入口 DockEntry（首页 chip 消失后仍可打开）', async () => {
@@ -509,7 +533,7 @@ await t('覆盖率：展开后的每个可点元素都单独点过且有反馈',
   await openChipMenu(probe)
   await openConfig(probe)
   const labels = [...new Set(probe.react.clickables(probe.tree).map(probe.react.labelOf))]
-  assert.ok(labels.length >= 9, `可点元素比预期少（${labels.length}），可能是渲染坏了：${labels.join(' / ')}`)
+  assert.ok(labels.length >= 8, `可点元素比预期少（${labels.length}），可能是渲染坏了：${labels.join(' / ')}`)
   // 再逐个单独点一遍：任何一个按钮点了没反应，都会在这里被抓住
   const silent = []
   for (const label of labels) {
@@ -589,12 +613,6 @@ await t('面板：复制失败提示手动复制', async () => {
   const r = await click(app, '复制 /atp install')
   assert.ok(has(app, '剪贴板不可用'), `复制失败要提示：${r.after}`)
 })
-await t('参数区：复制片段失败提示手动复制', async () => {
-  const app = await mountApp(makeEnv({ status: { config: configView() }, clipboardFails: true }))
-  await openConfig(app)
-  const r = await click(app, '复制配置片段')
-  assert.ok(has(app, '剪贴板不可用'), `复制失败要提示：${r.after}`)
-})
 await t('copyText：无 navigator.clipboard 时返回 false（不抛）', async () => {
   const env = makeEnv({})
   installGlobals(env)
@@ -624,15 +642,13 @@ await t('接口失败：点安装给出失败反馈而不是静默', async () =>
   assert.ok(r.changed, '安装失败必须有可见变化')
   assert.ok(has(app, '安装失败'), `要有失败提示：${r.after}`)
 })
-await t('只读主机：保存/恢复默认点不动，复制仍可用', async () => {
-  const app = await mountApp(makeEnv({ status: { config: configView({ writable: false }) } }))
+await t('无工作区主机：保存/清除都点不动（不出现全局与只读字样）', async () => {
+  const app = await mountApp(makeEnv({ status: { config: configView({ writable: false }) } }), { cwd: undefined })
   await openConfig(app)
-  assert.ok(has(app, '只读'), '只读主机应显示「只读」')
-  assertNotClickable(app, '只读')
-  assertNotClickable(app, '恢复默认')
-  await click(app, '复制配置片段')
-  assert.equal(app.env.clipboard.length, 1)
+  assert.ok(!has(app, '全局'), '参数区不应出现「全局」字样')
+  assert.ok(!has(app, '只读'), '参数区不再用只读概念')
+  assertNotClickable(app, '未打开工作区')
+  assertNotClickable(app, '清除本工作区覆盖')
 })
-
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)
 process.exit(fail === 0 ? 0 : 1)

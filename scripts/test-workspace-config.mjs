@@ -97,6 +97,15 @@ function sessionStorageReset() {
   A.resetWorkspaceConfigCache()
 }
 
+await t('systemOrder 不写入工作区覆盖（结构性位置，避免"改了不生效"）', () => {
+  A.resetWorkspaceConfigCache()
+  A.saveWorkspaceConfig(wsA, { systemOrder: 9000, refreshIntervalTurns: 4 })
+  const raw = JSON.parse(readFileSync(process.env.ATP_WORKSPACE_CONFIG, 'utf8'))
+  assert.equal(Object.hasOwn(raw.workspaces[wsA].values, 'systemOrder'), false)
+  const r = A.resolveWorkspaceConfig(wsA, { systemOrder: 100 })
+  assert.equal(r.values.systemOrder, 100, '位置应保持传入的基线值')
+})
+
 await t('条目数有上限（不会无限增长）', () => {
   A.resetWorkspaceConfigCache()
   for (let i = 0; i < 230; i++) {

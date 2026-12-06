@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.46.0
+
+**中文**
+
+- **参数面板改为「只设置当前工作区」**：移除「保存到全局 / 全局（所有工作区）」与全局值对比，面板里只有本工作区一套参数；保存立即生效、不触发插件重载，不同项目互不影响；没设置过的项目自动使用内置默认值
+- **修掉「改了工作区却按全局生效」的唯一真实场景**：`systemOrder`（注入在 system prompt 里的位置）是结构性参数，本来就没法按会话变化。现在它从工作区设置里彻底移除（保存/读取都剔除，固定用基线默认；需要时改 patch 高级配置），面板里不再出现“改了不生效”的项
+- 没有工作区的会话里，参数面板只读并提示先打开工作区；不再有“保存到全局”的隐式行为
+- 补充回归：注入内容量/字节上限、作用范围开关、提醒开关都验证按工作区覆盖生效
+
+**English**
+
+- **The settings panel now only configures the current workspace**: removed "Save globally / global (all workspaces)" and the global-value comparison; saving applies immediately without a plugin reload, and projects do not affect each other. Projects without an override use the built-in defaults
+- **Fixed the only real case of "workspace change not taking effect"**: `systemOrder` (position inside the system prompt) is structural and cannot vary per session. It is now removed from workspace settings entirely (stripped on save and read, using the baseline default; edit the patch for advanced use), so the panel no longer shows a parameter that silently ignores workspace changes
+- In a session without a workspace the panel is read-only and asks you to open a project; the implicit "save globally" path is gone
+- Added regressions proving injection content/byte-cap, scope switches and the reminder toggle all honour workspace overrides
+
 ### 1.45.8
 
 **中文**

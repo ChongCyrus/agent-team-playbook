@@ -312,6 +312,23 @@ await t('按工作区独立：A 工作区覆盖 interval=2，B 用全局 7', asy
   W.resetWorkspaceConfigCache()
 })
 
+await t('按工作区独立：本工作区把提醒关掉，即使基线开启也不提醒', async () => {
+  const cfgFile = path.join(sandbox, 'ws-refresh-off.json')
+  process.env.ATP_WORKSPACE_CONFIG = cfgFile
+  const W = await import(ROOT + '/lib/workspace-config.js')
+  W.resetWorkspaceConfigCache()
+  W.saveWorkspaceConfig(INSTALLED, { refreshEnabled: false, refreshIntervalTurns: 1 })
+  const ctx = makeCtx()
+  await attachRefreshTest(ctx, { refreshEnabled: true, refreshIntervalTurns: 1 })
+  const agent = makeAgent('sess-off', { cwd: INSTALLED })
+  await endTurn(ctx, { id: 'sess-off', cwd: INSTALLED })
+  await step(ctx, agent)
+  assert.equal(agent._injected.length, 0, '本工作区关闭提醒后不应注入提醒')
+  W.clearWorkspaceConfig(INSTALLED)
+  delete process.env.ATP_WORKSPACE_CONFIG
+  W.resetWorkspaceConfigCache()
+})
+
 await t('disposer 卸载全部监听', async () => {
   const ctx = makeCtx()
   const dispose = await attachRefreshTest(ctx, { refreshIntervalTurns: 3 })

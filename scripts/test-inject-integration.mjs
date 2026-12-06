@@ -352,6 +352,45 @@ await t('按工作区独立：全局 off，本工作区覆盖 system → 只对�
   W.resetWorkspaceConfigCache()
 })
 
+await t('按工作区独立：内容量/字节上限覆盖后，注入正文随之变化', async () => {
+  const cfgFile = path.join(sandbox, 'ws-inject2.json')
+  process.env.ATP_WORKSPACE_CONFIG = cfgFile
+  const W = await import(ROOT + '/lib/workspace-config.js')
+  W.resetWorkspaceConfigCache()
+  const ok = W.saveWorkspaceConfig(INSTALLED, { injectMode: 'user', injectContent: 'summary', injectMaxBytes: 2048 })
+  assert.equal(ok.ok, true)
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'off' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected, { cwd: INSTALLED })
+  await preStep(ctx._listeners.get('agent/pre-step'), agent, { turn: 1, step: 1 }, async () => ({ kind: 'enter' }))
+  assert.equal(injected.length, 1)
+  const message = injected[0]?.message
+  const text = (message?.content ?? []).map((part) => part?.text ?? '').join('')
+  assert.ok(text.length > 0 && text.length < 4000, `summary 注入应更短：${text.length}`)
+  W.clearWorkspaceConfig(INSTALLED)
+  delete process.env.ATP_WORKSPACE_CONFIG
+  W.resetWorkspaceConfigCache()
+})
+
+await t('按工作区独立：作用范围开关覆盖后，子代理按本工作区的值被排除', async () => {
+  const cfgFile = path.join(sandbox, 'ws-inject3.json')
+  process.env.ATP_WORKSPACE_CONFIG = cfgFile
+  const W = await import(ROOT + '/lib/workspace-config.js')
+  W.resetWorkspaceConfigCache()
+  W.saveWorkspaceConfig(INSTALLED, { injectMode: 'user', applyToSubagents: false })
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user', applyToSubagents: true }, ROOT + '/playbook')
+  const injected = []
+  // 子代理（header.origin=subagent）→ 本工作区开关为 false，应排除
+  const sub = makeAgent(injected, { cwd: INSTALLED, header: { origin: 'subagent' } })
+  await preStep(ctx._listeners.get('agent/pre-step'), sub, { turn: 1, step: 1 }, async () => ({ kind: 'enter' }))
+  assert.equal(injected.length, 0, '工作区把对子代理关了，子代理不应注入（即使基线是开的）')
+  W.clearWorkspaceConfig(INSTALLED)
+  delete process.env.ATP_WORKSPACE_CONFIG
+  W.resetWorkspaceConfigCache()
+})
+
 // ── 作用范围（用户要求：别干扰没装规程的会话；子代理/队友可关）──────────
 await t('user 模式：没装规程的工作区完全不注入（不破坏用户自己的组织）', async () => {
   const ctx = makeCtx()

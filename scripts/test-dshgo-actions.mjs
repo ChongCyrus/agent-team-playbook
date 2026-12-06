@@ -30,7 +30,7 @@ const t = async (name, fn) => {
 const ENTRY_ID = 'dsh-agent-team-playbook'
 
 /** 造一个够用的 cordis 上下文：工作区在 dir，可选可写配置。 */
-function makeCtx({ dir, writable = false } = {}) {
+function makeCtx({ dir, writable = false, noWorkspace = false } = {}) {
   const panels = new Map()
   const effects = []
   const edits = []
@@ -41,7 +41,7 @@ function makeCtx({ dir, writable = false } = {}) {
     },
     get: (name) => {
       if (name === 'agents') return { get: (id) => (id === 's1' ? { session: 'sess-1' } : undefined) }
-      if (name === 'workingDirectory') return { get: (id) => (id === 'sess-1' ? dir : undefined) }
+      if (name === 'workingDirectory') return { get: (id) => (!noWorkspace && id === 'sess-1' ? dir : undefined) }
       if (name === 'configEditor' && writable) {
         return {
           canWrite: () => true,
@@ -150,23 +150,24 @@ try {
     }
   }
 
-  console.log('\n【3】保存路径（可写主机）')
-  const writable = makeCtx({ dir: path.join(sandbox, 'work'), writable: true })
-  D.attachDshGo(writable.ctx, { playbookDir: ROOT, rawConfig: {} })
-  const settings = () => writable.panels.get('settings')
+  console.log('\n【3】参数保存（只作用于本工作区）')
+  const workspace = makeCtx({ dir: path.join(sandbox, 'work') })
+  D.attachDshGo(workspace.ctx, { playbookDir: ROOT, rawConfig: {} })
+  const settings = () => workspace.panels.get('settings')
+  const workDir = path.join(sandbox, 'work')
 
-  await t('settings.data 推送当前值（真机表单才不会显示 0/空白/「选择」）', () => {
+  await t('settings.data 只推送工作区可配置的 7 项（不含位置/保存目标）', () => {
     const emitted = []
     const def = settings()
     assert.equal(typeof def.data, 'function', 'settings 面板必须有 data（v2 表单按 bind 取 data）')
     const stop = def.data({ sessionId: 's1' }, (value) => emitted.push(value))
     assert.ok(emitted.length > 0, 'data 应至少推送一次')
     const first = emitted[0]
-    for (const key of ['refreshEnabled', 'refreshIntervalTurns', 'injectMode', 'systemOrder', 'injectContent', 'injectMaxBytes', 'applyToSubagents', 'applyToTeam']) {
+    for (const key of ['refreshEnabled', 'refreshIntervalTurns', 'injectMode', 'injectContent', 'injectMaxBytes', 'applyToSubagents', 'applyToTeam']) {
       assert.ok(Object.hasOwn(first, key), `data 缺少 ${key}（对应控件会显示默认/空白）`)
     }
-    // select 的选项是字符串，必须是字符串才能选中
-    assert.equal(typeof first.systemOrder, 'string')
+    assert.equal(Object.hasOwn(first, 'systemOrder'), false, 'systemOrder 不参与工作区设置')
+    assert.equal(Object.hasOwn(first, 'saveTarget'), false, '没有保存目标选项')
     assert.equal(typeof first.injectMode, 'string')
     assert.equal(typeof first.injectContent, 'string')
     assert.equal(typeof first.refreshIntervalTurns, 'number')
@@ -175,14 +176,15 @@ try {
     stop()
   })
 
-  await t('settings.view 在可写主机上没有只读文案', () => {
-    const view = settings().view({ sessionId: 's1' }, { locale: 'zh-CN' })
-    const json = JSON.stringify(view)
-    assert.ok(!json.includes('只读'), '可写主机不应出现只读提示')
+  await t('settings.view 不再出现「全局」或 system 位置控件', () => {
+    for (const locale of ['zh-CN', 'en-US']) {
+      const json = JSON.stringify(settings().view({ sessionId: 's1' }, { locale }))
+      assert.ok(!json.includes('全局'), `中文视图不应出现全局：${json.slice(0, 300)}`)
+      assert.ok(!/global/i.test(json), `英文视图不应出现 global：${json.slice(0, 300)}`)
+      assert.ok(!json.includes('保存到'), '不应有保存目标选择')
+      assert.ok(!json.includes('system 内位置') && !json.includes('Position (system)'), '不应再有 system 位置控件')
+    }
   })
-  // 默认保存到「当前工作区」（写覆盖文件，立即生效、不触发热重载）；显式 saveTarget=global 才写全局
-  const flush = () => new Promise((resolve) => setTimeout(resolve, 30))
-  const workDir = path.join(sandbox, 'work')
 
   await t('save 默认保存到当前工作区（写覆盖、立即生效）', async () => {
     const result = await settings().actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 5 } })
@@ -196,13 +198,12 @@ try {
     const info = W.resolveWorkspaceConfig(workDir, {})
     assert.equal(info.hasOverride, true, '应写入工作区覆盖')
     assert.equal(info.values.refreshIntervalTurns, 5)
-    assert.equal(writable.edits.length, 0, '工作区保存不应走 profile 配置写入')
   })
 
-  await t('save 过滤 App 附带的非参数字段（工作区覆盖只存 8 个参数）', async () => {
+  await t('save 过滤非参数字段，且不允许保存 systemOrder（防止改了不生效）', async () => {
     const result = await settings().actions.save({ sessionId: 's1' }, {
       locale: 'zh-CN',
-      data: { refreshIntervalTurns: 6, _form: { touched: true }, unknownKey: 1 },
+      data: { refreshIntervalTurns: 6, systemOrder: 9000, _form: { touched: true }, unknownKey: 1 },
     })
     assertVisible('settings.save(过滤)', result)
     const info = W.resolveWorkspaceConfig(workDir, {})
@@ -211,6 +212,7 @@ try {
     const stored = raw.workspaces[workDir].values
     assert.equal(Object.hasOwn(stored, '_form'), false)
     assert.equal(Object.hasOwn(stored, 'unknownKey'), false)
+    assert.equal(Object.hasOwn(stored, 'systemOrder'), false, 'systemOrder 不应进入工作区覆盖')
   })
 
   await t('save 兼容 form 的多种数据形态（含真机 event.value.values）', async () => {
@@ -236,47 +238,43 @@ try {
     assert.equal(W.resolveWorkspaceConfig(workDir, {}).values.refreshIntervalTurns, before)
   })
 
-  await t('save 选「全局」时走 configEditor 并后台写入', async () => {
-    const before = writable.edits.length
-    const result = await settings().actions.save({ sessionId: 's1' }, {
-      locale: 'zh-CN',
-      data: { refreshIntervalTurns: 8, saveTarget: 'global' },
-    })
-    assertVisible('settings.save(全局)', result)
-    assert.equal(result.toast, '已保存，正在生效…')
-    assert.equal(result.refresh, true)
-    await flush()
-    assert.equal(writable.edits.length, before + 1)
-    assert.equal(writable.edits[writable.edits.length - 1].next.refreshIntervalTurns, 8)
-  })
-
-  await t('reset：有工作区覆盖时清除覆盖（回到全局值）', async () => {
+  await t('reset：有工作区覆盖时清除覆盖（恢复默认值）', async () => {
     const result = await settings().actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
     assertVisible('settings.reset', result)
-    assert.equal(result.toast, '已清除本工作区覆盖，回到全局值')
+    assert.equal(result.toast, '已清除本工作区覆盖，恢复默认值')
     assert.equal(result.refresh, true)
     assert.equal(W.resolveWorkspaceConfig(workDir, {}).hasOverride, false)
   })
 
-  await t('reset：没有工作区覆盖时清全局默认（后台写）', async () => {
-    const before = writable.edits.length
+  await t('reset：没有覆盖时提示当前已是默认值（不写任何东西）', async () => {
     const result = await settings().actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
-    assertVisible('settings.reset(全局)', result)
-    assert.equal(result.toast, '已恢复默认，正在生效…')
+    assertVisible('settings.reset(默认)', result)
+    assert.equal(result.toast, '当前已是默认值')
     assert.equal(result.refresh, true)
-    await flush()
-    assert.equal(writable.edits.length, before + 1)
+  })
+
+  await t('没有工作区：只读说明、保存/恢复都明确报"没有工作区"（不写全局）', async () => {
+    const plain = makeCtx({ dir: path.join(sandbox, 'nope'), noWorkspace: true })
+    D.attachDshGo(plain.ctx, { playbookDir: ROOT, rawConfig: {} })
+    const def = plain.panels.get('settings')
+    const zh = JSON.stringify(def.view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(!zh.includes('全局'), '没有工作区时也不能出现「全局」字样')
+    assert.ok(zh.includes('请在这个对话里打开一个工作区'), `应提示先打开工作区：${zh.slice(0, 200)}`)
+    const save = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 4 } })
+    assert.equal(save.toast, '没有工作区：请先在这个对话里打开一个项目')
+    const reset = await def.actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
+    assert.equal(reset.toast, '没有工作区：请先在这个对话里打开一个项目')
   })
 
   console.log('\n【4】冲突面板：连点 / 无冲突时的反馈')
   await t('无冲突时点「覆盖」也有提示（不是只 refresh）', async () => {
-    const def = writable.panels.get('conflicts')
+    const def = workspace.panels.get('conflicts')
     const result = await def.actions.overwrite({ sessionId: 's1' }, { locale: 'zh-CN' })
     assertVisible('conflicts.overwrite', result)
     assert.ok(flatten(result)[0].toast.includes('没有待处理'), `无冲突时应说明没有待处理项：${JSON.stringify(result)}`)
   })
   await t('data 回调会 emit 一段可读状态', async () => {
-    const def = writable.panels.get('conflicts')
+    const def = workspace.panels.get('conflicts')
     const emitted = []
     const stop = def.data({ sessionId: 's1' }, (value) => emitted.push(value))
     for (let i = 0; i < 20 && emitted.length === 0; i++) await new Promise((r) => setTimeout(r, 5))
@@ -287,7 +285,7 @@ try {
     stop()
   })
   await t('英文 locale 的 toast 不是中文', async () => {
-    const def = writable.panels.get('playbook')
+    const def = workspace.panels.get('playbook')
     const result = await def.actions.install({ sessionId: 's1' }, { locale: 'en-US' })
     assert.ok(/^[\x20-\x7E]+$/.test(result.toast), `英文 locale 的再提示混进了中文：${result.toast}`)
   })
