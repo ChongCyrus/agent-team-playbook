@@ -30,7 +30,7 @@ const t = async (name, fn) => {
 const ENTRY_ID = 'dsh-agent-team-playbook'
 
 /** 造一个够用的 cordis 上下文：工作区在 dir，可选可写配置。 */
-function makeCtx({ dir, writable = false, noWorkspace = false } = {}) {
+function makeCtx({ dir, writable = false, noWorkspace = false, loaderEntries } = {}) {
   const panels = new Map()
   const effects = []
   const edits = []
@@ -55,6 +55,8 @@ function makeCtx({ dir, writable = false, noWorkspace = false } = {}) {
   }
   if (writable) {
     ctx.loader = { entries: () => [{ options: { id: ENTRY_ID, config: {} } }] }
+  } else if (loaderEntries !== undefined) {
+    ctx.loader = { entries: () => loaderEntries }
   }
   return { ctx, panels, effects, edits }
 }
@@ -265,6 +267,32 @@ try {
     assert.equal(save.toast, '没有工作区：请先在这个对话里打开一个项目')
     const reset = await def.actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
     assert.equal(reset.toast, '没有工作区：请先在这个对话里打开一个项目')
+  })
+
+  await t('system 模式：按真实检测提示原生加载器状态（开启/已禁用/无法确认）', async () => {
+    const { writeFileSync, mkdirSync } = await import('node:fs')
+    const dir = path.join(sandbox, 'native-check')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'AGENTS.md'), '# test\n')
+    W.saveWorkspaceConfig(dir, { injectMode: 'system' })
+    const makePanel = (loaderEntries) => {
+      const c = makeCtx({ dir, loaderEntries })
+      D.attachDshGo(c.ctx, { playbookDir: ROOT, rawConfig: {} })
+      return c.panels.get('settings')
+    }
+    const bad = JSON.stringify(makePanel([{ options: { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions' }, disabled: false, fiber: {} }]).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(bad.includes('检测到原生加载器仍开启'), `应检测到开启：${bad.slice(0, 200)}`)
+    const allDisabled = JSON.stringify(makePanel([{ options: { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions' }, disabled: true, fiber: {} }]).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(allDisabled.includes('无法确认原生加载器状态'), `只看到禁用条目（preset 可能还有一份）时应提示无法确认：${allDisabled.slice(0, 200)}`)
+    const unknown = JSON.stringify(makePanel(undefined).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(unknown.includes('无法确认原生加载器状态'), `loader 不可见时应提示无法确认：${unknown.slice(0, 200)}`)
+    // 运行期证据：确实看到原生注入 → 明确提示会双份
+    const N = await import(ROOT + '/lib/native-status.js')
+    N.noteNativeInstructionsSeen(dir)
+    const seen = JSON.stringify(makePanel([{ options: { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions' }, disabled: true, fiber: {} }]).view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(seen.includes('检测到原生加载器仍开启'), `运行期证据应升级为“会双份”：${seen.slice(0, 200)}`)
+    N.resetNativeSeen()
+    W.clearWorkspaceConfig(dir)
   })
 
   console.log('\n【4】冲突面板：连点 / 无冲突时的反馈')

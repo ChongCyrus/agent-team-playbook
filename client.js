@@ -737,6 +737,32 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
 
       const changed = specs.some((s) => String(draft[s.key]) !== String(config?.values?.[s.key]))
       const systemWarn = draft.injectMode === 'system'
+      const native = config?.native ?? {}
+      const nativeFiles = Array.isArray(native.files) ? native.files : []
+      let nativeHint = null
+      if (systemWarn) {
+        const bad = native.conflict === true
+        const good = native.known === true && native.enabled === false
+        const noFiles = nativeFiles.length === 0
+        const text = bad
+          ? '检测到原生加载器仍开启：本工作区会收到两份 AGENTS.md（user + system）。请在 profile 里给 agent-instructions 加 disabled: true 后重开面板。'
+          : good
+            ? '已检测到原生加载器已禁用，不会双份注入。'
+            : noFiles
+              ? '本工作区没有 AGENTS.md / CLAUDE.md，原生加载器不会注入。'
+              : '无法确认原生加载器状态：请确认它已禁用，否则可能双份注入。'
+        nativeHint = h('div', {
+          key: 'warn',
+          style: {
+            marginTop: 8,
+            padding: 6,
+            borderRadius: 6,
+            background: bad ? 'rgba(200,60,60,.14)' : good ? 'rgba(60,160,90,.14)' : 'rgba(184,134,43,.12)',
+            color: bad ? 'var(--dsw-alias-label-danger, #c0392b)' : good ? 'var(--dsw-alias-label-success, #2e8b57)' : 'var(--dsw-alias-label-warning, #b8862b)',
+            fontSize: 12,
+          },
+        }, text)
+      }
 
       return h('div', { style: { marginTop: 14, borderTop: '1px solid rgba(127,127,127,0.2)', paddingTop: 10 } },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }, onClick: () => setOpen(!open) },
@@ -748,8 +774,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         ),
         open ? h('div', null,
           ...rows,
-          systemWarn ? h('div', { key: 'warn', style: { marginTop: 8, padding: 6, borderRadius: 6, background: 'rgba(184,134,43,.12)', color: 'var(--dsw-alias-label-warning, #b8862b)', fontSize: 12 } },
-            '选 system 时必须在 profile 里把 dsh-agent-instructions 设为 disabled: true，否则会双份注入。') : null,
+          systemWarn ? nativeHint : null,
           h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
             h(LinkButton, {
               primary: true,

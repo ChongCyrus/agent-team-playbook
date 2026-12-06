@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.46.3
+
+**中文**
+
+- **`injectMode: system` 的“原生加载器会双份”提示改为真实检测**：面板不再只写一句固定提醒，而是检查 `agent-instructions` 的实际启用状态（含 preset 内嵌条目），并用运行期证据（pre-step 里确实出现原生注入）兜底；system 模式下显示四种准确提示：检测到仍开启（会双份）/ 已禁用（不会双份）/ 本工作区没有 AGENTS.md / 无法确认
+- 不拦截原生加载器的行为：它负责多层 `AGENTS.md` / `CLAUDE.md` 发现、合并与文件变化刷新；直接拦截会静默丢掉这些内容，风险高于收益。面板负责把真实风险说清楚，禁用动作仍由用户在 profile 里显式完成
+
+**English**
+
+- **The "native loader will duplicate" hint under `injectMode: system` is now based on real detection**: instead of static text, the panel inspects whether `agent-instructions` is actually enabled (including preset-nested entries) and falls back to runtime evidence (a native injection was actually seen in pre-step). In system mode it shows one of four accurate states: still enabled (duplicate) / disabled (no duplicate) / no AGENTS.md in this workspace / cannot confirm
+- The native loader is not intercepted: it owns multi-level `AGENTS.md` / `CLAUDE.md` discovery, merging and file-change refresh; dropping its messages would silently lose that content, which is riskier than the duplicate. The panel states the real risk; disabling stays an explicit user action in the profile
+
 ### 1.46.2
 
 **中文**

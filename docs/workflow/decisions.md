@@ -195,3 +195,16 @@
   非预设值归一到最近预设；两个面板恢复「system 位置」预设下拉。仍保持“面板只设置当前工作区、无全局设置”。
 - **验证**：`test-inject-integration` 新增「覆盖 systemOrder=600 后激活位置从 100 切到 600」；`test-workspace-config`
   覆盖保存/归一生效；`test-dshgo-actions`/`test-ui-feedback` 恢复位置控件断言；全部 265 项通过。
+
+### 2026-12-07 · 原生加载器双份提示改为真实检测（不做拦截）
+
+- **问题**：`injectMode: system` 下若原生 `agent-instructions` 仍开启，工作区 AGENTS.md 会以 user + system 两份进入模型。
+  原先面板只有一句固定文案“记得禁用”，没有检测，用户无法确认当前是否真的安全。
+- **决定**：新增 `lib/native-status.js`：①从 `ctx.loader.entries()` 检查 `agent-instructions` 条目（含可见的 preset 内嵌）
+  是否挂载/禁用；②在 `agent/pre-step` 里记录运行期证据（消息 `source.kind === 'agent-instructions'`），用于覆盖
+  “preset 内嵌条目在 root loader 不可见”的情况；③面板/状态接口输出 `native: {known, enabled, files, conflict}`
+  并显示四种提示（仍开启会双份 / 已禁用 / 本工作区无指令文件 / 无法确认）。
+  保守策略：只看到“已禁用”条目而没有任何运行期证据时，不宣称安全（preset 里可能还有一份），标为“无法确认”。
+- **不拦截**：原生加载器负责多层 AGENTS.md / CLAUDE.md 的发现、合并与文件变化刷新；直接丢弃它的消息会静默丢掉
+  CLAUDE.md、嵌套/本地指令等内容，且与平台实现耦合，风险高于重复注入。因此采用“准确检测 + 明确提示 + 用户显式禁用”。
+- **验证**：dshgo/UI 测试覆盖四种状态与运行期证据升级；全库 270 项 + 191 项回归通过。
