@@ -107,6 +107,13 @@ GITHUB_TOKEN=... npm run sync:desc
 **注入/提醒/作用范围判定都必须用它取生效值**（不要直接读 rawConfig），否则「按工作区独立」会失真；
 工作区保存不走 profile 写入、不触发热重载，保存后立即生效；**面板只有工作区一套设置**（UI 不再提供任何全局写入入口，profile 里的 config 仅作为低层基线/高级 patch 使用）；
 `systemOrder`（注入位置）是结构性参数：system prompt 的 section order 在注册时固定，因此用「按候选位置预注册多个 section」实现按工作区生效（见 `inject-attach.js`：候选 = `SYSTEM_ORDER_PRESETS` + 基线值，只有本会话生效值对应的 section 出正文，空 section 会被过滤）；`workspace-config` 允许保存，非预设值归一到最近预设。**新增/调整预设位置时同步 `config-schema.js` 的 `presets`**，注册列表会自动跟着变。
+
+### system 布局（`AGENTS.playbook.md`）
+
+`injectMode: system` 时，为避免与原生 `dsh-agent-instructions` 注入同一份 `AGENTS.md`：
+`/atp system on` 会把工作区核心改名为 `AGENTS.playbook.md` 并写 `.atp-layout.json`，`/atp system off` 还原；
+切回非 system 模式时 `syncLayoutWithMode` 自动还原。`install.js` / `scan` / `detectInstallation` 都通过
+`layoutCoreFor(cwd)` 识别布局，新增涉及核心路径的代码时不要写死 `AGENTS.md`。
 测试：`npm run test:workspace`。
 **作用范围层**：`lib/scope.js` 决定"要不要对某个会话生效"，两个原则：
 ①只对**装了本规程的工作区**生效（AGENTS.md 有签名或分册存在；判定失败 fail-closed 为"不作用"），

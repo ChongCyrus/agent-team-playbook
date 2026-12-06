@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/** system 模式布局：改名/还原/安装兼容/命令守卫。 */
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const LAYOUT = await import(ROOT + '/lib/layout.js')
+const MOVE = await import(ROOT + '/lib/layout-migrate.js')
+const INSTALL = await import(ROOT + '/lib/install.js')
+const SCOPE = await import(ROOT + '/lib/scope.js')
+const WS = await import(ROOT + '/lib/workspace-config.js')
+const IDX = await import(ROOT + '/lib/index.js')
+
+const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-layout-'))
+process.env.ATP_WORKSPACE_CONFIG = path.join(sandbox, 'ws.json')
+const core = readFileSync(path.join(ROOT, 'playbook/AGENTS.md'), 'utf8')
+const mk = (name, text) => {
+  const dir = path.join(sandbox, name)
+  mkdirSync(dir, { recursive: true })
+  if (text !== undefined) writeFileSync(path.join(dir, 'AGENTS.md'), text)
+  return dir
+}
+
+let n = 0
+const t = async (name, fn) => {
+  try {
+    await fn()
+    n += 1
+    console.log(`  ✓ ${name}`)
+  } catch (error) {
+    console.error(`  ✗ ${name} - ${error.message}`)
+    process.exitCode = 1
+  }
+}
+
+await t('默认未启用布局；layoutCoreFor = AGENTS.md', () => {
+  const dir = mk('plain')
+  assert.equal(LAYOUT.readLayout(dir).active, false)
+  assert.equal(LAYOUT.layoutCoreFor(dir), 'AGENTS.md')
+})
+
+await t('enable：没有 AGENTS.md 时拒绝', () => {
+  const dir = mk('empty')
+  const r = MOVE.enableSystemLayout(dir)
+  assert.equal(r.ok, false)
+  assert.match(r.error, /没有 AGENTS\.md/)
+})
+
+await t('enable：用户自己的 AGENTS.md（无签名）拒绝改名', () => {
+  const dir = mk('mine', '# 我的规则\n')
+  const r = MOVE.enableSystemLayout(dir)
+  assert.equal(r.ok, false)
+  assert.match(r.error, /签名不匹配/)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+})
+
+await t('enable：签名的核心 → 改名 + 标记；detectInstallation 仍认已安装', () => {
+  const dir = mk('ours', core)
+  const r = MOVE.enableSystemLayout(dir)
+  assert.equal(r.ok, true)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
+  assert.equal(LAYOUT.readLayout(dir).active, true)
+  assert.equal(SCOPE.detectInstallation(dir).core, true)
+})
+
+await t('enable 重复执行幂等；目标文件已存在时拒绝', () => {
+  const dir = mk('twice', core)
+  assert.equal(MOVE.enableSystemLayout(dir).ok, true)
+  const again = MOVE.enableSystemLayout(dir)
+  assert.equal(again.ok, true)
+  assert.equal(again.already, true)
+  const dir2 = mk('clash', core)
+  writeFileSync(path.join(dir2, 'AGENTS.playbook.md'), 'x')
+  const r = MOVE.enableSystemLayout(dir2)
+  assert.equal(r.ok, false)
+  assert.match(r.error, /已存在 AGENTS\.playbook\.md/)
+})
+
+await t('disable：还原 AGENTS.md 并删标记；重复执行幂等', () => {
+  const dir = mk('restore', core)
+  MOVE.enableSystemLayout(dir)
+  const r = MOVE.disableSystemLayout(dir)
+  assert.equal(r.ok, true)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), false)
+  assert.equal(LAYOUT.readLayout(dir).active, false)
+  assert.equal(MOVE.disableSystemLayout(dir).already, true)
+})
+
+await t('disable：AGENTS.md 已存在时拒绝覆盖', () => {
+  const dir = mk('keep', core)
+  MOVE.enableSystemLayout(dir)
+  writeFileSync(path.join(dir, 'AGENTS.md'), '# new\n')
+  const r = MOVE.disableSystemLayout(dir)
+  assert.equal(r.ok, false)
+  assert.match(r.error, /已存在/)
+})
+
+await t('syncLayoutWithMode：切到非 system 自动还原；system 时不动', () => {
+  const dir = mk('sync', core)
+  MOVE.enableSystemLayout(dir)
+  assert.equal(MOVE.syncLayoutWithMode(dir, { injectMode: 'system' }).restored, false)
+  assert.equal(LAYOUT.readLayout(dir).active, true)
+  assert.equal(MOVE.syncLayoutWithMode(dir, { injectMode: 'off' }).restored, true)
+  assert.equal(LAYOUT.readLayout(dir).active, false)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+})
+
+await t('安装兼容：布局启用时核心写到 AGENTS.playbook.md，不产生 AGENTS.md', async () => {
+  const dir = mk('install', core)
+  MOVE.enableSystemLayout(dir)
+  const r = await INSTALL.installAtomic({ sourceRoot: path.join(ROOT, 'playbook'), targetDir: dir, onConflict: 'overwrite' })
+  assert.equal(r.ok, true, r.message)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
+  const detected = SCOPE.detectInstallation(dir)
+  assert.equal(detected.core, true)
+  assert.equal(detected.docs, true)
+  const scanned = await INSTALL.scan({ sourceRoot: path.join(ROOT, 'playbook'), targetDir: dir })
+  assert.equal(scanned.conflicts.length, 0, JSON.stringify(scanned.conflicts))
+})
+
+await t('/atp system on：非 system 模式拒绝；system 模式启用；off 还原', async () => {
+  const dir = mk('cmd', core)
+  const session = { id: 's1' }
+  const ctx = { get: (name) => (name === 'workingDirectory' ? { get: () => dir } : undefined) }
+  const invocation = { rawInput: 'system on', agent: { session } }
+  const blocked = IDX._handleCommand(ctx, invocation, {})
+  assert.equal(blocked.kind, 'error')
+  assert.match(blocked.text, /先.*system/)
+  WS.saveWorkspaceConfig(dir, { injectMode: 'system' })
+  const on = IDX._handleCommand(ctx, invocation, {})
+  assert.equal(on.kind, 'success', on.text)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
+  WS.saveWorkspaceConfig(dir, { injectMode: 'off' })
+  const off = IDX._handleCommand(ctx, { rawInput: 'system off', agent: { session } }, {})
+  assert.equal(off.kind, 'success', off.text)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+})
+
+rmSync(sandbox, { recursive: true, force: true })
+console.log(`\n通过 ${n} 项，失败 ${process.exitCode === 1 ? 1 : 0} 项`)

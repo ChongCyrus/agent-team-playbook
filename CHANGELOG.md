@@ -4,6 +4,28 @@
 
 ## 插件包
 
+### 1.47.0
+
+**中文**
+
+- **新增 system 布局：不禁用原生加载器也能避免重复注入**
+  - `injectMode: system` 时执行 `/atp system on`：把工作区 `AGENTS.md` 改名为 `AGENTS.playbook.md`（原生加载器按候选文件名找不到它 → 不再注入本规程核心），并写 `.atp-layout.json` 标记
+  - 本插件的 system 注入读插件包里的核心，不受改名影响；`~/.dsh/AGENTS.md`、`CLAUDE.md`、嵌套/本地指令仍由原生加载器注入（能力不丢）
+  - `/atp system off` 或把注入方式切回非 system 时自动还原 `AGENTS.md`
+  - 安装器、冲突扫描、已安装判定都兼容该布局；改名前后做签名校验，绝不误改用户自己的 `AGENTS.md`
+  - 面板在检测到“原生加载器仍开启”时会提示这个命令，不再只建议禁用整个原生加载器
+- 命令：`/atp system on`（需先把当前工作区注入方式设为 system）、`/atp system off`
+
+**English**
+
+- **New system layout: avoid duplicate injection without disabling the native loader**
+  - With `injectMode: system`, run `/atp system on`: the workspace `AGENTS.md` is renamed to `AGENTS.playbook.md` (the native loader no longer matches the filename, so it stops injecting this core) and a `.atp-layout.json` marker is written
+  - This plugin's system injection reads the packaged core, so renaming does not affect it; `~/.dsh/AGENTS.md`, `CLAUDE.md`, nested/local instructions still come from the native loader (no lost capabilities)
+  - `/atp system off`, or switching the injection mode back to non-system, restores `AGENTS.md` automatically
+  - The installer, conflict scan and installed detection all understand the layout; a signature check prevents touching the user's own `AGENTS.md`
+  - The panel now suggests this command when it detects the native loader still being on
+- Commands: `/atp system on` (requires the workspace mode to be system first) and `/atp system off`
+
 ### 1.46.4
 
 **中文**
