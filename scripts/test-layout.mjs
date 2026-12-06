@@ -100,14 +100,20 @@ await t('disable：AGENTS.md 已存在时拒绝覆盖', () => {
   assert.match(r.error, /已存在/)
 })
 
-await t('syncLayoutWithMode：切到非 system 自动还原；system 时不动', () => {
+await t('syncLayoutWithMode：off→system 自动启用；system→off 自动还原；无关改动不动', () => {
   const dir = mk('sync', core)
-  MOVE.enableSystemLayout(dir)
-  assert.equal(MOVE.syncLayoutWithMode(dir, { injectMode: 'system' }).restored, false)
+  const on = MOVE.syncLayoutWithMode(dir, { injectMode: 'system' }, { injectMode: 'off' })
+  assert.equal(on.enabled, true, JSON.stringify(on))
   assert.equal(LAYOUT.readLayout(dir).active, true)
-  assert.equal(MOVE.syncLayoutWithMode(dir, { injectMode: 'off' }).restored, true)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
+  const same = MOVE.syncLayoutWithMode(dir, { injectMode: 'system' }, { injectMode: 'system' })
+  assert.deepEqual(same, {})
+  assert.equal(LAYOUT.readLayout(dir).active, true)
+  const off = MOVE.syncLayoutWithMode(dir, { injectMode: 'off' }, { injectMode: 'system' })
+  assert.equal(off.restored, true, JSON.stringify(off))
   assert.equal(LAYOUT.readLayout(dir).active, false)
   assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+  assert.deepEqual(MOVE.syncLayoutWithMode(dir, { injectMode: 'off' }, { injectMode: 'off' }), {})
 })
 
 await t('安装兼容：布局启用时核心写到 AGENTS.playbook.md，不产生 AGENTS.md', async () => {

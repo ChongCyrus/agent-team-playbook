@@ -290,6 +290,26 @@ try {
     W.clearWorkspaceConfig(dir)
   })
 
+  await t('保存切到 system：自动启用布局（改名 AGENTS.playbook.md）；切回自动还原', async () => {
+    const { writeFileSync, mkdirSync, existsSync, readFileSync } = await import('node:fs')
+    const dir = path.join(sandbox, 'auto-layout')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'AGENTS.md'), readFileSync(path.join(ROOT, 'playbook/AGENTS.md'), 'utf8'))
+    W.clearWorkspaceConfig(dir)
+    const c = makeCtx({ dir })
+    D.attachDshGo(c.ctx, { playbookDir: ROOT, rawConfig: {} })
+    const def = c.panels.get('settings')
+    const on = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { injectMode: 'system' } })
+    assert.equal(on.toast.includes('已启用 system 布局'), true, on.toast)
+    assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
+    assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
+    const off = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { injectMode: 'off' } })
+    assert.equal(off.toast.includes('已还原 AGENTS.md') || off.toast.includes('已保存'), true, off.toast)
+    assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+    assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), false)
+    W.clearWorkspaceConfig(dir)
+  })
+
   console.log('\n【4】冲突面板：连点 / 无冲突时的反馈')
   await t('无冲突时点「覆盖」也有提示（不是只 refresh）', async () => {
     const def = workspace.panels.get('conflicts')

@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.47.2
+
+**中文**
+
+- **system 布局改为“保存即自动切换”**：在参数面板把注入方式切到 `system` 并保存时，自动把工作区核心改名为 `AGENTS.playbook.md`（原生不再重复注入）；切回 `off`/`user` 或「恢复默认」时自动还原 `AGENTS.md`
+- 保存后的提示会说明「已启用 system 布局 / 已还原 AGENTS.md」；自动切换失败（如工作区没有本规程的 AGENTS.md）**不阻断参数保存**，只提示原因
+- `/atp system on|off` 保留为手动兜底；不需要也不建议禁用原生加载器
+
+**English**
+
+- **System layout now switches automatically on save**: saving `system` in the settings panel renames the workspace core to `AGENTS.playbook.md` (no more duplicate injection from the native loader); switching back to `off`/`user` or "Reset" restores `AGENTS.md` automatically
+- Save feedback now says "system layout enabled / AGENTS.md restored"; if auto-switching fails (e.g. no playbook `AGENTS.md` in the workspace) **the parameter save still succeeds** and only the reason is shown
+- `/atp system on|off` remains a manual fallback; disabling the native loader is neither needed nor recommended
+
 ### 1.47.1
 
 **中文**

@@ -675,7 +675,13 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
           if (!res.ok || data?.ok !== true) {
             setNote(`保存失败：${data?.error ?? `HTTP ${res.status}`}`)
           } else if (payload.reset === true) {
-            setNote(data?.cleared === true ? '已清除本工作区覆盖，恢复默认值' : '当前已是默认值')
+            setNote(data?.layout?.restored === true ? '已清除本工作区覆盖，已还原 AGENTS.md' : data?.cleared === true ? '已清除本工作区覆盖，恢复默认值' : '当前已是默认值')
+            await onSaved?.()
+          } else if (data?.layout?.enabled === true) {
+            setNote('已保存；已启用 system 布局（核心改名 AGENTS.playbook.md，原生不再重复注入）')
+            await onSaved?.()
+          } else if (data?.layout?.error) {
+            setNote(`已保存；system 布局未启用：${data.layout.error}`)
             await onSaved?.()
           } else {
             setNote('已保存到本工作区（仅该项目生效，立即应用）')

@@ -225,3 +225,10 @@
 - **决定**：删除 `lib/native-status.js` 及其接线；面板只依据 `layoutStatus(cwd)`（布局是否启用、`AGENTS.md` 是否存在）
   给三种提示：未启用布局（会重复，跑 `/atp system on`）/ 已启用（不重复）/ 无 AGENTS.md（不注入）。
   不再建议禁用原生加载器（会丢 `~/.dsh/AGENTS.md`、`CLAUDE.md`、嵌套指令与刷新）。
+
+### 2026-12-07 · system 布局改为“保存即自动切换”（1.47.2）
+
+- **背景**：1.47.0 需要手动 `/atp system on` 才改名，但切回非 system 已自动还原——不对称，用户期望保存 system 就自动改名。
+- **决定**：保存工作区参数后按**模式变化**自动切换：非 system→system 自动 `enableSystemLayout`；system→非 system
+  （含恢复默认）自动 `disableSystemLayout`。自动切换失败不阻断参数保存，只把原因放进提示；`/atp system on|off`
+  保留为手动兜底。底层仍做签名校验，绝不改用户自己的 AGENTS.md。
