@@ -745,7 +745,7 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         const good = native.known === true && native.enabled === false
         const noFiles = nativeFiles.length === 0
         const text = bad
-          ? '检测到原生加载器仍开启：本工作区会收到两份 AGENTS.md（user + system）。请在 profile 里给 agent-instructions 加 disabled: true 后重开面板。'
+          ? '检测到原生加载器仍开启：本工作区会收到两份 AGENTS.md（user + system）。禁用它会同时失去原生加载器提供的 ~/.dsh/AGENTS.md（手机运行环境规则）、嵌套/本地 AGENTS.md·CLAUDE.md 及文件变化刷新；不确定时建议改用 off（交回原生加载器），确需 system 位置再彻底禁用 profile 里所有 agent-instructions 条目。'
           : good
             ? '已检测到原生加载器已禁用，不会双份注入。'
             : noFiles

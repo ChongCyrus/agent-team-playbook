@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.46.4
+
+**中文**
+
+- 把「检测到原生加载器仍开启」的提示补全：说明禁用它的真实代价——会同时失去 `~/.dsh/AGENTS.md`（手机运行环境规则）、嵌套/本地 `AGENTS.md`·`CLAUDE.md` 与文件变化刷新；给出更稳的建议：不确定时用 `off` 交回原生加载器，确需 system 位置再彻底禁用 profile 里所有 `agent-instructions` 条目
+- 纯提示文案改动，无功能变化
+
+**English**
+
+- The "native loader is still on" hint now states the real cost of disabling it: you also lose `~/.dsh/AGENTS.md` (phone runtime rules), nested/local `AGENTS.md` and `CLAUDE.md`, and file-change refresh. It now recommends `off` (hand back to the native loader) when unsure, and disabling every `agent-instructions` entry only when system position is genuinely needed
+- Hint wording only; no behaviour change
+
 ### 1.46.3
 
 **中文**
