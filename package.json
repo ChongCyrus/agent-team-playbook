@@ -1,7 +1,7 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.45.7",
-  "description": "A feedback-driven multi-agent collaboration protocol for DSH: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
+  "version": "1.45.8",
+  "description": "A feedback-driven multi-agent collaboration protocol plugin for DSH / DeepSeek Harness: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
   "type": "module",
   "license": "MIT",
   "author": "ChongCyrus",
@@ -39,13 +39,22 @@
     }
   },
   "keywords": [
+    "dsh",
     "dsh-plugin",
     "dsh-bundle",
+    "dsh-command",
+    "deepseek-harness",
     "multi-agent",
+    "multi-agent-collaboration",
+    "agent-workflow",
     "workflow",
+    "feedback-driven",
+    "self-improving-agents",
+    "continuous-improvement",
+    "agent-orchestration",
     "agents-md",
     "playbook",
-    "dsh-command"
+    "cordis-plugin"
   ],
   "engines": {
     "node": ">=20",

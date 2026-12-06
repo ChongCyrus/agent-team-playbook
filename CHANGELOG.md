@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.45.8
+
+**中文**
+
+- 更新仓库与 npm 的标签/简介，让项目更容易被找到：GitHub About 改为「反馈驱动的多智能体协作规程（DSH / DeepSeek Harness 插件）…」，Topics 更新为 20 个（反馈进化 / 持续改进 / 自我改进、多智能体协作、工作流与编排、AI/LLM agents、agents-md / playbook，以及 dsh、dsh-plugin、dsh-bundle、deepseek-harness、cordis-plugin 等社区常用标签）；npm `keywords` 同步
+- 纯元数据改动（无功能变化）
+
+**English**
+
+- Repo and npm metadata refresh for discoverability: GitHub About now reads "A feedback-driven multi-agent collaboration protocol plugin for DSH / DeepSeek Harness…", Topics updated to 20 (feedback-driven / continuous improvement / self-improving agents, multi-agent collaboration, workflows & orchestration, AI/LLM agents, agents-md / playbook, plus dsh, dsh-plugin, dsh-bundle, deepseek-harness, cordis-plugin), and npm `keywords` aligned
+- Metadata only (no behaviour change)
+
 ### 1.45.7
 
 **中文**
