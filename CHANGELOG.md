@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.48.1
+
+**中文**
+
+- 策划阶段要求补全：策划阶段在“按打磨标准设计”之外，明确要求**策划时就过一遍打磨阶段的五个问题**——可行性 / 合理性 / 完整性 / 可维护性 / 优越性（同样由粗到细）。方案在动手前就达到可评审质量，后续评审只做确认与补漏，减少后期才发现结构性缺陷而大幅返工
+- 核心 §8 的策划/评审行同步提示；纯文档改动，无功能变化
+
+**English**
+
+- Planning now explicitly runs the five polish-stage questions up front: feasibility / reasonableness / completeness / maintainability / superiority (also coarse → fine). The plan reaches review quality before work starts, so the later review only confirms and fills gaps, reducing large rework when structural defects surface late
+- Core §8 planning row synced; documentation only, no behaviour change
+
 ### 1.48.0
 
 **中文**

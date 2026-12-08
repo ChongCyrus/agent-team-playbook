@@ -1,4 +1,4 @@
-# AGENTS.md（常驻核心 · v1.70）
+# AGENTS.md（常驻核心 · v1.71）
 
 > **定位**：团队（Lead + 队友）共享的最高工作约定。本文件是**常驻最小集**；展开细则在 `docs/workflow/rules/`，按下文 §8 索引按需查阅。
 > **声明**：本文件（工作区中的 `AGENTS.md`；启用 system 布局时为 `AGENTS.playbook.md`）及其 `docs/workflow/` 下的分册，是插件 `dsh-agent-team-playbook` 的**规程文档**，简称为「**规程文档**」。
@@ -146,7 +146,7 @@ docs/workflow/practices/             # 经验与做法库（按问题类型组�
 |---|---|
 | **调度 / 重新调度**：任务从哪进、覆盖哪些阶段、审计验证多深、记在哪 | `docs/workflow/rules/03-流水线.md` §3.3（唯一入口）+ `02-调度与节奏详解.md`（节奏与优先级） |
 | **跨轮交接 / 中断后续做（断点、父子任务链）** | `docs/workflow/rules/05-任务板.md` §5.2（调用栈与断点）+ §5.1（派生子条目） |
-| 策划、写任务书、评审方案 | `docs/workflow/rules/03-流水线.md`（S0–S2）+ `docs/workflow/rules/04-任务书模板.md` |
+| 策划、写任务书、评审方案（**策划即过 S2 五问**：可行性/合理性/完整性/可维护性/优越性） | `docs/workflow/rules/03-流水线.md`（S0–S2，S1-B 已前置五问）+ `docs/workflow/rules/04-任务书模板.md` |
 | **修复/修 bug 型任务** | 先读 `03-流水线.md`（S0 修复型产出 + **S1 调查**：先找根因再策划） |
 | 建任务板、分配任务 | `docs/workflow/rules/05-任务板.md` |
 | **审计前**（含**审计/走查中发现多个问题怎么处置**） | `docs/workflow/rules/03-流水线.md`（S4 + 审计清单 + **§3.2b 先查清查全再返工**）+ `docs/workflow/rules/08-反模式与速查.md` |
