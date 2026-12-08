@@ -214,7 +214,7 @@
 - **背景**：`injectMode: system` 与原生 `dsh-agent-instructions` 会注入同一份工作区 `AGENTS.md`（user + system）。
   原生无“按文件排除”配置；禁用整个原生加载器会丢 `~/.dsh/AGENTS.md`、嵌套/`CLAUDE.md`、刷新等能力。
 - **方案（用户提出）**：system 模式下把工作区核心改名为 `AGENTS.playbook.md`（原生按候选文件名找不到 → 不再注入这份），
-  本插件注入读插件包核心不受影响；其它指令仍由原生注入。写 `.atp-layout.json` 标记；`/atp system off` 或切回非 system
+  本插件注入读工作区核心（读不到回退插件包），不受影响；其它指令仍由原生注入。写 `.atp-layout.json` 标记；`/atp system off` 或切回非 system
   自动还原；安装器/冲突扫描/已安装判定认布局；签名校验防止误改用户文件。
 - **代价**：其它工具默认找不到 `AGENTS.md`（这是接受该方案的前提）；本轮不自动改名，必须用户显式执行命令。
 
@@ -232,3 +232,13 @@
 - **决定**：保存工作区参数后按**模式变化**自动切换：非 system→system 自动 `enableSystemLayout`；system→非 system
   （含恢复默认）自动 `disableSystemLayout`。自动切换失败不阻断参数保存，只把原因放进提示；`/atp system on|off`
   保留为手动兜底。底层仍做签名校验，绝不改用户自己的 AGENTS.md。
+
+### 2026-12-08 · system 注入读工作区最新核心 + 诊断命令（1.48.0）
+
+- **问题**：system 注入原先读插件包 `playbook/AGENTS.md`，工作区核心被改动（含 layout 改名后的 `AGENTS.playbook.md`）不会反映到上下文；
+  用户质疑“注入的是不是最新 md”。
+- **决定**：`loadInstructionText` 优先读工作区核心（按 `layoutCoreFor`），带签名校验，读不到回退插件包；`textFor` 缓存键加入
+  核心文件的 mtime/size，外部（含 bash）改动在下次装配即可见（assembly 每步都会重新调用 section text）。
+- 同时新增 `/atp config`（工作区/来源/生效参数/布局），并把 workspace-config 的 cwd 归一为 `path.resolve`。
+- 注：非 system 模式下，工作区 `AGENTS.md` 的外部改动是否进入上下文仍取决于原生加载器（touch-driven，见 1.48.0 前的接入说明）；
+  这一条留给用户决策方案（read 触发 / 自动提醒等）。

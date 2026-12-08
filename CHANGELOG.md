@@ -4,6 +4,26 @@
 
 ## 插件包
 
+### 1.48.0
+
+**中文**
+
+- **system 注入改为读“工作区里的最新核心”**：优先 `AGENTS.playbook.md`（system 布局）或 `AGENTS.md`，读不到才回退插件包；按文件 mtime 缓存。这样工作区核心被**任何方式**（编辑器、脚本、bash）改动后，下一次装配就能注入最新内容
+- 新增 `/atp config` 诊断：打印当前工作区、参数来源（覆盖/默认）、生效的 8 个参数与布局状态，专门排查“面板设置了但没生效”（最常见是保存到了别的工作区）
+- 工作区路径归一：保存/读取统一 `path.resolve`，尾斜杠或相对写法不会再被存成另一个键
+- 规程文档顶部新增**声明**：本文件及参考文档是插件 `dsh-agent-team-playbook` 的「规程文档」
+- 核心新增**「省事不是优越」**原则：省时间/减阻力的优先级最低，必须建立在质量、稳定性、完成效果、方案优越性、工作流合理性达标的前提之上；策划阶段就按打磨/审计标准设计
+- 文档：核心 v1.70、变更记录、流水线（策划阶段提前按打磨标准）、README/CONTRIBUTING 同步
+
+**English**
+
+- **System injection now reads the latest workspace core**: prefers `AGENTS.playbook.md` (system layout) or `AGENTS.md`, falling back to the packaged copy; cached by file mtime. After the workspace core is changed by **any** means (editor, script, bash), the next assembly injects the latest content
+- Added `/atp config`: prints the current workspace, parameter source (override/default), the eight effective values and layout state, for diagnosing "saved but not taking effect" (most often saved into a different workspace)
+- Workspace paths are normalized (`path.resolve`) so trailing slashes or relative spellings no longer create a different key
+- The protocol document now declares at the top that it and its sub-documents are the "protocol documents" (规程文档) of the `dsh-agent-team-playbook` plugin
+- New core principle **"convenience is not superiority"**: saving time / reducing friction ranks last and must be built on adequate quality, stability, completion, solution superiority and workflow soundness; planning already designs to polish/audit standards
+- Docs: core v1.70, 09, pipeline (planning designs to polish standards), README/CONTRIBUTING synced
+
 ### 1.47.2
 
 **中文**

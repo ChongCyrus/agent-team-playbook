@@ -6,7 +6,7 @@
 //   · `agent/pre-step` 的 payload 形如 { agent, messages, turn, step, signal }，且真实实现
 //     会先把 inbox.next-step **清空**再进 waterfall —— 所以去重不能靠 inbox，必须用 payload.turn
 import { fileURLToPath } from 'node:url'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -20,7 +20,7 @@ const INSTALLED = path.join(sandbox, 'installed')
 const PLAIN = path.join(sandbox, 'plain')
 mkdirSync(INSTALLED, { recursive: true })
 mkdirSync(PLAIN, { recursive: true })
-writeFileSync(path.join(INSTALLED, 'AGENTS.md'), `${OURS_SIGNATURE} 常驻核心 · vtest）\n`)
+writeFileSync(path.join(INSTALLED, 'AGENTS.md'), readFileSync(ROOT + '/playbook/AGENTS.md', 'utf8'))
 writeFileSync(path.join(PLAIN, 'AGENTS.md'), '# 用户自己的 AGENTS.md\n')
 import assert from 'node:assert'
 
@@ -437,6 +437,33 @@ await t('多 section 注册：off/user 模式下所有位置都不出正文', as
     const nonEmpty = ctx._sections.filter((section) => section.text({ agent }).length > 0)
     assert.equal(nonEmpty.length, 0, `${injectMode} 模式不应有 section 出正文`)
   }
+})
+
+await t('system 注入优先读工作区最新核心（外部改动不必经过 fs 工具也能反映）', async () => {
+  const { writeFileSync, mkdirSync, readFileSync, rmSync } = await import('node:fs')
+  const dir = path.join(sandbox, 'ws-core')
+  mkdirSync(dir, { recursive: true })
+  const coreText = readFileSync(ROOT + '/playbook/AGENTS.md', 'utf8')
+  writeFileSync(path.join(dir, 'AGENTS.playbook.md'), coreText.replace('## 1. 总纲（全文最高原则）', '## 1. 总纲（全文最高原则）\n\nWS_CUSTOM_MARKER\n'))
+  writeFileSync(path.join(dir, '.atp-layout.json'), JSON.stringify({ version: 1, core: 'AGENTS.playbook.md', active: true }))
+  process.env.ATP_WORKSPACE_CONFIG = path.join(sandbox, 'ws-core.json')
+  const W = await import(ROOT + '/lib/workspace-config.js')
+  W.resetWorkspaceConfigCache()
+  const saved = W.saveWorkspaceConfig(dir, { injectMode: 'system', systemOrder: 100 })
+  assert.equal(saved.ok, true, saved.error)
+  const eff = W.resolveWorkspaceConfig(dir, { injectMode: 'off' })
+  assert.equal(eff.values.injectMode, 'system', JSON.stringify(eff))
+  const IJ = await import(ROOT + '/lib/inject.js')
+  const dbg = IJ.workspaceCoreFile(dir)
+  assert.ok(dbg !== undefined, `workspaceCoreFile 应识别：${dir}`)
+  assert.ok(dbg.text.includes('WS_CUSTOM_MARKER'), `工作区核心应含标记：${dbg.file}`)
+  const ctx = makeCtx({ systemPrompt: true })
+  await A.attachInject(ctx, { injectMode: 'off' }, ROOT + '/playbook')
+  const text = activeTextAt(ctx, 100, makeAgent([], { cwd: dir }))
+  assert.ok(text.includes('WS_CUSTOM_MARKER'), `应注入工作区里的最新核心内容（len=${text.length}）`)
+  W.clearWorkspaceConfig(dir)
+  delete process.env.ATP_WORKSPACE_CONFIG
+  W.resetWorkspaceConfigCache()
 })
 
 // ── 作用范围（用户要求：别干扰没装规程的会话；子代理/队友可关）──────────
