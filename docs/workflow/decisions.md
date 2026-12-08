@@ -246,5 +246,5 @@
 ### 2026-12-08 · 指令文件会话外同步（A+B）与发布前实测要求（1.49.0）
 
 - **背景**：原生 `dsh-agent-instructions` 是 touch-driven（其 README/源码确认：无 watcher，外部改动要等下一次成功 fs 读写或会话恢复）；用户要求 A（改完 read 一次）+ B（自动提醒）双保险。
-- **决定**：①核心 §5 加规则：非 fs 方式改完指令文件必须 fs `read` 一次；②新增 `lib/instruction-sync.js`：pre-step 比较工作区/全局指令文件的 mtime/size，`injectMode: off` 且已装规程时，发现变化插入一条很短的 user 消息提醒 read；同一处改动只提醒一次；③`npm run e2e`（隔离 DSH + 模拟模型真实抓包）作为非纯文本改动的发布前门禁，先落两个场景。
+- **决定**：①核心 §5 加规则：非 fs 方式改完指令文件必须 fs `read` 一次；②新增 `lib/instruction-sync.js`：pre-step 比较工作区/全局指令文件的 mtime/size，`injectMode: off` 且已装规程时，发现变化插入一条很短的 user 消息提醒 read；同一处改动只提醒一次；③新增 `npm run e2e`（隔离 DSH + 模拟模型真实抓包）作为可复用的开发验证工具，先落两个场景。
 - **另修**：核心 §6 把硬编码的“每约 7 个回合”改为“按生效的 `refreshIntervalTurns`（默认 7）”——这就是用户看到“重读间隔设置后仍按默认”的根因（提醒本身一直用生效值）。

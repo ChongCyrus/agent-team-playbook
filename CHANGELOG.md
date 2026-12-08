@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.49.1
+
+**中文**
+
+- 回退 1.49.0 的一个越权改动：把“非纯文本改动发布前必须真实实测”误写进了核心规则与贡献指南。那是对当前 agent 的工作要求，不是项目规程内容；核心 §2 已恢复原状，贡献指南只保留 E2E 脚本作为可选开发工具
+- 其余功能（A+B 同步、间隔文案修正、`npm run e2e` 脚本）不变
+
+**English**
+
+- Reverted an over-reach in 1.49.0: a working requirement for the current agent ("real E2E before release for non-text changes") had been written into the core rules and contributing guide. Core §2 is restored; the contributing guide keeps the E2E script only as an optional development tool
+- Other features (A+B sync, interval wording fix, `npm run e2e`) are unchanged
+
 ### 1.49.0
 
 **中文**
@@ -11,7 +23,7 @@
 - **指令文件的“会话外改动”自动同步（B 方案）**：原生加载器是 touch-driven，用 bash/脚本/编辑器改了 `AGENTS.md`、`CLAUDE.md` 等文件后不会自动刷新。插件现在在每步开始前比较这些文件的 mtime/size：发现会话外改动就插一条很短的消息，提醒 agent 用 fs 工具 `read` 一次（读一行即可），读动作会触发原生同步。只在 `injectMode: off` 的已装规程工作区生效，同一处改动只提醒一次
 - 规程文档同步新增规则（A 方案）：用非 fs 方式改完指令文件后必须 `read` 一次；system 模式不需要（本插件每次装配读最新核心）
 - **修复“重读间隔设置后仍像默认 7”**：核心文案原来写死“每约 7 个回合”，现在改为“按当前生效的 `refreshIntervalTurns`（默认 7）”；提醒文案本身一直用生效值
-- **发布前实测成为硬要求**：非纯文本改动发布前必须做一次针对性真实实测；新增可复用 E2E 脚本 `npm run e2e`（隔离 DSH + 模拟模型，抓真实请求），覆盖“注入最新核心”和“bash 改动后同步提醒”
+- 新增可复用 E2E 脚本 `npm run e2e`（隔离 DSH + 模拟模型，抓真实请求），覆盖“注入最新核心”和“bash 改动后同步提醒”，便于发布前做针对性验证
 - 无破坏性变化
 
 **English**
@@ -19,7 +31,7 @@
 - **Automatic sync reminder for out-of-band instruction changes (B)**: the native loader is touch-driven, so editing `AGENTS.md` / `CLAUDE.md` via bash, scripts or an editor does not refresh it. The plugin now compares those files' mtime/size before each step and, on an out-of-band change, injects a very short message asking the agent to `read` one of them once with an fs tool, which triggers the native sync. Only in installed workspaces with `injectMode: off`; one notice per change
 - Added the matching rule (A): after changing instruction files outside fs tools, `read` once; system mode does not need it (this plugin reads the latest core on every assembly)
 - **Fixed "interval still behaves like the default 7"**: the core text hard-coded "about every 7 turns"; it now refers to the effective `refreshIntervalTurns` (default 7). The reminder itself already used the effective value
-- **Real testing before release is now mandatory** for non-text changes; added reusable E2E scripts under `npm run e2e` (isolated DSH + mock model, real request capture) covering "latest core injection" and "sync reminder after a bash change"
+- Added reusable E2E scripts under `npm run e2e` (isolated DSH + mock model, real request capture) covering "latest core injection" and "sync reminder after a bash change"
 - No breaking change
 
 ### 1.48.1
