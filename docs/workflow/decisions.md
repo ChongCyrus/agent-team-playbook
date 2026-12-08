@@ -242,3 +242,9 @@
 - 同时新增 `/atp config`（工作区/来源/生效参数/布局），并把 workspace-config 的 cwd 归一为 `path.resolve`。
 - 注：非 system 模式下，工作区 `AGENTS.md` 的外部改动是否进入上下文仍取决于原生加载器（touch-driven，见 1.48.0 前的接入说明）；
   这一条留给用户决策方案（read 触发 / 自动提醒等）。
+
+### 2026-12-08 · 指令文件会话外同步（A+B）与发布前实测要求（1.49.0）
+
+- **背景**：原生 `dsh-agent-instructions` 是 touch-driven（其 README/源码确认：无 watcher，外部改动要等下一次成功 fs 读写或会话恢复）；用户要求 A（改完 read 一次）+ B（自动提醒）双保险。
+- **决定**：①核心 §5 加规则：非 fs 方式改完指令文件必须 fs `read` 一次；②新增 `lib/instruction-sync.js`：pre-step 比较工作区/全局指令文件的 mtime/size，`injectMode: off` 且已装规程时，发现变化插入一条很短的 user 消息提醒 read；同一处改动只提醒一次；③`npm run e2e`（隔离 DSH + 模拟模型真实抓包）作为非纯文本改动的发布前门禁，先落两个场景。
+- **另修**：核心 §6 把硬编码的“每约 7 个回合”改为“按生效的 `refreshIntervalTurns`（默认 7）”——这就是用户看到“重读间隔设置后仍按默认”的根因（提醒本身一直用生效值）。

@@ -87,7 +87,7 @@ ${C.bold('选项')}
   --dir <路径>        目标目录（默认当前目录）
   --global, -g        装成用户全局指令：复制到 $DSH_HOME/agent-team-playbook/，
                       并在 $DSH_HOME/AGENTS.md 追加一个受管区块（不覆盖原有内容）
-  --inline-core       配合 --global：把核心全文内联进区块（每轮真常驻，约 9.2k 字符 / 3–4k tokens），
+  --inline-core       配合 --global：把核心全文内联进区块（每轮真常驻，约 11.1k 字符 / 3–4k tokens），
                       默认只写指针（约 200 tokens，agent 需先读一次文件）
   --yes, -y           非交互确认（--global 追加区块用）
   --dry-run           只显示计划，不写任何文件

@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.48.1",
+  "version": "1.49.0",
   "description": "A feedback-driven multi-agent collaboration protocol plugin for DSH / DeepSeek Harness: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
   "type": "module",
   "license": "MIT",
@@ -75,14 +75,16 @@
     "check:desc": "node scripts/sync-repo-description.mjs --check",
     "test:refresh": "node scripts/test-refresh.mjs",
     "test:refresh:integ": "node scripts/test-refresh-integration.mjs",
-    "test": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs && node scripts/test-inject.mjs && node scripts/test-inject-integration.mjs && node scripts/test-config.mjs && node scripts/test-config-save.mjs && node scripts/test-config-api.mjs && node scripts/test-install.mjs && node scripts/test-workspace-config.mjs && node scripts/test-layout.mjs && node scripts/test-scope.mjs && node scripts/test-ui-feedback.mjs && node scripts/test-dshgo-actions.mjs",
+    "test": "node scripts/test-refresh.mjs && node scripts/test-refresh-integration.mjs && node scripts/test-inject.mjs && node scripts/test-inject-integration.mjs && node scripts/test-config.mjs && node scripts/test-config-save.mjs && node scripts/test-config-api.mjs && node scripts/test-install.mjs && node scripts/test-workspace-config.mjs && node scripts/test-layout.mjs && node scripts/test-instruction-sync.mjs && node scripts/test-scope.mjs && node scripts/test-ui-feedback.mjs && node scripts/test-dshgo-actions.mjs",
     "test:inject": "node scripts/test-inject.mjs && node scripts/test-inject-integration.mjs",
     "test:config": "node scripts/test-config.mjs && node scripts/test-config-save.mjs && node scripts/test-config-api.mjs",
     "test:ui": "node scripts/test-ui-feedback.mjs && node scripts/test-dshgo-actions.mjs",
     "test:scope": "node scripts/test-scope.mjs",
     "test:install": "node scripts/test-install.mjs",
     "test:workspace": "node scripts/test-workspace-config.mjs",
-    "test:layout": "node scripts/test-layout.mjs"
+    "test:layout": "node scripts/test-layout.mjs",
+    "test:sync": "node scripts/test-instruction-sync.mjs",
+    "e2e": "node scripts/e2e-injection.mjs && node scripts/e2e-instruction-sync.mjs"
   },
   "exports": {
     ".": "./lib/index.js",

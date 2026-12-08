@@ -115,6 +115,16 @@ GITHUB_TOKEN=... npm run sync:desc
 切回非 system 模式时 `syncLayoutWithMode` 自动还原。`install.js` / `scan` / `detectInstallation` 都通过
 `layoutCoreFor(cwd)` 识别布局，新增涉及核心路径的代码时不要写死 `AGENTS.md`。
 测试：`npm run test:workspace`。
+
+### 发布前的真实实测（非纯文本改动必做）
+
+单测/集成测试不能替代真实宿主验证。涉及注入、交互、UI、配置等非纯文本改动时，发布前跑：
+
+```
+npm run e2e
+```
+
+它会在隔离 `DSH_HOME` 里装当前包、起模拟 OpenAI 兼容模型服务、用真实 `dsh headless` 跑一轮，抓**真实模型请求**并断言关键行为（目前覆盖：system 注入读工作区最新核心；bash 改动指令文件后的同步提醒）。新增此类改动时，扩展或新增 `scripts/e2e-*.mjs` 场景，并在本文件登记。
 **作用范围层**：`lib/scope.js` 决定"要不要对某个会话生效"，两个原则：
 ①只对**装了本规程的工作区**生效（AGENTS.md 有签名或分册存在；判定失败 fail-closed 为"不作用"），
 没装规程的项目完全不注入、不提醒；②`applyToSubagents` / `applyToTeam` 两个开关分别控制普通子代理
