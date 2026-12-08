@@ -124,6 +124,10 @@ GITHUB_TOKEN=... npm run sync:desc
 npm run e2e
 ```
 
-它会在隔离 `DSH_HOME` 里装当前包、起模拟 OpenAI 兼容模型服务、用真实 `dsh headless` 跑一轮，抓**真实模型请求**并断言关键行为（目前覆盖：system 注入读工作区最新核心；bash 改动指令文件后的同步提醒）。新增此类场景时，扩展或新增 `scripts/e2e-*.mjs`。
+它会在隔离 `DSH_HOME` 里装当前包，跑三类场景：
+- `e2e-injection`：真实 `dsh headless` + 模拟模型，断言 system 注入读工作区最新核心；
+- `e2e-instruction-sync`：模型用 bash 改 `AGENTS.md` 后，下一轮真实请求出现同步提醒；
+- `e2e-panel`：真实 `dsh web` + 面板 HTTP API，覆盖“保存参数 / 切 system 自动改名 / 恢复默认自动还原 / 状态读取”，并校验面板资源关键文案。
+新增此类场景时，扩展或新增 `scripts/e2e-*.mjs`。
 
 

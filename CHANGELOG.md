@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.49.2
+
+**中文**
+
+- 新增真实 Web 面板 E2E 场景 `scripts/e2e-panel.mjs`（`npm run e2e:panel`）：起隔离 `dsh web`，用前端实际调用的面板 HTTP API 覆盖「读取状态 → 保存参数 → 切 system 自动改名 → 恢复默认自动还原 → 切回 off」，并校验面板资源里的关键按钮文案、确认不含「全局」字样
+- `npm run e2e` 现在包含三个场景：注入最新核心、bash 改动后的同步提醒、面板开关/模式切换/保存还原
+
+**English**
+
+- Added a real Web panel E2E scenario `scripts/e2e-panel.mjs` (`npm run e2e:panel`): boots an isolated `dsh web` and drives the same panel HTTP API the UI calls, covering "read status → save params → switching to system auto-renames → reset auto-restores → back to off", and checks the panel assets for key button labels and the absence of "global" wording
+- `npm run e2e` now includes three scenarios: latest-core injection, sync reminder after a bash change, and panel toggles / mode switching / save & restore
+
 ### 1.49.1
 
 **中文**
