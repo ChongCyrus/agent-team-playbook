@@ -115,7 +115,14 @@ const textOf = (message) => (typeof message.content === 'string' ? message.conte
 const later = captured.filter((request) => (request.messages ?? []).some((m) => m.role === 'tool'))
 if (later.length === 0) fail('没有抓到工具调用之后的模型请求')
 const texts = later.flatMap((request) => (request.messages ?? []).map(textOf)).join('\n')
-if (!texts.includes('检测到指令文件')) fail('工具调用后的请求里没有同步提醒（B 未生效）')
-if (!texts.includes('read')) fail('同步提醒里没有 read 指引')
-console.log(`✓ E2E 通过：bash 改动 AGENTS.md 后，下一轮请求出现同步提醒（请求数 ${captured.length}）`)
+const nativeRefreshed = texts.includes(MARKER) && texts.includes('Updated instructions')
+const pluginReminded = texts.includes('检测到指令文件')
+if (!nativeRefreshed && !pluginReminded) {
+  console.error('stdout:', run.stdout.slice(-2500))
+  console.error('stderr:', run.stderr.slice(-2000))
+  console.error('has marker:', texts.includes(MARKER), 'has Updated:', texts.includes('Updated instructions'), 'has sync:', pluginReminded)
+  fail('工具调用后的请求里既没有原生刷新、也没有 B 提醒（同步机制未生效）')
+}
+if (nativeRefreshed && pluginReminded) fail('原生已刷新却又收到 B 提醒（重复提醒）')
+console.log(`✓ E2E 通过：bash 改动 AGENTS.md 后，${nativeRefreshed ? '原生加载器已刷新（B 正确不重复提醒）' : 'B 提醒生效'}（请求数 ${captured.length}）`)
 cleanup()

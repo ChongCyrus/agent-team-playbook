@@ -4,6 +4,21 @@
 
 ## 插件包
 
+### 1.49.3
+
+**中文**
+
+- **B（同步提醒）加合并与限流，避免短时间大量修改刷屏**：同一轮最多提醒一次；本轮后续改动不再逐条提醒，而是合并到下一轮提醒一次；如果原生加载器本步已经刷新过指令（通常是 fs 工具改的），本插件不再重复提醒
+- 文件变化检测从 mtime+size 改为**内容哈希**：同一毫秒内等长修改也能识别，避免漏报
+- 实测确认：原生加载器在每步开始时也会检测已有指令文件的变化并自行刷新；此时 B 不重复提醒，只在它未刷新时兜底
+- 纯提醒策略调整，不改变 A 规则与 system 模式行为
+
+**English**
+
+- **B (sync reminder) now coalesces and rate-limits to avoid spam during rapid edits**: at most one notice per turn; later changes in the same turn are held and merged into the next turn's single notice; if the native loader already refreshed instructions this step (usually an fs-tool edit), the plugin does not add its own reminder
+- Change detection now uses a **content hash** instead of mtime+size, so same-size edits within the same millisecond are still detected
+- Reminder policy only; the A rule and system-mode behaviour are unchanged
+
 ### 1.49.2
 
 **中文**

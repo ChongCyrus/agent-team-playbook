@@ -29,7 +29,7 @@ const mkAgent = (cwd) => ({
   id: 'a1', session: { id: 's1', header: { cwd } },
   inbox: { nextStep: [], prepend(target, msg) { this.nextStep.unshift(msg) } },
 })
-const preStep = async (fn, agent) => fn({ agent, messages: [], turn: 1, step: 1 }, async () => ({ kind: 'enter', messages: [] }))
+const preStep = async (fn, agent, turn = 1, step = 1) => fn({ agent, messages: [], turn, step }, async () => ({ kind: 'enter', messages: [] }))
 const workspace = (name, extra = '') => {
   const dir = path.join(sandbox, name)
   mkdirSync(dir, { recursive: true })
@@ -63,8 +63,42 @@ await t('off 模式：首次建立基线不提醒；文件改动后提醒一次�
   await preStep(h, agent)
   assert.equal(agent.inbox.nextStep.length, 0, '同一处改动不应重复提醒')
   writeFileSync(path.join(dir, 'AGENTS.md'), '# AGENTS.md（常驻核心 · vtest）\n\nchanged2\n')
-  await preStep(h, agent)
-  assert.equal(agent.inbox.nextStep.length, 1, '再次改动应再提醒')
+  await preStep(h, agent, 2, 1)
+  assert.equal(agent.inbox.nextStep.length, 1, '下一轮再次改动应再提醒')
+})
+
+await t('同一轮内多次改动/多个 step：最多提醒一次（不刷屏）', async () => {
+  const c = mkCtx()
+  await S.attachInstructionSync(c.ctx, {})
+  const h = c.listeners.get('agent/pre-step')
+  const dir = workspace('ws-batch')
+  W.saveWorkspaceConfig(dir, { injectMode: 'off' })
+  const agent = mkAgent(dir)
+  await preStep(h, agent, 2, 1) // 建立基线（第 2 轮）
+  writeFileSync(path.join(dir, 'AGENTS.md'), '# AGENTS.md（常驻核心 · vtest）\n\nbatch1\n')
+  await preStep(h, agent, 2, 2)
+  assert.equal(agent.inbox.nextStep.length, 1, '本轮第一次改动应提醒')
+  agent.inbox.nextStep.length = 0
+  writeFileSync(path.join(dir, 'AGENTS.md'), '# AGENTS.md（常驻核心 · vtest）\n\nbatch2\n')
+  await preStep(h, agent, 2, 3)
+  assert.equal(agent.inbox.nextStep.length, 0, '同一轮后续改动不再提醒')
+  agent.inbox.nextStep.length = 0
+  await preStep(h, agent, 3, 1)
+  assert.equal(agent.inbox.nextStep.length, 1, '下一轮应合并提醒一次')
+})
+
+await t('原生本步已刷新指令（fs 工具改的）：不提醒', async () => {
+  const c = mkCtx()
+  await S.attachInstructionSync(c.ctx, {})
+  const h = c.listeners.get('agent/pre-step')
+  const dir = workspace('ws-native')
+  W.saveWorkspaceConfig(dir, { injectMode: 'off' })
+  const agent = mkAgent(dir)
+  await preStep(h, agent, 1, 1)
+  writeFileSync(path.join(dir, 'AGENTS.md'), '# AGENTS.md（常驻核心 · vtest）\n\nnative\n')
+  const handler = h
+  await handler({ agent, messages: [], turn: 1, step: 2 }, async () => ({ kind: 'enter', messages: [{ source: { kind: 'agent-instructions' }, content: [{ type: 'text', text: 'Updated instructions from: AGENTS.md\n\nnew' }] }] }))
+  assert.equal(agent.inbox.nextStep.length, 0, '原生已刷新时不应重复提醒')
 })
 
 await t('system 模式：不提醒（本插件自己注入最新核心）', async () => {
