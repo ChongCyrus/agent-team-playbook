@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.50.1
+
+**中文**
+
+- 按用户原文修正“中途新增任务不打断当前任务”的表述：改为“除非用户强制立即做，否则：…”，并明确可先派发的是**非阻塞、非依赖**的准备/调查/策划/方案/实现
+- 纯规程文档改动，无插件行为变化
+
+**English**
+
+- Reworded the “mid-conversation tasks do not interrupt current work” rule to the user's exact phrasing: “unless the user insists on immediate action: …”, and clarified that the dispatched preparation/research/planning/solution/implementation must be **non-blocking and non-dependent**
+- Documentation-only change; no plugin behaviour change
+
 ### 1.50.0
 
 **中文**
