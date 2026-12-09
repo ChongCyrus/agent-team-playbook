@@ -121,11 +121,11 @@ npx dsh-agent-team-playbook init --global --inline-core  # user-global: inlined 
 
 | Mode | Effect | Resident cost |
 |---|---|---|
-| `init` (project) | Writes `<project>/AGENTS.md` + `docs/`, injected by DSH every turn | ~11.1k chars/turn |
+| `init` (project) | New installs default to system: writes `<project>/AGENTS.playbook.md` + `docs/` + a layout marker (no duplicate native injection) | ~11.1k chars/turn |
 | `init --global` | Copies to `$DSH_HOME/agent-team-playbook/`, maintains a managed block in `$DSH_HOME/AGENTS.md` (pointer) | ~300 chars/turn |
 | `init --global --inline-core` | Same, but the block inlines the core text | ~11.1k chars/turn |
 
-When a same-name file exists you are asked **item by item** (overwrite / back up with a suffix / rename your file / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. "Rename" keeps your original content and only changes its name, while the playbook still lands at `AGENTS.md` and `docs/`, so DSH keeps auto-injecting it.
+When a same-name file exists you are asked **item by item** (overwrite / back up with a suffix / rename your file / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. "Rename" keeps your original content and only changes its name. New installs default to system (core `AGENTS.playbook.md`); existing workspaces are untouched on upgrade and keep `AGENTS.md`. When switching modes, if the target core filename is occupied the panel first asks you to choose overwrite / back up / rename.
 
 ### Which option to use
 

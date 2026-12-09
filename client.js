@@ -654,6 +654,8 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       const [busy, setBusy] = React.useState(false)
       const [note, setNote] = React.useState('')
       const [open, setOpen] = React.useState(false)
+      const [conflict, setConflict] = React.useState(null)
+      const [conflictName, setConflictName] = React.useState('AGENTS.md.renamed')
 
       React.useEffect(() => { setDraft({ ...(config?.values ?? {}) }) }, [config])
 
@@ -672,12 +674,17 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
             body: JSON.stringify({ ...payload, cwd: scopeCwd, scope: 'workspace' }),
           })
           const data = await res.json().catch(() => ({}))
-          if (!res.ok || data?.ok !== true) {
+          if (res.status === 409 && data?.code === 'layout-conflict') {
+            setConflict({ ...data.conflict, pending: payload })
+            setNote(`核心文件名冲突：${data.conflict?.rel ?? ''} 已存在；请选择处理方式后再保存。`)
+          } else if (!res.ok || data?.ok !== true) {
             setNote(`保存失败：${data?.error ?? `HTTP ${res.status}`}`)
           } else if (payload.reset === true) {
+            setConflict(null)
             setNote(data?.layout?.restored === true ? '已清除本工作区覆盖，已还原 AGENTS.md' : data?.cleared === true ? '已清除本工作区覆盖，恢复默认值' : '当前已是默认值')
             await onSaved?.()
           } else if (data?.layout?.enabled === true) {
+            setConflict(null)
             setNote('已保存；已启用 system 布局（核心改名 AGENTS.playbook.md，原生不再重复注入）')
             await onSaved?.()
           } else if (data?.layout?.error) {
@@ -775,6 +782,19 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
         open ? h('div', null,
           ...rows,
           systemWarn ? nativeHint : null,
+          conflict ? h('div', { key: 'conflict', style: { marginTop: 8, padding: 8, borderRadius: 6, background: 'rgba(200,60,60,.10)', fontSize: 12 } },
+            h('div', null, `核心文件名冲突：${conflict.rel} 已存在。选择处理方式：`),
+            h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
+              h(LinkButton, { onClick: () => void post({ ...conflict.pending, layoutResolution: { action: 'overwrite' } }) }, '覆盖'),
+              h(LinkButton, { onClick: () => void post({ ...conflict.pending, layoutResolution: { action: 'backup' } }) }, '备份'),
+              h('input', {
+                type: 'text', value: conflictName,
+                style: { font: 'inherit', padding: '2px 4px', width: 150 },
+                onChange: (e) => setConflictName(e.target.value),
+              }),
+              h(LinkButton, { onClick: () => void post({ ...conflict.pending, layoutResolution: { action: 'rename', name: conflictName } }) }, '改名'),
+            ),
+          ) : null,
           h('div', { key: 'actions', style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
             h(LinkButton, {
               primary: true,

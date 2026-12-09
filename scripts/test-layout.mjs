@@ -148,5 +148,62 @@ await t('/atp system on：非 system 模式拒绝；system 模式启用；off �
   assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
 })
 
+await t('新装默认：/atp install 写 AGENTS.playbook.md + 标记 + workspace 覆盖 system', async () => {
+  const dir = path.join(sandbox, 'fresh-install')
+  mkdirSync(dir, { recursive: true })
+  const session = { id: 's1' }
+  const ctx = { get: (name) => (name === 'workingDirectory' ? { get: () => dir } : undefined) }
+  const r = await IDX._handleCommand(ctx, { rawInput: 'install', agent: { session } }, {})
+  assert.equal(r.kind, 'success', r.text)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
+  assert.equal(LAYOUT.readLayout(dir).active, true)
+  assert.equal(WS.resolveWorkspaceConfig(dir, {}).values.injectMode, 'system')
+})
+
+await t('显式 off 的工作区：安装仍写 AGENTS.md，不启用布局', async () => {
+  const dir = mk('off-install', core)
+  WS.saveWorkspaceConfig(dir, { injectMode: 'off' })
+  const session = { id: 's1' }
+  const ctx = { get: (name) => (name === 'workingDirectory' ? { get: () => dir } : undefined) }
+  const r = await IDX._handleCommand(ctx, { rawInput: 'install', agent: { session } }, {})
+  assert.equal(r.kind, 'success', r.text)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
+  assert.equal(LAYOUT.readLayout(dir).active, false)
+  assert.equal(WS.resolveWorkspaceConfig(dir, {}).values.injectMode, 'off')
+})
+
+await t('旧布局升级：/atp install 把本规程 AGENTS.md 迁到 AGENTS.playbook.md', async () => {
+  const dir = mk('legacy-install', core)
+  WS.saveWorkspaceConfig(dir, { injectMode: 'system' })
+  const session = { id: 's1' }
+  const ctx = { get: (name) => (name === 'workingDirectory' ? { get: () => dir } : undefined) }
+  const r = await IDX._handleCommand(ctx, { rawInput: 'install', agent: { session } }, {})
+  assert.equal(r.kind, 'success', r.text)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
+  assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
+  assert.equal(LAYOUT.readLayout(dir).active, true)
+})
+
+await t('模式切换冲突：目标存在时 inspect 报冲突；覆盖/备份/改名可解', () => {
+  const dir = mk('switch', core)
+  writeFileSync(path.join(dir, 'AGENTS.playbook.md'), '# 用户自己的文件\n')
+  const plan = MOVE.inspectModeTransition(dir, 'system')
+  assert.equal(plan.ok, false)
+  assert.equal(plan.conflict.rel, 'AGENTS.playbook.md')
+  const renamed = MOVE.resolveLayoutConflict(plan.conflict, { action: 'rename', name: 'mine.md' })
+  assert.equal(renamed.ok, true)
+  assert.equal(existsSync(path.join(dir, 'mine.md')), true)
+  assert.equal(MOVE.applyModeTransition(dir, 'system').ok, true)
+  assert.equal(LAYOUT.readLayout(dir).active, true)
+  writeFileSync(path.join(dir, 'AGENTS.md'), '# 用户自己的 AGENTS\n')
+  const back = MOVE.inspectModeTransition(dir, 'off')
+  assert.equal(back.ok, false)
+  assert.equal(back.conflict.rel, 'AGENTS.md')
+  assert.equal(MOVE.resolveLayoutConflict(back.conflict, { action: 'backup' }).ok, true)
+  assert.equal(MOVE.applyModeTransition(dir, 'off').ok, true)
+  assert.equal(LAYOUT.readLayout(dir).active, false)
+})
+
 rmSync(sandbox, { recursive: true, force: true })
 console.log(`\n通过 ${n} 项，失败 ${process.exitCode === 1 ? 1 : 0} 项`)

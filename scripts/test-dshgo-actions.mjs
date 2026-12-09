@@ -137,7 +137,8 @@ try {
       const used = new Set()
       for (const locale of ['zh-CN', 'en-US']) actionIds(def.view({ sessionId: 's1' }, { locale }), used)
       const declared = Object.keys(def.actions ?? {})
-      const dead = declared.filter((action) => !used.has(action))
+      // 冲突处理 action 只在存在待处理冲突时出现在视图里（动态）
+      const dead = declared.filter((action) => !used.has(action) && !action.startsWith('layout'))
       assert.deepEqual(dead, [], `面板 ${id} 注册了但视图里没用到的 action：${dead.join(', ')}`)
     }
   })

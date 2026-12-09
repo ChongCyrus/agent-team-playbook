@@ -6,7 +6,7 @@
  * 恢复默认（自动还原 AGENTS.md）→ 切回 off；同时校验服务端提供的面板资源包含关键按钮文案、不含“全局”。
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +16,7 @@ const HOME = process.env.HOME ?? ''
 const sandbox = mkdtempSync(path.join(tmpdir(), 'atp-e2e-panel-'))
 const dshHome = path.join(sandbox, 'home')
 const workspace = path.join(sandbox, 'ws')
+const readdirSyncAll = (dir) => { try { return readdirSync(dir) } catch { return [] } }
 const cleanup = () => { if (process.env.ATP_E2E_KEEP === '1') { console.error(`(保留现场：${sandbox})`); return } rmSync(sandbox, { recursive: true, force: true }) }
 const fail = (message) => { console.error(`✗ E2E 失败：${message}`); cleanup(); process.exit(1) }
 
@@ -103,7 +104,28 @@ try {
   const status2 = await readJson(await fetch(api, auth))
   if (status2.config?.values?.injectMode === 'system') fail('恢复默认后 injectMode 仍是 system')
 
-  // 5) 服务端面板资源：关键按钮文案存在、不含“全局”
+  // 5) 模式切换冲突：目标核心名存在 → 409；备份处理后成功切换
+  writeFileSync(path.join(workspace, 'AGENTS.playbook.md'), '# 用户自己的 playbook 文件\n')
+  const conflictResponse = await fetch(`${origin}/api/agent-team-playbook/status/config`, {
+    ...auth,
+    method: 'POST',
+    headers: { ...auth.headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ cwd: workspace, scope: 'workspace', patch: { injectMode: 'system' } }),
+  })
+  const conflictBody = await conflictResponse.json()
+  if (conflictResponse.status !== 409 || conflictBody?.code !== 'layout-conflict') fail(`切换冲突没有返回 409：HTTP ${conflictResponse.status} ${JSON.stringify(conflictBody)}`)
+  if (conflictBody?.conflict?.rel !== 'AGENTS.playbook.md') fail(`冲突文件不对：${JSON.stringify(conflictBody.conflict)}`)
+  const resolved = await readJson(await fetch(`${origin}/api/agent-team-playbook/status/config`, {
+    ...auth,
+    method: 'POST',
+    headers: { ...auth.headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ cwd: workspace, scope: 'workspace', patch: { injectMode: 'system' }, layoutResolution: { action: 'backup' } }),
+  }))
+  if (resolved.values?.injectMode !== 'system') fail('解决冲突后模式没有切到 system')
+  if (!existsSync(path.join(workspace, 'AGENTS.playbook.md'))) fail('冲突处理后缺少布局核心')
+  if (!readdirSyncAll(workspace).some((name) => name.startsWith('AGENTS.playbook.md.bak-'))) fail('备份没有生成 .bak- 文件')
+
+  // 6) 服务端面板资源：关键按钮文案存在、不含“全局”
   const page = await (await fetch(`${origin}/?token=${token}`, auth)).text()
   const rev = page.match(/rev=([a-f0-9]+)/)?.[1]
   const bundleUrl = `/plugins/dsh-agent-team-playbook/client.js${rev === undefined ? '' : `&rev=${rev}`}`

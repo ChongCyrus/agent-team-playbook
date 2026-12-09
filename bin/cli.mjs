@@ -19,10 +19,12 @@ import { createInterface } from 'node:readline/promises'
 import os from 'node:os'
 import { stdin, stdout } from 'node:process'
 import { readFile, writeFile, mkdir, stat, readdir, rm, rmdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { installAtomic, scan, listFiles, CORE_FILE, DOCS_DIR } from '../lib/install.js'
+import { LAYOUT_CORE, coreFileForMode, readLayout, removeLayout, writeLayout } from '../lib/layout.js'
+import { resolveWorkspaceConfig, saveWorkspaceConfig } from '../lib/workspace-config.js'
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -304,13 +306,28 @@ async function main() {
   }
   // 统一成绝对路径：后续安全判定、并发锁、日志都基于同一路径
   opts.dir = path.resolve(opts.dir)
+  // 新装默认 system：核心写 AGENTS.playbook.md + 标记；已有显式设置按其模式
+  const workspaceConfig = resolveWorkspaceConfig(opts.dir, {})
+  const installMode = workspaceConfig.hasOverride ? workspaceConfig.values.injectMode : 'system'
+  const coreRel = coreFileForMode(installMode)
+  if (coreRel === LAYOUT_CORE && !readLayout(opts.dir).active) {
+    const playbookCore = path.join(opts.dir, LAYOUT_CORE)
+    const legacyCore = path.join(opts.dir, CORE_FILE)
+    if (!existsSync(playbookCore) && existsSync(legacyCore)) {
+      try {
+        if (readFileSync(legacyCore, 'utf8').includes('# AGENTS.md（常驻核心')) renameSync(legacyCore, playbookCore)
+      } catch {
+        /* 冲突流程处理 */
+      }
+    }
+  }
   if ((await listFiles(SOURCE_ROOT, DOCS_DIR)).length === 0) {
     console.error(C.red(`✗ 包内缺少分册：${path.join(SOURCE_ROOT, DOCS_DIR)} 为空或不存在`))
     process.exit(1)
   }
 
   // ── 1. 扫描冲突（核心 + 分册是一个不可分单元） ────────────────────
-  const { conflicts } = await scan({ sourceRoot: SOURCE_ROOT, targetDir: opts.dir })
+  const { conflicts } = await scan({ sourceRoot: SOURCE_ROOT, targetDir: opts.dir, coreRel })
   const byUnit = new Map()
   for (const c of conflicts) {
     if (!byUnit.has(c.unit)) byUnit.set(c.unit, { reasons: new Set(), targets: new Set(), count: 0 })
@@ -474,12 +491,18 @@ async function main() {
   const result = await installAtomic({
     sourceRoot: SOURCE_ROOT,
     targetDir: opts.dir,
+    coreRel,
     onConflict,
     relocations,
     backupTargets,
     backupSuffix,
   })
 
+  if (result.ok) {
+    if (coreRel === LAYOUT_CORE) writeLayout(opts.dir)
+    else removeLayout(opts.dir)
+    if (!workspaceConfig.hasOverride) saveWorkspaceConfig(opts.dir, { ...resolveWorkspaceConfig(opts.dir, {}).values, injectMode: installMode })
+  }
   if (!result.ok) {
     if (result.code === 'conflict') {
       console.error(C.red(`\n✗ 失败：${result.message}`))

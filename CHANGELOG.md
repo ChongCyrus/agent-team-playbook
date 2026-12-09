@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.51.0
+
+**中文**
+
+- **新装默认 system（方案 B）**：全新安装写 `AGENTS.playbook.md` + 布局标记，并为该工作区种下 `injectMode=system`；**已有工作区升级保持原样**，不会自动改名或改变注入方式
+- 安装、冲突扫描、已安装判定都同时支持 `AGENTS.md` 与 `AGENTS.playbook.md`；`/atp install` 会把旧布局的本规程 `AGENTS.md` 迁移到布局核心；已显式设为 off 的工作区仍按 AGENTS.md 安装
+- **切换模式先查冲突**：目标核心文件名已被占用时不保存参数，接口返回冲突；Web 与 dsh-go 面板都提供「覆盖 / 备份 / 改名（改用户自己的文件）」三选一，处理后自动重试保存；备份统一加 `.bak-时间`
+- 新装后可用 `/atp config` 查看来源与布局；旧工作区可手动 `/atp system on` 迁移
+
+**English**
+
+- **New installs default to system (plan B)**: fresh installs write `AGENTS.playbook.md` plus the layout marker and seed that workspace with `injectMode=system`; **existing workspaces are untouched on upgrade** (no automatic renames or mode changes)
+- Installer, conflict scan and installed detection support both `AGENTS.md` and `AGENTS.playbook.md`; `/atp install` migrates a legacy playbook `AGENTS.md` to the layout core; workspaces explicitly set to off still install as `AGENTS.md`
+- **Mode switching checks conflicts first**: when the target core filename is occupied, parameters are not saved and the API returns a conflict; both Web and dsh-go panels offer "overwrite / back up / rename (the user's own file)", then retry the save; backups use `.bak-<time>`
+- `/atp config` shows source and layout after installing; legacy workspaces can migrate manually with `/atp system on`
+
 ### 1.50.1
 
 **中文**
