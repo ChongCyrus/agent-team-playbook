@@ -4,6 +4,16 @@
 
 ## 插件包
 
+### 1.51.2
+
+**中文**
+
+- dsh-go 参数面板的摘要改为明确标注「已保存的生效值（修改后需点保存并生效才会更新）」，避免改了下拉框但还没保存时误以为摘要已同步
+
+**English**
+
+- The dsh-go settings summary is now labelled "saved effective values (updated after you press Save)", so changing a control without saving no longer looks like the summary already updated
+
 ### 1.51.1
 
 **中文**

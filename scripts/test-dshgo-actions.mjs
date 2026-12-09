@@ -185,6 +185,7 @@ try {
       assert.ok(!json.includes('全局'), `中文视图不应出现全局：${json.slice(0, 300)}`)
       assert.ok(!/global/i.test(json), `英文视图不应出现 global：${json.slice(0, 300)}`)
       assert.ok(!json.includes('保存到'), '不应有保存目标选择')
+      assert.ok(json.includes('已保存的生效值') || json.includes('Saved effective values'), '摘要应标明是已保存值（保存后更新）')
       assert.ok(json.includes('system 内位置') || json.includes('Position (system)'), '应保留位置控件')
     }
   })
