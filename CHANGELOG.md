@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.51.1
+
+**中文**
+
+- dsh-go 原生面板的模式切换冲突 UI 补上**自定义改名输入**：冲突时显示「覆盖 / 备份」，以及一个可填新文件名的「改名（改用户自己的文件）」表单；提交后处理冲突并自动重试保存
+- 纯面板交互补全，无其他行为变化
+
+**English**
+
+- The dsh-go native panel's mode-switch conflict UI now supports a **custom rename input**: on conflict it shows "overwrite / back up" plus a rename form where you can type the new filename; submitting resolves the conflict and retries the save automatically
+- Panel interaction completion only; no other behaviour change
+
 ### 1.51.0
 
 **中文**
