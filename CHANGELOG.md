@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.50.0
+
+**中文**
+
+- 规程新增规则：**用户中途新增的要求/需求/任务不打断当前工作**。除非用户强制立即做，否则先按规程登记任务并由调度安排顺序与进入时机；合适且有空闲成员时，可先做不阻塞的准备/调查/策划/方案/实现（尤其可并行、可独立完成的），然后继续手头的工作
+- 纯规程文档改动，无插件行为变化
+
+**English**
+
+- New protocol rule: **mid-conversation requirements/tasks do not interrupt the current work**. Unless the user insists on doing it immediately, first register the task and let the scheduler arrange order and entry timing; when suitable and a team member is free, do non-blocking preparation/research/planning/solution/implementation (especially parallelizable, independent parts), then resume the current work
+- Documentation-only change; no plugin behaviour change
+
 ### 1.49.3
 
 **中文**
