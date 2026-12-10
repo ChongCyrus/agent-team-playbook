@@ -208,5 +208,18 @@ await t('模式切换冲突：目标存在时 inspect 报冲突；覆盖/备份/
   assert.equal(LAYOUT.readLayout(dir).active, false)
 })
 
+await t('首行签名容错：版本号/文件名后自定义文字仍识别；改掉（常驻核心）才失效', async () => {
+  const I = await import(ROOT + '/lib/install.js')
+  const ok = [
+    '# AGENTS.md（常驻核心 · v9.99 自定义）\n',
+    '# AGENTS.playbook.md（常驻核心 · v9.99）\n',
+    '# AGENTS.md 自定义说明（常驻核心 · v1.76）\n',
+  ]
+  for (const text of ok) assert.equal(I.hasOurSignature(text), true, text.trim())
+  for (const text of ['# 协作规程（常驻核心 · v1.76）\n', '# AGENTS.md\n', '# 我的规则\n']) {
+    assert.equal(I.hasOurSignature(text), false, text.trim())
+  }
+})
+
 rmSync(sandbox, { recursive: true, force: true })
 console.log(`\n通过 ${n} 项，失败 ${process.exitCode === 1 ? 1 : 0} 项`)

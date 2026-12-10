@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.52.1
+
+**中文**
+
+- **首行签名容错**：用户可修改首行版本号、在文件名后加自定义说明文字；只要首行仍包含「（常驻核心」就会识别为本规程核心，不受影响
+- 如果改掉/删除「（常驻核心」或把标题整个换掉：核心识别失效——安装时会当作用户文件走冲突流程、模式切换无法自动改名、system 注入会回退到插件包核心（不会崩，但你的自定义内容不会按核心注入）
+- 纯识别逻辑加固，无其它行为变化
+
+**English**
+
+- **Tolerant first-line signature**: users may change the version number or add custom text after the filename; as long as the first line still contains "（常驻核心" it is recognised as this playbook's core
+- If "（常驻核心" is removed or the whole title is replaced, core recognition fails: install treats it as a user file (conflict flow), mode switching cannot auto-rename, and system injection falls back to the packaged core (no crash, but your edited content is not injected as the core)
+- Recognition hardening only; no other behaviour change
+
 ### 1.52.0
 
 **中文**
