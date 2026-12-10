@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.52.1",
+  "version": "1.52.2",
   "description": "A feedback-driven multi-agent collaboration protocol plugin for DSH / DeepSeek Harness: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
   "type": "module",
   "license": "MIT",

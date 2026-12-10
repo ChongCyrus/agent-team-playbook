@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.52.2
+
+**中文**
+
+- 核心 §9（维护）补充「首行标题是识别签名」的注意事项：可改版本号、在文件名后加说明文字，但不要删改「（常驻核心」或整体换标题，否则插件无法把该文件识别为本规程核心（安装走冲突流程、模式切换不能自动改名、system 注入回退插件包核心）
+- 纯规程文档改动，无插件行为变化
+
+**English**
+
+- Core §9 (Maintenance) now states that the first-line title is the recognition signature: you may change the version number or add text after the filename, but do not remove/alter "（常驻核心" or replace the whole title — otherwise the plugin no longer recognises the file as this playbook's core (install goes through the conflict flow, mode switching cannot auto-rename, system injection falls back to the packaged core)
+- Documentation-only change; no plugin behaviour change
+
 ### 1.52.1
 
 **中文**
