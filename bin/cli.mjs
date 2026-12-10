@@ -22,7 +22,8 @@ import { readFile, writeFile, mkdir, stat, readdir, rm, rmdir } from 'node:fs/pr
 import { existsSync, readFileSync, renameSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { installAtomic, scan, listFiles, CORE_FILE, DOCS_DIR } from '../lib/install.js'
+import { installAtomic, scan, listFiles, CORE_FILE, DOCS_DIR, hasOurSignature } from '../lib/install.js'
+import { rewriteCoreTitle } from '../lib/layout-migrate.js'
 import { LAYOUT_CORE, coreFileForMode, readLayout, removeLayout, writeLayout } from '../lib/layout.js'
 import { resolveWorkspaceConfig, saveWorkspaceConfig } from '../lib/workspace-config.js'
 
@@ -315,7 +316,7 @@ async function main() {
     const legacyCore = path.join(opts.dir, CORE_FILE)
     if (!existsSync(playbookCore) && existsSync(legacyCore)) {
       try {
-        if (readFileSync(legacyCore, 'utf8').includes('# AGENTS.md（常驻核心')) renameSync(legacyCore, playbookCore)
+        if (hasOurSignature(readFileSync(legacyCore, 'utf8'))) renameSync(legacyCore, playbookCore)
       } catch {
         /* 冲突流程处理 */
       }
@@ -501,6 +502,7 @@ async function main() {
   if (result.ok) {
     if (coreRel === LAYOUT_CORE) writeLayout(opts.dir)
     else removeLayout(opts.dir)
+    rewriteCoreTitle(path.join(opts.dir, coreRel))
     if (!workspaceConfig.hasOverride) saveWorkspaceConfig(opts.dir, { ...resolveWorkspaceConfig(opts.dir, {}).values, injectMode: installMode })
   }
   if (!result.ok) {

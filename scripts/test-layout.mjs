@@ -65,6 +65,7 @@ await t('enable：签名的核心 → 改名 + 标记；detectInstallation 仍�
   assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
   assert.equal(LAYOUT.readLayout(dir).active, true)
   assert.equal(SCOPE.detectInstallation(dir).core, true)
+  assert.match(readFileSync(path.join(dir, 'AGENTS.playbook.md'), 'utf8'), /^# AGENTS\.playbook\.md（常驻核心/)
 })
 
 await t('enable 重复执行幂等；目标文件已存在时拒绝', () => {
@@ -88,6 +89,7 @@ await t('disable：还原 AGENTS.md 并删标记；重复执行幂等', () => {
   assert.equal(existsSync(path.join(dir, 'AGENTS.md')), true)
   assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), false)
   assert.equal(LAYOUT.readLayout(dir).active, false)
+  assert.match(readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), /^# AGENTS\.md（常驻核心/)
   assert.equal(MOVE.disableSystemLayout(dir).already, true)
 })
 
@@ -158,6 +160,7 @@ await t('新装默认：/atp install 写 AGENTS.playbook.md + 标记 + workspace
   assert.equal(existsSync(path.join(dir, 'AGENTS.playbook.md')), true)
   assert.equal(existsSync(path.join(dir, 'AGENTS.md')), false)
   assert.equal(LAYOUT.readLayout(dir).active, true)
+  assert.match(readFileSync(path.join(dir, 'AGENTS.playbook.md'), 'utf8'), /^# AGENTS\.playbook\.md（常驻核心/)
   assert.equal(WS.resolveWorkspaceConfig(dir, {}).values.injectMode, 'system')
 })
 

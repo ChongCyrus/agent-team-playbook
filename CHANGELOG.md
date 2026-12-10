@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.52.0
+
+**中文**
+
+- **核心首行标题跟随实际文件名**：system 布局时首行为 `# AGENTS.playbook.md（常驻核心 · …）`，非 system 时为 `# AGENTS.md（常驻核心 · …）`；安装、切换模式、自动改名/还原时都会同步改写
+- 核心识别签名兼容两种标题：已装旧副本（首行仍是 AGENTS.md）仍能正常识别、迁移、切换
+- 纯文件内容一致性修复，无其它行为变化
+
+**English**
+
+- **The core's first-line title now follows the actual filename**: in system layout it reads `# AGENTS.playbook.md（常驻核心 · …）`; in non-system mode `# AGENTS.md（常驻核心 · …）`. Install, mode switches and automatic rename/restore all rewrite it
+- Signature detection accepts both titles, so previously installed copies (first line still `AGENTS.md`) are still recognised, migrated and switched normally
+- File-content consistency fix only; no other behaviour change
+
 ### 1.51.2
 
 **中文**
