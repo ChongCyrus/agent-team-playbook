@@ -4,7 +4,7 @@
 
 > [![npm version](https://img.shields.io/npm/v/dsh-agent-team-playbook)](https://www.npmjs.com/package/dsh-agent-team-playbook)
 > [![license](https://img.shields.io/npm/l/dsh-agent-team-playbook)](LICENSE)
-> ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-2f6f4f)
+> ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.4.0-2f6f4f)
 
 给「Lead + 多名 AI 队友」用的一整套协作规程。
 
@@ -63,7 +63,7 @@ docs/workflow/practices/      经验与做法库（按问题类型组织）
 6. **对抗遗忘 / 减少返工** —— 每约 7 个**回合**（turn，非工具步数）按当前任务**重读对应分册**（不凭记忆答细节）；审计**先查清查全再集中返工**；排优先级看**依赖 / 有利关系 / 工作量**三维度。
 7. **参数可在面板里调** —— 重读间隔、注入角色/位置/内容量、字节上限，外加「对子代理 / 对团队协作成员」两个作用范围开关，共 8 项，在「协作规程 → 参数设置」（Web 与手机都有）直接改——**面板只设置当前工作区**：保存后立即生效、不同项目互不影响；没设过的项目自动使用内置默认值；「恢复默认」清除本工作区覆盖。位置（`systemOrder`）从预设里选、同样按项目生效。默认值：重读开启 · 每 7 回合 · 注入 off · 位置 100 · 内容 core · 上限 64 KiB · 子代理与队友都生效。**只作用于装了本规程的工作区**（没装的项目完全按你自己的 DSH 组织）。
 8. **规则不能只写不指路** —— 一条规则若触发时**无法顺着已有指引自然走到它**（藏在专题文件、经验库、脚本注释、决策记录里），就**必须**在核心留下引用，否则等于没加。
-9. **注入方式可调** —— DSH 默认把 `AGENTS.md` 注入成一条 user 消息（位置固定）。本插件另提供可选注入层：`injectMode: user | system` 控制**角色**，`systemOrder` 控制**在 system prompt 里的位置**，`injectContent: core | summary` 控制**注入全文还是仅目录**。****默认关闭**（交回 DSH 原生加载器）。如需 system 位置又不想与原生加载器重复：保存 system 时会**自动**把工作区核心改名为 `AGENTS.playbook.md`（原生按文件名找不到就不会注入；本插件注入读工作区核心，读不到才回退插件包），`~/.dsh/AGENTS.md`、`CLAUDE.md` 等其它指令仍由原生加载；切回非 system 模式会自动还原。也可手动执行 `/atp system on|off`。
+9. **注入方式可调** —— DSH 默认把 `AGENTS.md` 注入成一条 user 消息（位置固定）。本插件另提供可选注入层：`injectMode: user | system` 控制**角色**，`systemOrder` 控制**在 system prompt 里的位置**，`injectContent: core | summary` 控制**注入全文还是仅目录**。**默认关闭**（交回 DSH 原生加载器）。如需 system 位置又不想与原生加载器重复：保存 system 时会**自动**把工作区核心改名为 `AGENTS.playbook.md`（原生按文件名找不到就不会注入；本插件注入读工作区核心，读不到才回退插件包），`~/.dsh/AGENTS.md`、`CLAUDE.md` 等其它指令仍由原生加载；切回非 system 模式会自动还原。也可手动执行 `/atp system on|off`。
 
 > **以上都是「默认起点」，不是强制流程**：具体项目可按实际情况调整、裁剪、变通；发现机制本身不合理或可改进，也可以改了它——规则随反馈持续修正（这也是「自反馈进化」的一部分）。
 
@@ -107,7 +107,7 @@ dsh plugin --profile web add dsh-agent-team-playbook
 
 面板接口 `/api/agent-team-playbook/status` 走 DSH 的准入校验（同源 + loopback + 宿主认证），跨站请求一律 403：GET 读状态与参数，POST `/config` 保存**当前工作区**的参数（立即生效；安装/冲突处理仍走 `/atp` 命令，可见可审计）。
 
-遇到同名文件时不会静默覆盖：会列出冲突，让你逐项选 **覆盖 / 备份 / 改名**（改名改的是你自己的文件，规程仍按标准名安装），处理完自动执行。
+遇到同名文件时不会静默覆盖：会列出冲突，让你逐项选 **覆盖 / 备份 / 改名**（改名改的是你自己的文件，规程按实际核心名安装——新装为 `AGENTS.playbook.md`，已装工作区为 `AGENTS.md`），处理完自动执行。
 **dsh-go 手机 App 也自动带着**：同一个包装好后，输入框上方会出现「协作规程」胶囊，点开是原生面板（安装 / 检查冲突 / 逐项处理），不需要再装第二个包。
 
 ### 方式 B：装成"常驻上下文"（会写文件，核心价值）

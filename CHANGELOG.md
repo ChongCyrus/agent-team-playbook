@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.52.3
+
+**中文**
+
+- **适配 DSH 0.3.0（含 0.3.0-rc.1 / 0.3.0-rc.2）**：
+  - `engines.dsh` 从 `>=0.2.2-rc.1 <0.3.0-0` 放宽为 `>=0.2.2-rc.1 <0.4.0-0`，插件不再被 DSH 0.3.0 判定为 `incompatible-version` 而拒绝加载
+  - 修复 DSH 0.3.0（Cordis 4）下 Web 面板接口全部 503 `admission unavailable` 的真实不兼容：调用 `connection.admit()` 需要从注入了 `connection.authentication` 的 scope 取 connection，否则 Cordis 报 `cannot get property "connection.authentication" without inject`
+- 验证：在 DSH 0.3.0-rc.1 与 0.3.0-rc.2 上重跑全部真实 E2E（注入、指令同步、Web 面板 API、技能注入、多轮会话 system→user→off→system）全部通过；浏览器实测 Web 面板入口可打开；查阅 0.3.0-rc.2 的 upgrade guide 仅有 CUA 相关改动，不涉及本插件使用的接口
+- 这是对 DSH 0.3.0 的兼容修复，不改变规程本身
+
+**English**
+
+- **DSH 0.3.0 support (including 0.3.0-rc.1 / 0.3.0-rc.2)**:
+  - `engines.dsh` widened from `>=0.2.2-rc.1 <0.3.0-0` to `>=0.2.2-rc.1 <0.4.0-0`, so DSH 0.3.0 no longer refuses the plugin with `incompatible-version`
+  - Fixes a real DSH 0.3.0 (Cordis 4) incompatibility where the Web panel API returned 503 `admission unavailable`: `connection.admit()` must be called from a scope that injected `connection.authentication`, otherwise Cordis throws `cannot get property "connection.authentication" without inject`
+- Verified: the full real E2E suite (injection, instruction sync, Web panel API, skill injection, and a multi-turn system→user→off→system session) passes on both DSH 0.3.0-rc.1 and 0.3.0-rc.2; the Web panel entry was opened in a real browser; the 0.3.0-rc.2 upgrade guide only adds CUA-related changes, none touching this plugin's surfaces
+- Compatibility fix for DSH 0.3.0; the protocol itself is unchanged
+
 ### 1.52.2
 
 **中文**

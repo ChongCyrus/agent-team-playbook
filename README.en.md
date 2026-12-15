@@ -4,7 +4,7 @@
 
 > [![npm version](https://img.shields.io/npm/v/dsh-agent-team-playbook)](https://www.npmjs.com/package/dsh-agent-team-playbook)
 > [![license](https://img.shields.io/npm/l/dsh-agent-team-playbook)](LICENSE)
-> ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-2f6f4f)
+> ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.4.0-2f6f4f)
 
 A collaboration protocol for a team of one Lead plus several AI teammates.
 
@@ -107,7 +107,7 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 
 The panel endpoint `/api/agent-team-playbook/status` goes through DSH's admission check (same-origin, loopback and host authentication); cross-site requests get 403: GET reads status and parameters, POST `/config` saves the **current workspace's** parameters (applied immediately; install/conflicts still go through `/atp` commands, visible and auditable).
 
-Existing files are never overwritten silently: you get a conflict list and choose **overwrite / back up / rename** per item (rename renames *your* file, keeping its content; the playbook is still installed as `AGENTS.md` + `docs/`), and the run is applied after you finish.
+Existing files are never overwritten silently: you get a conflict list and choose **overwrite / back up / rename** per item (rename renames *your* file, keeping its content; the playbook installs under its actual core name — `AGENTS.playbook.md` on a fresh install, `AGENTS.md` for existing workspaces — plus `docs/`), and the run is applied after you finish.
 **The dsh-go mobile app is covered by the same package**: after installing, a "Playbook" capsule appears above the composer with native panels for install, conflict inspection and item-by-item resolution — no second package needed.
 
 ### Option B: install as resident context (writes files, the real payoff)
