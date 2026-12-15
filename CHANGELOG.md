@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.52.5
+
+**中文**
+
+- 规程文档澄清（核心 v1.80）：
+  - 开头的总方法改为**持续自反馈进化闭环**：「取反馈 → 分类 → 先策划 → 执行 → 固化」贯穿工作过程，列出典型触发时机（工作中发现反馈，尤其强障碍负面反馈；用户主动反馈；值得主动取反馈以优化工作流/安排/质量/效率；每轮结束前）
+  - 明确层级关系：§2 的五条硬底线规则是**不可裁的最低质量条件**，不是 §3 的摘要；§3 是默认的“接事与定安排”机制（可调但不能裁底线）；流水线各阶段是按安排展开的默认流程；细节分散在各细则文档
+  - 新增层级关系记忆图；`01` 补触发时机，`03` 新增 §3.0 读法，§8 索引补入口，`09`/`decisions` 记录
+- 仅文档澄清，无运行时行为变更
+
+**English**
+
+- Clarified the set of rules in core v1.80:
+  - The §2 preamble now describes the continuous self-feedback loop (feedback → classify → plan → execute → codify) with concrete trigger moments (workplace discoveries, especially high-obstacle negative feedback; user-provided feedback; proactive feedback for improving workflow/plan/quality/efficiency; end of each round)
+  - Made the layer relationship explicit: the five §2 rules are non-negotiable quality floors (not a summary of §3); §3 is the default intake/scheduling mechanism (adaptable but cannot cut the floors); the pipeline stages are the default task flow within an arrangement; details live across the volumes
+  - Added a memory diagram, expanded §1.5 triggers, added `03` §3.0 reading guide, and linked it from §8
+- Documentation clarification only; no runtime behavior change
+
 ### 1.52.4
 
 **中文**
