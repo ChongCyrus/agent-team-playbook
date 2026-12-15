@@ -162,6 +162,8 @@ await t('新装默认：/atp install 写 AGENTS.playbook.md + 标记 + workspace
   assert.equal(LAYOUT.readLayout(dir).active, true)
   assert.match(readFileSync(path.join(dir, 'AGENTS.playbook.md'), 'utf8'), /^# AGENTS\.playbook\.md（常驻核心/)
   assert.equal(WS.resolveWorkspaceConfig(dir, {}).values.injectMode, 'system')
+  const scanned = await INSTALL.scan({ sourceRoot: path.join(ROOT, 'playbook'), targetDir: dir })
+  assert.equal(scanned.conflicts.length, 0, `system 安装后自检不应把首行文件名差异当冲突：${JSON.stringify(scanned.conflicts)}`)
 })
 
 await t('显式 off 的工作区：安装仍写 AGENTS.md，不启用布局', async () => {

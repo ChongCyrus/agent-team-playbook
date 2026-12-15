@@ -264,11 +264,24 @@ try {
     const def = plain.panels.get('settings')
     const zh = JSON.stringify(def.view({ sessionId: 's1' }, { locale: 'zh-CN' }))
     assert.ok(!zh.includes('全局'), '没有工作区时也不能出现「全局」字样')
-    assert.ok(zh.includes('请在这个对话里打开一个工作区'), `应提示先打开工作区：${zh.slice(0, 200)}`)
+    assert.ok(zh.includes('当前还没有会话消息'), `应提示先发送消息：${zh.slice(0, 300)}`)
+    assert.ok(zh.includes('新装工作区安装后默认 system'), `应说明新装默认 system：${zh.slice(0, 300)}`)
     const save = await def.actions.save({ sessionId: 's1' }, { locale: 'zh-CN', data: { refreshIntervalTurns: 4 } })
-    assert.equal(save.toast, '没有工作区：请先在这个对话里打开一个项目')
+    assert.equal(save.toast, '还没有会话消息：请先发送一条消息')
     const reset = await def.actions.reset({ sessionId: 's1' }, { locale: 'zh-CN' })
-    assert.equal(reset.toast, '没有工作区：请先在这个对话里打开一个项目')
+    assert.equal(reset.toast, '还没有会话消息：请先发送一条消息')
+  })
+
+  await t('新会话尚无 agent：面板给提示、安装/路径动作不静默丢命令（insert 到输入框）', async () => {
+    const c = makeCtx({ dir: path.join(sandbox, 'work'), noWorkspace: true })
+    D.attachDshGo(c.ctx, { playbookDir: ROOT, rawConfig: {} })
+    const view = JSON.stringify(c.panels.get('playbook').view({ sessionId: 's1' }, { locale: 'zh-CN' }))
+    assert.ok(view.includes('当前对话还没有建立会话'), `应提示先建立会话：${view.slice(0, 300)}`)
+    const install = await c.panels.get('playbook').actions.install({ sessionId: 's1' }, { locale: 'zh-CN' })
+    assert.equal(install.insert, '/atp install', '无会话时应改为 insert，而不是会丢失的 command')
+    assert.ok(install.toast.includes('发送'), 'insert 应有可读提示')
+    const paths = await c.panels.get('playbook').actions.paths({ sessionId: 's1' }, { locale: 'zh-CN' })
+    assert.equal(paths.insert, '/atp paths')
   })
 
   await t('system 模式：按布局状态提示（未启用→重复；已启用→不重复；无 AGENTS.md→不注入）', async () => {

@@ -772,9 +772,9 @@ div:has(> .atp-wrap){ margin-left: 0 !important; }
       }
 
       return h('div', { style: { marginTop: 14, borderTop: '1px solid rgba(127,127,127,0.2)', paddingTop: 10 } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }, onClick: () => setOpen(!open) },
-          h('span', { style: { fontWeight: 600 } }, `${open ? '▾' : '▸'} 参数设置`),
-          h('span', { style: { ...S.muted, fontSize: 12 } },
+        h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 8, cursor: 'pointer' }, onClick: () => setOpen(!open) },
+          h('span', { style: { fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 } }, `${open ? '▾' : '▸'} 参数设置`),
+          h('span', { style: { ...S.muted, fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' } },
             editable
               ? `仅对本工作区生效：${scopeCwd}${hasOverride ? '（已保存自定义值）' : '（使用默认值）'}`
               : '请在这个对话中打开工作区后再设置参数'),

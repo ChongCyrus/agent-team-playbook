@@ -116,6 +116,32 @@ await t('旧数据/手改的非预设 systemOrder 读取时归一到最近预设
   assert.equal(got, 100, '250 最近的是 100')
 })
 
+await t('默认 system：未装规程的工作区回退到新默认', () => {
+  A.resetWorkspaceConfigCache()
+  const dir = path.join(sandbox, 'fresh-default')
+  mkdirSync(dir, { recursive: true })
+  const r = A.resolveWorkspaceConfig(dir, {})
+  assert.equal(r.values.injectMode, 'system')
+  assert.equal(r.hasOverride, false)
+})
+
+await t('旧已装工作区：首次读取惰性锁定 off（只锁 injectMode）；恢复默认后按新默认 system 且不再重锁', () => {
+  A.resetWorkspaceConfigCache()
+  const dir = path.join(sandbox, 'legacy-installed')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(path.join(dir, 'AGENTS.md'), '# AGENTS.md（常驻核心 · vtest）\n')
+  const first = A.resolveWorkspaceConfig(dir, {})
+  assert.equal(first.values.injectMode, 'off')
+  assert.equal(first.hasOverride, true)
+  const raw = JSON.parse(readFileSync(process.env.ATP_WORKSPACE_CONFIG, 'utf8'))
+  assert.deepEqual(raw.workspaces[dir].values, { injectMode: 'off' }, '迁移只锁 injectMode，不锁其它参数')
+  assert.ok(Array.isArray(raw.legacyOff) && raw.legacyOff.includes(dir), '应记录 legacyOff 迁移标记')
+  assert.equal(A.clearWorkspaceConfig(dir), true)
+  const afterReset = A.resolveWorkspaceConfig(dir, {})
+  assert.equal(afterReset.hasOverride, false)
+  assert.equal(afterReset.values.injectMode, 'system', '恢复默认后使用新默认 system，不能重新锁回 off')
+})
+
 await t('条目数有上限（不会无限增长）', () => {
   A.resetWorkspaceConfigCache()
   for (let i = 0; i < 230; i++) {

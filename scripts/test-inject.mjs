@@ -8,10 +8,10 @@ let pass = 0, fail = 0
 const t = (name, fn) => { try { fn(); console.log('  ✓', name); pass++ } catch (e) { console.log('  ✗', name, '-', e.message); fail++ } }
 
 // ── 配置 ─────────────────────────────────────────────────────────────
-t('默认 off（不打断内置加载器）', () => assert.equal(I.normalizeInjectConfig({}).mode, 'off'))
+t('默认 system（新装/未设置工作区）', () => assert.equal(I.normalizeInjectConfig({}).mode, 'system'))
 t('可选 system', () => assert.equal(I.normalizeInjectConfig({ injectMode: 'system' }).mode, 'system'))
 t('可选 user', () => assert.equal(I.normalizeInjectConfig({ injectMode: 'user' }).mode, 'user'))
-t('非法 mode 回落 off', () => assert.equal(I.normalizeInjectConfig({ injectMode: 'bogus' }).mode, 'off'))
+t('非法 mode 回落 system', () => assert.equal(I.normalizeInjectConfig({ injectMode: 'bogus' }).mode, 'system'))
 t('默认 order=100（persona 之后、策略之前）', () => assert.equal(I.normalizeInjectConfig({}).order, 100))
 t('order 可自定义（前置）', () => assert.equal(I.normalizeInjectConfig({ systemOrder: -500 }).order, -500))
 t('order 可自定义（后置）', () => assert.equal(I.normalizeInjectConfig({ systemOrder: 9000 }).order, 9000))

@@ -12,7 +12,7 @@ const t = (name, fn) => { try { fn(); console.log('  ✓', name); pass++ } catch
 t('8 个参数（含作用范围两个开关）', () => assert.equal(S.PARAM_SPECS.length, 8))
 t('refreshEnabled 默认 true', () => assert.equal(S.defaults().refreshEnabled, true))
 t('refreshIntervalTurns 默认 7', () => assert.equal(S.defaults().refreshIntervalTurns, 7))
-t('injectMode 默认 off（不干扰原生加载器）', () => assert.equal(S.defaults().injectMode, 'off'))
+t('injectMode 默认 system（新装/未设置工作区）', () => assert.equal(S.defaults().injectMode, 'system'))
 t('systemOrder 默认 100', () => assert.equal(S.defaults().systemOrder, 100))
 t('injectContent 默认 core', () => assert.equal(S.defaults().injectContent, 'core'))
 t('injectMaxBytes 默认 65536', () => assert.equal(S.defaults().injectMaxBytes, 65536))
@@ -56,16 +56,16 @@ t('YAML 片段只含偏离项', () => {
   assert.ok(y.includes('refreshIntervalTurns: 3'))
   assert.ok(!y.includes('injectMode'), '不该出现未改动的项')
 })
-t('YAML 片段：字符串加引号', () => assert.ok(C.toYamlSnippet({ ...S.defaults(), injectMode: 'system' }).includes("injectMode: 'system'")))
+t('YAML 片段：字符串加引号', () => assert.ok(C.toYamlSnippet({ ...S.defaults(), injectMode: 'user' }).includes("injectMode: 'user'")))
 t('YAML 片段：全默认时标注', () => assert.ok(C.toYamlSnippet(S.defaults()).includes('全部为默认值')))
 
 // ── 警告 ─────────────────────────────────────────────────────────────
-t('system 模式给出禁原生加载器警告', () => {
+t('system 模式提示布局迁移（不再要求禁用原生加载器）', () => {
   const w = S.warningsFor({ ...S.defaults(), injectMode: 'system' })
   assert.equal(w.length, 1)
-  assert.ok(w[0].includes('dsh-agent-instructions'))
+  assert.ok(w[0].includes('AGENTS.playbook.md'))
 })
-t('默认模式无警告', () => assert.deepEqual(S.warningsFor(S.defaults()), []))
+t('非 system 模式无警告', () => assert.deepEqual(S.warningsFor({ ...S.defaults(), injectMode: 'off' }), []))
 
 // ── 写能力判定（无 ctx / 无服务时应只读）─────────────────────────────
 t('无 ctx → 不可写', () => assert.equal(C.writeCapability(undefined).writable, false))

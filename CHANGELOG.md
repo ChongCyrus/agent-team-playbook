@@ -4,6 +4,36 @@
 
 ## 插件包
 
+### 1.52.4
+
+**中文**
+
+- 修复 dsh-go 原生面板在**新会话尚未发送第一条消息**时的行为：
+  - 此时还没有 agent/会话工作区，安装动作返回的 `/atp install` 命令会被丢弃，安装实际上没有发生；新装默认 `system` 也就没有种下
+  - 现在没有工作区时，安装 / 覆盖安装 / 读取核心 / 文档路径会改成把对应 `/atp` 命令**放进输入框**并提示发送，不再静默失败
+  - 参数面板在没有工作区时明确提示「当前还没有会话消息…新装工作区安装后默认 system」，不再让人误以为当前工作区默认就是 off
+  - `workingDirOf` 增加从 live session header 的 `cwd` 兜底解析
+- `/atp paths` 明确区分「插件包内置只读源」与「当前工作区」，并显示工作区是否检测到安装，避免把插件包路径误认为安装位置
+- **默认注入方式统一为 system**：新装/未设置过的工作区默认 system；旧版已装但从未保存过参数的工作区首次读取时惰性锁定 `injectMode=off`（只锁这个参数，保留旧行为；恢复默认后按新默认 system），未装规程的工作区不受影响
+- 修复 system 布局刚安装后将核心首行文件名差异（`AGENTS.md` ↔ `AGENTS.playbook.md`）误报为「同名冲突」
+- Web 参数设置标题不再换行
+- Web 版不受影响（指工作区解析）：Web 在前端已有选中的工作区，第一条消息之前也能正确确定工作区
+- 测试：新增 dsh-go 无会话回归与默认迁移用例；全套单测通过
+
+**English**
+
+- Fixes the dsh-go native panels before the first message in a new conversation:
+  - With no agent/session workspace yet, the install action returned `/atp install` which was dropped, so the install did not happen (and the new-install `system` default was never seeded)
+  - Without a workspace, Install / Overwrite / Core / Paths now insert the corresponding `/atp` command into the input with a prompt instead of failing silently
+  - The settings panel now clearly says there is no conversation yet and that newly installed workspaces default to system, instead of showing built-in defaults without context
+  - `workingDirOf` falls back to a live session header `cwd` when available
+- `/atp paths` now separates the read-only plugin package source from the current workspace and reports whether the workspace has an installation
+- **Default injection mode is now system**: new and never-configured workspaces default to system; legacy installed workspaces without any saved override are lazily pinned to `injectMode=off` on first read (only that key; their old behavior is preserved; reset then uses the new default system); workspaces without the playbook are unaffected
+- Fixes the false same-name conflict after a system-layout install caused only by the core title filename difference (`AGENTS.md` ↔ `AGENTS.playbook.md`)
+- The Web settings heading no longer wraps
+- Web workspace resolution is unaffected: the Web client already has a selected workspace before the first message
+- Tests: new dsh-go no-session regression and default-migration tests; full unit suite passes
+
 ### 1.52.3
 
 **中文**

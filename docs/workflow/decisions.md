@@ -248,3 +248,10 @@
 - **背景**：原生 `dsh-agent-instructions` 是 touch-driven（其 README/源码确认：无 watcher，外部改动要等下一次成功 fs 读写或会话恢复）；用户要求 A（改完 read 一次）+ B（自动提醒）双保险。
 - **决定**：①核心 §5 加规则：非 fs 方式改完指令文件必须 fs `read` 一次；②新增 `lib/instruction-sync.js`：pre-step 比较工作区/全局指令文件的 mtime/size，`injectMode: off` 且已装规程时，发现变化插入一条很短的 user 消息提醒 read；同一处改动只提醒一次；③新增 `npm run e2e`（隔离 DSH + 模拟模型真实抓包）作为可复用的开发验证工具，先落两个场景。
 - **另修**：核心 §6 把硬编码的“每约 7 个回合”改为“按生效的 `refreshIntervalTurns`（默认 7）”——这就是用户看到“重读间隔设置后仍按默认”的根因（提醒本身一直用生效值）。
+
+### 2026-12-15 · 默认注入方式统一为 system（旧已装工作区惰性锁定 off）（1.52.4）
+
+- **背景**：新装工作区默认 system，但面板仍显示“默认 off”，用户希望未装规程的旧工作区也按 system 默认，措辞统一；同时直接改默认会影响已装旧工作区（无覆盖值）导致重复注入。
+- **决定**：①`injectMode` 内置默认改为 `system`；②`resolveWorkspaceConfig` 对“已装规程 + 布局未激活 + 无覆盖 + 未显式传 injectMode”的旧工作区，首次读取时惰性写入只含 `{injectMode:'off'}` 的覆盖并记录 `legacyOff`（之后恢复默认得到 system，不再重新锁定）；③未装规程的工作区默认 system 但不注入（scope 仍只作用于已装工作区）。
+- **另修**：system 布局安装后 `inspectConflict` 把核心首行文件名差异误判为冲突（比对时归一 AGENTS.md/AGENTS.playbook.md）；Web 参数设置标题换行；dsh-go 新会话首条消息前无工作区时安装/路径动作改为 insert 命令；`/atp paths` 区分只读源与当前工作区。
+
