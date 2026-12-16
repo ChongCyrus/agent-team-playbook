@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.52.6
+
+**中文**
+
+- 规程文档更新（核心 v1.81）：新增「需求对齐（先确认再实施）」硬底线——用户需求中任何不清楚、不确定、有歧义的地方，或原始需求未涵盖、实施 / 设计过程中遇到的宏观机制层面需要决策的地方，以及推荐、值得或有必要补充 / 完善 / 改进的地方，都要先主动询问用户再决策，不擅自作主；先完整阐述自己的理解（含拟补充 / 拟决策 / 对需求的完整理解 的内容）并逐项询问确认，确认无误后再实施
+- 相关表述与编号同步：核心 §2 硬底线由五条变为六条，层级关系说明、`01`、`03` 目标与验收环节、`07`、`08`、`09`、`decisions` 同步
+- 仅规程文档更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.81): added the requirement-alignment floor — unclear/uncertain/ambiguous user needs, macro-mechanism decisions not covered by the original request, and recommended/valuable/necessary additions or improvements must be raised with the user first; explain your full understanding (including proposed additions/decisions) and confirm item by item before implementing
+- Related wording and numbering synchronized: the core §2 floors changed from five to six, with the layer explanation, `01`, `03` target/acceptance section, `07`, `08`, `09`, and `decisions` aligned
+- Documentation update only; no runtime behavior change
+
 ### 1.52.5
 
 **中文**
