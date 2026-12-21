@@ -4,6 +4,28 @@
 
 ## 插件包
 
+### 1.52.7
+
+**中文**
+
+- 规程文档更新（核心 v1.83）：
+  - **技术栈、架构的设计/选择是核心中的核心**：设计/选择时确保「目的实现」各方面高质量实现，尤其优越性、可维护性，确保架构足够优越、可维护性足够强
+  - **设计/实现自带极度严密、防御性、可维护性、可诊断性**：减少日后出 bug 的可能与牵连大小；利于系统排查所有潜在问题；调试时可直接、系统地接收所有可能牵连的反馈信息（含判断执行逻辑、细节、内容是否合理/符合设计预期/需求的信息），从而全面定位根因并一次性彻底修复，减少漏网之鱼
+  - **负面反馈同类扩大与后验负面反馈**：负面反馈也需尝试/考虑同类扩大，发现更多更一般的同类反馈及牵连反馈；后续所发现的或用户指出的之前轮没做好/没完成好、没审查出的问题、发现的不足，也算负面反馈
+  - **主动寻找反馈**：每轮 / 适合时候主动寻找/发现各种可能反馈，确保最高质量最优地实现目标
+  - 同步相关规则文档（总纲细则、流水线、交互、反模式、变更记录与决策记录）；核心实际字符数声明更新为约 13.4k
+- 仅规程文档更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.83):
+  - Tech stack and architecture choices are the core of the core: ensure purpose realization qualities, especially superiority and maintainability
+  - Design/implementation carries strictness, defensiveness, maintainability, diagnosability: fewer bugs and blast radius; system-wide debugging feedback to locate root causes and fix in one pass
+  - Negative feedback expands to similar/generalized cases; post-hoc issues (things missed in earlier rounds, found later or pointed out by the user) count as negative feedback
+  - Proactively seek feedback each round / at suitable times
+  - Synchronized the related rule documents (charter details, pipeline, interaction, anti-patterns, changelog and decisions); core size declaration updated to ~13.4k chars
+- Documentation update only; no runtime behavior change
+
 ### 1.52.6
 
 **中文**
