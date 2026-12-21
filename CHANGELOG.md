@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.52.9
+
+**中文**
+
+- 规程文档更新（核心 v1.85）：
+  - **新增「许愿式编程的细化」（§2.7）**：需求不够完善完整时，Lead 在初始分析、策划/设计或后续实施/设计时引导式提问、引导用户一点点想/决策，做进一步/适度/深度/深层次细化、完善完整化、优化改进、构建（集中在宏观设计与架构层面）；用户表述含糊/不知道怎么表达/缺乏概念时同样用引导式提问让用户真正表达/决策需求；用语要使用者能理解，特殊概念给宏观使用层面的解释/对应
+  - **名称的约定**：平时多约定与用户交流的宏观设计对象用语/名称，单独记入名称约定文档（glossary）；使用者可能不知道的概念先给定义表述
+  - 同步核心 §7 产物/§8 索引、流水线、协作细则、用户交互 §7.1/§7.2、反模式、变更记录与决策记录；核心硬规则由六条变七条
+- 仅规程文档更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.85):
+  - Adds "wishful-programming refinement" (§2.7): when requirements are incomplete, the Lead guides the user with targeted questions to think/decide, refining, completing, improving and building at the macro-design and architecture level; when the user is vague or lacks concepts, guide them to express/decide their needs; use user-understandable language and explain special concepts at a macro-usage level
+  - Naming conventions: agree on macro-design object terms with the user and keep them in `glossary`; define unfamiliar concepts before using them
+  - Synchronized core §7/§8, pipeline, collaboration, user interaction §7.1/§7.2, anti-patterns, changelog and decisions; core rules from six to seven
+- Documentation update only; no runtime behavior change
+
 ### 1.52.8
 
 **中文**
