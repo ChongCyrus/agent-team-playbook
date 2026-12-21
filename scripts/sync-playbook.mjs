@@ -28,6 +28,7 @@ const SOURCES = [
   'AGENTS.md',
   'docs/workflow/extras.md',
   'docs/workflow/glossary.md',
+  'docs/workflow/blueprints/README.md',
   'docs/assets/architecture.svg',
   'docs/assets/architecture.en.svg',
 ]

@@ -4,6 +4,28 @@
 
 ## 插件包
 
+### 1.52.12
+
+**中文**
+
+- 规程文档更新（核心 v1.88）：
+  - 补齐进度/负责人定时更新机制（进度看板规则）：每轮结束前、时间盒到点/关键节点/阶段切换、阻塞或反馈变化时、交班/中断/负责人变更时；更新进度、当前情况、未来安排、负责人（含变更历史）、断点与证据
+  - 补齐「任务/条目不可行」时的舍弃与回上游重新策划机制：登记不可行原因/证据/原进度 → 标「舍弃」→ 回上游任务重新针对性策划可行方案 → 重新调度并改排下游
+  - 总纲新增「方案/策划的自我进化」：以实践、实际调查获取认知或反馈，以认知构建/修改当下最优方案/策划，再以实践/调查扩充认知
+  - 新增「实现蓝图」：Lead 为每个独立大目标维护 `blueprints/<id>-<slug>.md`（当下最优实现流程、节点进度、未来安排、负责人变更史、产出文件、变更记录等），并定期/适时细化调整
+  - 核心 §5 硬条款、§7 产物落点、§8 索引、`01`/`03`/`05`/`09`/`decisions` 同步；新增蓝图模板
+- 仅规程文档更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.88):
+  - Adds periodic progress/owner updates (task board §5.3): before each round ends, at time-box/key-node/stage transitions, on blockers or feedback changes, and on handover/resume/owner changes; updates progress, current situation, next steps, owner with change history, breakpoints and evidence
+  - Adds the infeasible-task handling: record reason/evidence/progress → mark abandoned → return to the upstream task to replan a feasible approach → reschedule and update downstream tasks
+  - Adds "plan/design self-evolution" to the charter: gain cognition/feedback through practice and investigation, build/modify the current best plan, then expand cognition through practicing and investigating the plan
+  - Adds "implementation blueprints": the Lead keeps `blueprints/<id>-<slug>.md` per independent large goal (current best flow, node progress, next steps, owner change history, outputs, change log), refined/adjusted periodically and as needed
+  - Synchronized core §5/§7/§8, `01`/`03`/`05`/`09`/`decisions`; new blueprint template
+- Documentation update only; no runtime behavior change
+
 ### 1.52.11
 
 **中文**
