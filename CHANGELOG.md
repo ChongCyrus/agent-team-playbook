@@ -4,6 +4,18 @@
 
 ## 插件包
 
+### 1.52.13
+
+**中文**
+
+- 核心规程措辞修正：实现蓝图要求中的「策划的实现流程」改为「所策划的总目标的实现流程」（相关规则文档已同步）
+- 仅文档措辞修正，无运行时行为变更
+
+**English**
+
+- Wording fix in the core blueprint requirement: "planned implementation flow" → "the implementation flow of the planned overall goal" (also synced in the related rule document)
+- Documentation wording only; no runtime behavior change
+
 ### 1.52.12
 
 **中文**
