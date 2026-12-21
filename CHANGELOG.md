@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.52.10
+
+**中文**
+
+- 规程文档更新（核心 v1.86）：在核心原文加入「已知 AI 负面反馈警示」：
+  - 现象1：AI 缺少对反馈的觉察力、主动性、自我调控与「审美/导向」偏好，平时工作/检验成果时未像人那样敏感自觉
+  - 现象2：AI 总是存在发现不了的问题，缺少极其严格完整、符合真实使用者完整流程的真实端到端测试，尤其缺少对端到端各状态结果/现象/反馈的获取与合理性分析
+  - 同步总纲细则、真实 E2E 覆盖要求（流水线验证阶段）、反模式、变更记录与决策记录
+- 仅规程文档更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.86): adds the known AI negative-feedback warning verbatim: (1) insufficient feedback sensitivity/proactivity/self-regulation and aesthetic preference; (2) missed problems due to lacking strict, complete, real-user-flow E2E tests and state/feedback reasonableness checks
+- Synchronized charter details, E2E coverage requirement, anti-patterns, changelog and decisions
+- Documentation update only; no runtime behavior change
+
 ### 1.52.9
 
 **中文**
