@@ -1,4 +1,4 @@
-# AGENTS.md（常驻核心 · v1.86）
+# AGENTS.md（常驻核心 · v1.87）
 
 > **定位**：团队（Lead + 队友）共享的最高工作约定。本文件是**常驻最小集**；展开细则在 `docs/workflow/rules/`，按下文 §8 索引按需查阅。
 > **声明**：本文件（工作区中的 `AGENTS.md`；启用 system 布局时为 `AGENTS.playbook.md`）及其 `docs/workflow/` 下的分册，是插件 `dsh-agent-team-playbook` 的**规程文档**，简称为「**规程文档**」。
@@ -193,6 +193,7 @@ docs/workflow/practices/             # 经验与做法库（按问题类型组�
 | 问用户、对齐验收 | `docs/workflow/rules/07-用户交互与度量.md` |
 | 需求含糊 / 不完整要细化（许愿式编程的细化） | `docs/workflow/rules/07-用户交互与度量.md` §7.1 |
 | 与用户约定对象/控件/页面等名称、查名称用词 | `docs/workflow/glossary.md`（单独维护） |
+| 要加「持续迭代打磨」或「竞技场/对抗式模式」等可选附加环节，或用户指定迭代/优化/打磨 | `docs/workflow/extras.md`（附加环节与可选模式；或命令 `/atp polish`、`/atp arena`） |
 | 复盘、改进规则 | `docs/workflow/rules/01-总纲细则.md` + `docs/workflow/rules/07-用户交互与度量.md` |
 | **任何与总纲 / 总纲细则相关的行为；忘记或不确定定义、用法、方向** | `docs/workflow/rules/01-总纲细则.md`（**必读**：总纲的定义、展开与用法主文档；只读核心 §1 会片面） |
 | 换 harness / 查版本历史 | `docs/workflow/rules/09-环境适配与变更记录.md`（§10 环境适配 / §11 变更记录） |

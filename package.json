@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team-playbook",
-  "version": "1.52.10",
+  "version": "1.52.11",
   "description": "A feedback-driven multi-agent collaboration protocol plugin for DSH / DeepSeek Harness: turns each round of feedback into obstacle removal and process improvement, with an executable workflow, audits and retrospectives, an /atp command, web panels and native mobile panels.",
   "type": "module",
   "license": "MIT",
@@ -27,7 +27,8 @@
     "README.en.md",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "skills"
   ],
   "dsh": {
     "bundle": {
@@ -84,9 +85,10 @@
     "test:workspace": "node scripts/test-workspace-config.mjs",
     "test:layout": "node scripts/test-layout.mjs",
     "test:sync": "node scripts/test-instruction-sync.mjs",
-    "e2e": "node scripts/e2e-injection.mjs && node scripts/e2e-instruction-sync.mjs && node scripts/e2e-panel.mjs && node scripts/e2e-pstack-skill.mjs && node scripts/e2e-multiturn.mjs",
+    "e2e": "node scripts/e2e-injection.mjs && node scripts/e2e-instruction-sync.mjs && node scripts/e2e-panel.mjs && node scripts/e2e-pstack-skill.mjs && node scripts/e2e-multiturn.mjs && node scripts/e2e-extras-skills.mjs",
     "e2e:panel": "node scripts/e2e-panel.mjs",
-    "e2e:multiturn": "node scripts/e2e-multiturn.mjs"
+    "e2e:multiturn": "node scripts/e2e-multiturn.mjs",
+    "e2e:extras": "node scripts/e2e-extras-skills.mjs"
   },
   "exports": {
     ".": "./lib/index.js",

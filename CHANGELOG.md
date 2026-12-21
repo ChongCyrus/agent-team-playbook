@@ -4,6 +4,26 @@
 
 ## 插件包
 
+### 1.52.11
+
+**中文**
+
+- 规程文档更新（核心 v1.87）：新增「附加环节与可选模式」文档（extras）：
+  - **持续迭代打磨**：实际感受用户体验、对抗性检查完成质量，可雇佣「用户组」lanes 多 agents 模拟真实使用流程，系统全面收集负面反馈/优化方向（合理性、无遗漏、信息实质合理、无 bug、视觉审美、效率/等待、操作便利性等），每轮一次性全部检查后统一优化迭代，直至用户指定的退出条件（如打磨次数上限）
+  - **竞技场与对抗式模式**：多次竞技场式/对抗式组合择优，输出最优方案/决策与各方面得分/排名；按任务重要性决定，首次架构/技术栈等重大任务强制采取
+  - 用户明确指定（如说迭代/优化/打磨）时，Lead 自动调度相应附加环节进流水线
+- 新增命令与技能：`/atp polish`、`/atp arena`，以及可直接调用的技能 `/playbook-polish`、`/playbook-arena`
+- 同步核心 §8 索引、`03` 引用、`09`/`decisions`；仅文档与命令/技能，无已有功能行为变更
+
+**English**
+
+- Rule documentation update (core v1.87): adds the extras document (optional extra stages and modes):
+  - Continuous polishing: real UX feel and adversarial quality checks, possibly with multiple "user lane" agents simulating a real flow, systematically collecting negative feedback/directions (reasonableness, completeness, substantive info, bugs, visual aesthetics, efficiency/waiting, convenience), doing a full pass then optimizing once per round until the user-specified exit condition
+  - Arena / adversarial mode: multiple arena rounds combining and selecting the best, outputting best option(s) with scores/rankings; intensity by task importance, mandatory for first architecture/tech-stack decisions
+  - When the user explicitly asks (e.g. says iterate/optimize/polish), the Lead automatically schedules the matching extra stage into the pipeline
+- New commands and skills: `/atp polish`, `/atp arena`, plus directly invocable `/playbook-polish` and `/playbook-arena`
+- Synchronized core §8 index, `03`, `09`/`decisions`; docs, commands and skills only
+
 ### 1.52.10
 
 **中文**

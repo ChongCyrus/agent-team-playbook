@@ -26,6 +26,8 @@ const CHECK = process.argv.includes('--check')
 /** 需要同步的源文件（相对仓库根），保持目录结构以让文档内的相对引用继续有效。 */
 const SOURCES = [
   'AGENTS.md',
+  'docs/workflow/extras.md',
+  'docs/workflow/glossary.md',
   'docs/assets/architecture.svg',
   'docs/assets/architecture.en.svg',
 ]

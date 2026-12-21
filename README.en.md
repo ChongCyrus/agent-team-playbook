@@ -101,7 +101,11 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 | `/atp install` | Install the playbook into the current workspace, atomically |
 | `/atp install force` | Overwrite same-name content and install |
 | `/atp apply 1=overwrite 2=backup 3=rename:x` | Decide conflicts item by item (rename renames *your* file, content preserved) |
+| `/atp polish` | Extra stage "continuous polishing": real UX feel, systematic negative-feedback collection and iteration (exit condition must be confirmed first) |
+| `/atp arena` | Extra stage "arena / adversarial mode": multiple candidates compete, best combined and ranked with scores |
 | `/atp help` | Usage |
+
+Two directly invocable skills are bundled as well: `/playbook-polish` (continuous polishing) and `/playbook-arena` (arena / adversarial mode) — see `docs/workflow/extras.md`.
 
 **Panel** (web / desktop): a “Playbook” chip on the home row (with a count when conflicts exist, including a “Settings…” menu item), a persistent “Playbook” entry below the composer once a conversation starts (opens the panel dialog), and Settings → Playbook. Parameter settings apply to the current workspace only.
 

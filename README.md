@@ -101,7 +101,11 @@ dsh plugin --profile web add dsh-agent-team-playbook
 | `/atp install` | 把 playbook 原子安装进当前工作区 |
 | `/atp install force` | 覆盖同名内容后安装 |
 | `/atp apply 1=覆盖 2=备份 3=改名:x` | 对冲突逐项决定（改名=改你的文件名，内容保留） |
+| `/atp polish` | 附加环节「持续迭代打磨」：实际感受用户体验、系统收集全面负面反馈并迭代（需先确认退出条件） |
+| `/atp arena` | 附加环节「竞技场与对抗式模式」：多方案对抗择优，输出最优方案与得分排名 |
 | `/atp help` | 用法 |
+
+也带两个可直接调用的技能：`/playbook-polish`（持续迭代打磨）、`/playbook-arena`（竞技场与对抗式模式）——详见 `docs/workflow/extras.md`。
 
 **面板**（Web / 桌面端）：首页 chip 行的「协作规程」（有冲突时显示数量，菜单含「参数设置…」）+ 对话开始后输入框下方的常驻「协作规程」入口（弹窗面板）+ 设置 → 协作规程。参数设置只作用于当前工作区。
 
