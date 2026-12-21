@@ -4,6 +4,24 @@
 
 ## 插件包
 
+### 1.52.8
+
+**中文**
+
+- 规程文档更新（核心 v1.84）：
+  - **额外追求：代价小、副作用小、可行性高、稳定性高**。平时多考虑当前方案 / 机制 / 实现可能的副作用与代价并评估——这本身就是获取负面反馈的一种方式，然后调整、优化、改进；是策划阶段的重要衡量优劣指标
+  - **提问路由**：主代理（Lead）想提问用户时通过调用提问工具（如 `ask_user_question`）实现；协作者通过传话给 Lead 间接向用户提问，不直接发问
+  - 同步总纲细则、流水线策划阶段、协作细则、用户交互、反模式、变更记录与决策记录
+- 仅规程文档更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.84):
+  - Extra pursuit: low cost, low side effects, high feasibility, high stability. Think about and evaluate possible side effects/costs of the current approach/mechanism/implementation — a way to obtain negative feedback — then adjust/optimize/improve; an important quality metric in the planning stage
+  - Question routing: the Lead asks the user via the question tool (e.g. `ask_user_question`); collaborators pass the question to the Lead to ask indirectly
+  - Synchronized charter details, pipeline planning, collaboration, user interaction, anti-patterns, changelog and decisions
+- Documentation update only; no runtime behavior change
+
 ### 1.52.7
 
 **中文**
