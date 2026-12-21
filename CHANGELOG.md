@@ -4,6 +4,20 @@
 
 ## 插件包
 
+### 1.52.14
+
+**中文**
+
+- 实现蓝图条款按用户原文修正为：至少含「总目标的完整内容与验收标准，所策划的总目标的实现流程（按实际反馈/认知/调查由粗到细构建、细化、调整、变更，始终以当下最优策划为准），各阶段/节点的 完成情况、进度、未来安排、负责人变更历史、主要文件产出、接手与完成时间 等」
+- 据此审查并修订蓝图模板：改为「每个阶段/节点逐项列齐 完成情况、进度、未来安排、负责人变更历史、主要文件产出、接手时间、完成时间」，并补充「必检清单」；规则文档同步
+- 仅文档更新，无运行时行为变更
+
+**English**
+
+- Blueprint clause corrected to the user's exact wording: at least the goal content and acceptance criteria, the planned implementation flow of the goal (refined/adjusted as feedback, cognition and investigation evolve, always current-best), and each stage/node's completion status, progress, future plan, owner change history, main file outputs, start time and completion time
+- Blueprint template revised accordingly: per-node required fields plus a checklist; rule documents synced
+- Documentation only; no runtime behavior change
+
 ### 1.52.13
 
 **中文**
