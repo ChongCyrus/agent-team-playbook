@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.52.15
+
+**中文**
+
+- 规程文档更新（核心 v1.89）与架构图更新：
+  - 架构图中英新增四项：**方案/策划的自我进化**、**`blueprints/` 实现蓝图**、**持续迭代打磨与竞技场/对抗式模式**（可选附加环节）、触发入口（`/atp polish`、`/atp arena`、技能 `/playbook-polish`、`/playbook-arena`）
+  - 修正版式（可选环节横条拉通、英文分隔符），重新渲染展示图并更新 README 架构图标签为 `playbook-v1.89`
+- 仅文档与图片更新，无运行时行为变更
+
+**English**
+
+- Rule documentation update (core v1.89) and architecture diagram update:
+  - Added four items to the Chinese and English architecture diagrams: plan/design self-evolution, `blueprints/` implementation blueprint, continuous polishing and arena/adversarial mode (optional extra stages), and trigger entries (`/atp polish`, `/atp arena`, skills `/playbook-polish`, `/playbook-arena`)
+  - Fixed layout (full-width optional-stages strip, English separator), re-rendered the showcase images and updated the README diagram tag to `playbook-v1.89`
+- Documentation and image updates only; no runtime behavior change
+
 ### 1.52.14
 
 **中文**

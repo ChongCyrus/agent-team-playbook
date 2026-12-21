@@ -1,4 +1,4 @@
-# AGENTS.md（常驻核心 · v1.88）
+# AGENTS.md（常驻核心 · v1.89）
 
 > **定位**：团队（Lead + 队友）共享的最高工作约定。本文件是**常驻最小集**；展开细则在 `docs/workflow/rules/`，按下文 §8 索引按需查阅。
 > **声明**：本文件（工作区中的 `AGENTS.md`；启用 system 布局时为 `AGENTS.playbook.md`）及其 `docs/workflow/` 下的分册，是插件 `dsh-agent-team-playbook` 的**规程文档**，简称为「**规程文档**」。

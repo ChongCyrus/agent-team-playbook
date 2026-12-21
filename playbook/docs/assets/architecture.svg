@@ -16,7 +16,7 @@
   <text x="620" y="58" text-anchor="middle" font-size="12" fill="#6b7f96">常驻核心 + 9 分册　·　六阶段流水线　·　问题回流　·　自反馈进化</text>
 
   <!-- ============ 核心：自反馈进化环 ============ -->
-  <rect x="40" y="76" width="1160" height="176" rx="16" fill="url(#gCore)"/>
+  <rect x="40" y="76" width="1160" height="190" rx="16" fill="url(#gCore)"/>
   <text x="620" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">总纲 · 自反馈进化环（每轮默认循环 ＋ 执行中实时调整）</text>
 
   <g>
@@ -61,7 +61,8 @@
   <path d="M 1128 170 C 1128 205, 700 205, 400 200 C 250 198, 205 192, 150 177"
         fill="none" stroke="#7fd1a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arG)"/>
   <text x="620" y="222" text-anchor="middle" font-size="10.5" fill="#9fe8bd">度量结果回流为下一轮反馈 —— 环不闭合，就不算进化</text>
-  <text x="620" y="240" text-anchor="middle" font-size="10" fill="#8fb4d8">对象：项目本身 ＋ 工作流本身　|　动作：消除·减弱 / 调整 / 优化改进（先策划，再执行）　|　执行中：可再策划（护栏：可回退·不跳验收·非试错）</text>
+  <text x="620" y="238" text-anchor="middle" font-size="10" fill="#8fb4d8">对象：项目本身 ＋ 工作流本身　|　动作：消除·减弱 / 调整 / 优化改进（先策划，再执行）　|　执行中：可再策划（护栏：可回退·不跳验收·非试错）</text>
+  <text x="620" y="254" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d7ecff">方案 / 策划的自我进化：以实践·调查获取认知 → 以认知构建/修改当下最优策划 → 再以实践·调查扩充认知</text>
 
   <!-- ============ 三栏 ============ -->
   <!-- 左：三层结构 -->
@@ -96,9 +97,9 @@
     <rect x="600" y="394" width="180" height="34" rx="7" fill="#f4f8fc" stroke="#d3e0eb"/><text x="612" y="415">review/ · 复盘日志</text>
   </g>
 
-  <text x="410" y="452" font-size="10" fill="#6b7f96">单文件（任务板 / 决策记录）由 Lead 独占写；</text>
-  <text x="410" y="468" font-size="10" fill="#6b7f96">反馈登记按人分节追加，避免并发覆盖。</text>
-  <text x="410" y="490" font-size="10" fill="#8a5a2b">价值：跨轮不靠对话记忆，交接与追责有据可查。</text>
+  <rect x="410" y="435" width="368" height="34" rx="7" fill="#f4f8fc" stroke="#d3e0eb"/><text x="422" y="456" font-size="11" fill="#274259">blueprints/ · 实现蓝图（当下最优流程 / 进度 / 负责人）</text>
+  <text x="410" y="481" font-size="9.2" fill="#6b7f96">单文件（任务板 / 决策记录）由 Lead 独占写；反馈登记按人分节追加。</text>
+  <text x="410" y="494" font-size="9.2" fill="#8a5a2b">价值：跨轮不靠对话记忆，交接与追责有据可查。</text>
 
   <!-- 右：角色与判据 -->
   <rect x="812" y="272" width="388" height="248" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
@@ -124,7 +125,7 @@
   <text x="830" y="494" font-size="9.8" font-weight="600" fill="#a8622a">· 铁律：每加一人，须至少压缩一个真实等待或返工点</text>
 
   <!-- ============ 流水线 ============ -->
-  <rect x="40" y="536" width="1160" height="296" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
+  <rect x="40" y="536" width="1160" height="286" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="561" font-size="14.5" font-weight="700" fill="#12243a">六阶段流水线　S0 – S6</text>
   <text x="58" y="579" font-size="10" fill="#6b7f96">进入：开场声明（目标+可测验收 / 调度安排+时间盒 / 分工与写范围）　·　退出：目的达成自评 + 证据 + 遗留　·　执行中可再策划（改动后 A/B 须对新版本重跑）</text>
 
@@ -235,8 +236,12 @@
     <path d="M 1002 738 L 1002 790" stroke="#3f8f68"/>
   </g>
 
+  <!-- ============ 可选附加环节 / 模式 ============ -->
+  <rect x="58" y="828" width="1124" height="22" rx="7" fill="#eefaf2" stroke="#8ccea6"/>
+  <text x="70" y="843" font-size="8.8" fill="#1f5c3d">可选附加环节：持续迭代打磨（真实用户体验·对抗性检查·多 agents 收反馈后一次优化）｜竞技场与对抗式模式（多方案对抗择优·重大首次设计强制）</text>
+
   <!-- ============ 底部 ============ -->
-  <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
+  <rect x="40" y="856" width="556" height="130" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="880" font-size="10" font-weight="700" fill="#12243a">自我进化的调度器 · 事件 → 任务 → 安排（唯一入口 · 默认非强制 · 可增改）</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
@@ -254,13 +259,14 @@
   <text x="426" y="928" font-size="9.2" fill="#5c4a20">入口·覆盖·审计·验证</text>
   <text x="426" y="946" font-size="9" fill="#5c4a20">最小充分 + 风险加成</text>
 
-  <rect x="608" y="856" width="592" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
+  <rect x="608" y="856" width="592" height="130" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="626" y="880" font-size="13" font-weight="700" fill="#12243a">「目的实现」常见七项展开 · 缺一即为半成品（不限于此）</text>
-  <text x="626" y="903" font-size="10.5" font-weight="600" fill="#1f5a8f">合理性　优越性　健壮性　完整性　必要的完善与防御性　用户视角　需求补全</text>
-  <text x="626" y="924" font-size="9.8" fill="#5b7189">合理性 = 对得住目的本身（没偏离、没过度）＋ 经得起用户真实体验检验（不别扭、不困惑）；</text>
-  <text x="626" y="942" font-size="9.8" fill="#5b7189">两视角冲突时以用户真实体验为先；缺的部分主动补全，拿不准就问用户。</text>
-  <text x="626" y="960" font-size="9.3" fill="#8a9bad">其余：优越（非凑合）· 健壮（不崩/不脏/失败能恢复或降级）· 完整（失败路径/回滚/验收逐条对应）· 完善（幂等/可诊断/可维护）</text>
+  <text x="626" y="902" font-size="10.5" font-weight="600" fill="#1f5a8f">合理性　优越性　健壮性　完整性　必要的完善与防御性　用户视角　需求补全</text>
+  <text x="626" y="921" font-size="9.8" fill="#5b7189">合理性 = 对得住目的本身（没偏离、没过度）＋ 经得起用户真实体验检验（不别扭、不困惑）；</text>
+  <text x="626" y="937" font-size="9.8" fill="#5b7189">两视角冲突时以用户真实体验为先；缺的部分主动补全，拿不准就问用户。</text>
+  <text x="626" y="953" font-size="9.3" fill="#8a9bad">其余：优越（非凑合）· 健壮（不崩/不脏/失败能恢复或降级）· 完整（失败路径/回滚/验收逐条对应）· 完善（幂等/可诊断/可维护）</text>
+  <text x="626" y="968" font-size="8.6" fill="#2f7a55">触发：/atp polish｜/atp arena｜技能 /playbook-polish、/playbook-arena</text>
 
   <!-- 图例 -->
-  <text x="620" y="996" text-anchor="middle" font-size="9.5" fill="#9aabbd">实线 = 阶段推进　　▪ 红虚线 = 高等级回流（多为 S3，也可能回 S1/S2/S0）　　▪ 橙虚线 = 中低等级出轮　　▪ 绿虚线 = 失败回环与度量回流</text>
+  <text x="620" y="1002" text-anchor="middle" font-size="9.5" fill="#9aabbd">实线 = 阶段推进　　▪ 红虚线 = 高等级回流（多为 S3，也可能回 S1/S2/S0）　　▪ 橙虚线 = 中低等级出轮　　▪ 绿虚线 = 失败回环与度量回流</text>
 </svg>

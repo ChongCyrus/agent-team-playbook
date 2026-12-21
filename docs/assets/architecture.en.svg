@@ -16,7 +16,7 @@
   <text x="620" y="58" text-anchor="middle" font-size="11" fill="#6b7f96">Core + 9 volumes · Six-stage pipeline · Feedback loops · Self-evolution</text>
 
   <!-- ============ 核心：自反馈进化环 ============ -->
-  <rect x="40" y="76" width="1160" height="176" rx="16" fill="url(#gCore)"/>
+  <rect x="40" y="76" width="1160" height="190" rx="16" fill="url(#gCore)"/>
   <text x="620" y="102" text-anchor="middle" font-size="12.8" font-weight="700" fill="#ffffff">Charter · Self-evolution loop (every round + live mid-work adjustment)</text>
 
   <g>
@@ -61,7 +61,8 @@
   <path d="M 1128 170 C 1128 205, 700 205, 400 200 C 250 198, 205 192, 150 177"
         fill="none" stroke="#7fd1a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arG)"/>
   <text x="620" y="222" text-anchor="middle" font-size="9.8" fill="#9fe8bd">Measurements feed the next round — an open loop is not evolution</text>
-  <text x="620" y="240" text-anchor="middle" font-size="8.4" fill="#8fb4d8">Scope: the project + the workflow itself　|　Actions: remove / weaken, adjust, improve (plan first, then act)　|　Mid-work re-plan allowed (guardrails: reversible · no skipped verification · not trial-and-error)</text>
+  <text x="620" y="238" text-anchor="middle" font-size="8.4" fill="#8fb4d8">Scope: the project + the workflow itself　|　Actions: remove / weaken, adjust, improve (plan first, then act)　|　Mid-work re-plan allowed (guardrails: reversible · no skipped verification · not trial-and-error)</text>
+  <text x="620" y="254" text-anchor="middle" font-size="8.8" font-weight="700" fill="#d7ecff">Plan self-evolution: practice &amp; investigation → cognition → current-best plan → practice &amp; investigation → more cognition</text>
 
   <!-- ============ 三栏 ============ -->
   <!-- 左：三层结构 -->
@@ -96,9 +97,9 @@
     <rect x="600" y="394" width="180" height="34" rx="7" fill="#f4f8fc" stroke="#d3e0eb"/><text x="612" y="415">review/ · retrospectives</text>
   </g>
 
-  <text x="410" y="452" font-size="8.8" fill="#6b7f96">Task board and decisions: Lead writes alone;</text>
-  <text x="410" y="468" font-size="8.8" fill="#6b7f96">feedback logs append per person.</text>
-  <text x="410" y="490" font-size="8.8" fill="#8a5a2b">Value: continuity and a trail across rounds.</text>
+  <rect x="410" y="435" width="368" height="34" rx="7" fill="#f4f8fc" stroke="#d3e0eb"/><text x="422" y="456" font-size="9" fill="#274259">blueprints/ · implementation blueprint (current-best flow / progress / owner)</text>
+  <text x="410" y="482" font-size="8.2" fill="#6b7f96">Task board and decisions: Lead writes alone; feedback logs append per person.</text>
+  <text x="410" y="495" font-size="8.2" fill="#8a5a2b">Value: continuity and a trail across rounds.</text>
 
   <!-- 右：角色与判据 -->
   <rect x="812" y="272" width="388" height="248" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
@@ -124,7 +125,7 @@
   <text x="830" y="494" font-size="8.2" font-weight="600" fill="#a8622a">· Rule: each member removes a wait/rework</text>
 
   <!-- ============ 流水线 ============ -->
-  <rect x="40" y="536" width="1160" height="296" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
+  <rect x="40" y="536" width="1160" height="286" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="561" font-size="13.4" font-weight="700" fill="#12243a">Six-stage pipeline　S0 – S6</text>
   <text x="58" y="579" font-size="8.2" fill="#6b7f96">Enter: goal + testable acceptance / plan + timebox / roles + scopes　·　Exit: self-check + evidence + follow-ups　·　Mid-work re-plan allowed (re-run CI and device checks)</text>
 
@@ -235,8 +236,12 @@
     <path d="M 1002 738 L 1002 790" stroke="#3f8f68"/>
   </g>
 
+  <!-- ============ optional extra stages ============ -->
+  <rect x="58" y="828" width="1124" height="22" rx="7" fill="#eefaf2" stroke="#8ccea6"/>
+  <text x="70" y="842" font-size="7.6" fill="#1f5c3d">Optional stages: Continuous polishing (real UX · adversarial checks · multi-agent feedback then one-pass optimize)  |  Arena / adversarial (adversarial selection; mandatory for first major design)</text>
+
   <!-- ============ 底部 ============ -->
-  <rect x="40" y="856" width="556" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
+  <rect x="40" y="856" width="556" height="130" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="58" y="880" font-size="8.6" font-weight="700" fill="#12243a">Self-evolving scheduler · event → task → plan (single entry · default, not mandatory)</text>
 
   <rect x="58" y="890" width="168" height="66" rx="8" fill="#eefaf2" stroke="#8ccea6"/>
@@ -254,13 +259,14 @@
   <text x="426" y="928" font-size="8.6" fill="#5c4a20">entry / scope / audit / verify</text>
   <text x="426" y="946" font-size="8.6" fill="#5c4a20">smallest sufficient + risk</text>
 
-  <rect x="608" y="856" width="592" height="116" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
+  <rect x="608" y="856" width="592" height="130" rx="14" fill="url(#gCard)" stroke="#dbe4ee"/>
   <text x="626" y="880" font-size="10.6" font-weight="700" fill="#12243a">"Delivering the goal": seven common dimensions · missing one means half-done (not exhaustive)</text>
-  <text x="626" y="903" font-size="9" font-weight="600" fill="#1f5a8f">Soundness　Superiority　Robustness　Completeness　Polish　User perspective　Requirement completion</text>
-  <text x="626" y="924" font-size="8.4" fill="#5b7189">Soundness = true to the goal + passes real user experience;</text>
-  <text x="626" y="942" font-size="8.4" fill="#5b7189">when they conflict, user experience wins; fill gaps, ask when unsure.</text>
-  <text x="626" y="960" font-size="7.8" fill="#8a9bad">Others: superior · robust (recovers or degrades) · complete (failure paths / rollback / acceptance) · polish (idempotent / diagnosable)</text>
+  <text x="626" y="902" font-size="9" font-weight="600" fill="#1f5a8f">Soundness　Superiority　Robustness　Completeness　Polish　User perspective　Requirement completion</text>
+  <text x="626" y="921" font-size="8.4" fill="#5b7189">Soundness = true to the goal + passes real user experience;</text>
+  <text x="626" y="937" font-size="8.4" fill="#5b7189">when they conflict, user experience wins; fill gaps, ask when unsure.</text>
+  <text x="626" y="953" font-size="7.8" fill="#8a9bad">Others: superior · robust (recovers or degrades) · complete (failure paths / rollback / acceptance) · polish (idempotent / diagnosable)</text>
+  <text x="626" y="968" font-size="7.4" fill="#2f7a55">Triggers: /atp polish | /atp arena | skills /playbook-polish, /playbook-arena</text>
 
   <!-- 图例 -->
-  <text x="620" y="996" text-anchor="middle" font-size="8.4" fill="#9aabbd">Solid = stage flow　　▪ red dashed = high severity rework (mostly S3; may go to S1/S2/S0)　　▪ amber = medium/low next round　　▪ green = failure loops and measurements</text>
+  <text x="620" y="1002" text-anchor="middle" font-size="8.4" fill="#9aabbd">Solid = stage flow　　▪ red dashed = high severity rework (mostly S3; may go to S1/S2/S0)　　▪ amber = medium/low next round　　▪ green = failure loops and measurements</text>
 </svg>
