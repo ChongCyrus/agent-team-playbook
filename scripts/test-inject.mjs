@@ -49,11 +49,17 @@ t('目录不存在时返回空串', () => assert.equal(I.loadInstructionText('/n
 t('maxBytes 生效', () => assert.ok(Buffer.byteLength(I.loadInstructionText(playbook, 'core', 200), 'utf8') < 400))
 
 // ── 帧格式 ───────────────────────────────────────────────────────────
-const f = I.frameInstruction('正文', '核心')
-t('帧以 system-reminder 开头结尾', () => assert.ok(f.startsWith('<system-reminder>') && f.endsWith('</system-reminder>')))
-t('帧含正文', () => assert.ok(f.includes('正文')))
-t('帧声明优先级语义', () => assert.ok(f.includes('更具体的要求优先')))
-t('空内容返回空串（不注入空帧）', () => assert.equal(I.frameInstruction('', 'x'), ''))
+const userFrame = I.frameInstruction('正文', '核心', 'user')
+t('user 帧以 system-reminder 开头结尾', () => assert.ok(userFrame.startsWith('<system-reminder>') && userFrame.endsWith('</system-reminder>')))
+t('user 帧含正文', () => assert.ok(userFrame.includes('正文')))
+t('user 帧声明优先级语义', () => assert.ok(userFrame.includes('更具体的要求优先')))
+t('user 帧不冒充 system 级指令', () => assert.ok(!userFrame.includes('系统级')))
+const systemFrame = I.frameInstruction('正文', '核心', 'system')
+t('system 帧不带 user 侧 system-reminder 标签', () => assert.ok(!systemFrame.startsWith('<system-reminder>')))
+t('system 帧声明系统级常驻指令', () => assert.ok(systemFrame.includes('系统级') && systemFrame.includes('系统提示词的一部分')))
+t('system 帧保留冲突顺序（用户/开发者直接指令优先）', () => assert.ok(systemFrame.includes('用户/开发者的直接指令优先')))
+t('system 帧含正文', () => assert.ok(systemFrame.includes('正文')))
+t('空内容返回空串（不注入空帧）', () => assert.equal(I.frameInstruction('', 'x', 'system'), ''))
 
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`)
 process.exit(fail === 0 ? 0 : 1)

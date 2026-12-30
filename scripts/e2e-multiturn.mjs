@@ -2,8 +2,10 @@
 /**
  * 真实 E2E：多轮会话（真实 dsh headless + 模拟模型）。
  *
- * 覆盖：同一 session 跨进程续聊；turn1 system 注入 → turn2 切 user 注入（含重读提醒）
+ * 覆盖：同一 session 跨进程续聊；turn1 system 注入 → turn2 切 user 注入
  * → turn3 切 off（不再新增注入）→ turn4 切回 system；每轮都抓真实请求检查上下文。
+ * 注：定期重读提醒必须与用户消息同一次请求，由 e2e-context-structure.mjs 用真实
+ * web host 同进程多轮覆盖（此脚本每轮是独立进程，刷新计数不会跨进程保留）。
  * 必须在 DSH 0.3.x 与 0.2.2-rc.1 上都能跑。
  */
 import { spawn, spawnSync } from 'node:child_process'
@@ -48,7 +50,7 @@ mkdirSync(path.dirname(configPath), { recursive: true })
 const config = (injectMode) => writeFileSync(configPath, JSON.stringify({
   version: 1,
   workspaces: { [workspace]: { values: {
-    injectMode, systemOrder: 600, refreshEnabled: true, refreshIntervalTurns: 1,
+    injectMode, systemOrder: 600, refreshEnabled: true, refreshIntervalTurns: 7,
     injectContent: 'core', injectMaxBytes: 65536, applyToSubagents: true, applyToTeam: true,
   }, updatedAt: Date.now() } },
 }, null, 2))
@@ -140,17 +142,16 @@ try {
   const sessionId = findSessionId(path.join(dshHome, 'sessions'))
   if (sessionId === undefined) fail('找不到第一轮创建的 session id')
 
-  // turn 2: user 模式（同 session 续聊）+ 重读提醒
+  // turn 2: user 模式（同 session 续聊）
   const before2 = captured.length; config('user')
   res = await runHeadless(['--session-id', sessionId, 'second turn'])
   if (res.status !== 0) fail(`turn2 失败：${res.stderr || res.stdout}`)
   if (captured.length === before2) fail('turn2 没有产生模型请求')
-  // 取本轮**第一次**主请求：注入与重读提醒必须与用户输入同一次送达（回归：不能等下一步/下一轮）
+  // 取本轮**第一次**主请求：user 模式注入必须与用户输入同一次送达（回归：不能等下一步/下一轮）
   req = currentRequest(before2, 'second turn')
   if (req === undefined) fail('turn2 找不到主请求')
   const userText2 = req.messages.filter((m) => m.role === 'user').map(textOf).join('\n')
   if (!userText2.includes(MARKER)) fail('turn2 user 模式注入缺失')
-  if (!userText2.includes('连续工作了') && !userText2.includes('重读')) fail('turn2 没有出现重读提醒')
   const allText2 = req.messages.map(textOf).join('\n')
   // DSH 0.3.0 的系统提示更新是追加式：旧 system 消息保留在历史里，并用 "no longer apply" 通知撤销。
   if (!allText2.includes('no longer apply')) fail('turn2 缺少 system 章节撤销通知')

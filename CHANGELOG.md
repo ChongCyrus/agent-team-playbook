@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.52.17
+
+**中文**
+
+- 新增真实上下文结构 E2E 审计（`scripts/e2e-context-structure.mjs`，`npm run e2e:context`）：抓取模型实际收到的请求，核对 system/user 角色、顺序与内容；覆盖 system/user/off 切换、多轮、中途改配置与改核心文件、提醒与用户消息同一次请求、`systemOrder` / `injectContent` / `injectMaxBytes`，以及 DeepSeek 路由的 in-history system 更新行为
+- 修正 system 模式的注入帧文案：不再套 user 侧 `<system-reminder>`、改为「系统级常驻指令」帧头，避免模型把系统提示词里的规程误读成低优先级用户提醒；user 模式保持原帧与冲突顺序；注入缓存键补上注入角色
+- 规程文档更新（核心 v1.91）：补充「涉及上下文组装 / 注入 / 提醒 / 工具暴露的改动必须抓实际请求审计」的规则；新增一条可复用的上下文审计经验并在核心索引登记入口
+- 核心字符数约 16.5k（上限 25k）
+
+**English**
+
+- Added a real context-structure E2E audit (`scripts/e2e-context-structure.mjs`, `npm run e2e:context`): captures the requests the model actually receives and checks system/user roles, order, and content; covers system/user/off switching, multi-turn history, mid-session config and core-file edits, reminders shipping in the same request as the user message, `systemOrder` / `injectContent` / `injectMaxBytes`, and the DeepSeek route's in-history system updates
+- Fixed the system-mode injection frame: no longer wrapped in a user-side `<system-reminder>`, now headed as a system-level instruction so the model does not misread the playbook as a low-priority user reminder; user mode keeps the original frame and precedence wording; injection cache key now includes the injection mode
+- Protocol docs updated (core v1.91): added a rule requiring audits of the requests the model actually receives whenever context assembly / injection / reminders / tool exposure changes; added a reusable context-audit practice entry and indexed it in the core
+- Core text is about 16.5k characters (limit 25k)
+
 ### 1.52.16
 
 **中文**

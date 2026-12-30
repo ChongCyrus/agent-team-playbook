@@ -313,3 +313,9 @@
 
 - **背景**：用户提出六项改动：①功能类需求要在宏观设计层面由粗到细细化到后续只需考虑如何用代码实现，用户初始需求不能决定的宏观机制/架构决策先与用户沟通；②条件触发提醒（如每隔几轮读规程）要与用户消息同时送达，当前会在用户消息之后才到；③总纲替换为「方案/策划、工作流的自我进化」并强调持续自主策划/调整工作流；④审计扩大到单/多 agents 针对相关性、由粗到细诊断，收集所涉及/牵连机制的全部反馈、内部信息与运行情况并检查多方面质量，沉淀正负面反馈与优化方向；⑤新增「宏观设计审计 → 反馈沉淀 → 优化打磨」可选环节与对应技能，优化实现须经用户决策；⑥平时主动寻找、复用已沉淀经验，新沉淀补进核心索引。
 - **决定**：核心 §1 按原文替换总纲段落、§4 增加经验复用与索引维护、§8 增加经验库与新沉淀索引（核心 v1.90）；`01` §1.5 同步；`03` S1-B / S4 按原文增补；`extras.md` 新增 §4；新增 `skills/playbook-audit-refine/SKILL.md`、`/atp audit-refine` 命令并注册技能；`lib/pre-step.js` 统一把提醒/注入插入本步 pre-step 决策（refresh、instruction-sync、user 注入），新增同一步回归测试并加强 E2E；`README`/EN、`09`、CHANGELOG 与包版本 1.52.16 同步。不发布 npm / Release / 市场更新，等用户确认。
+
+### 2026-12-30 · 实际上下文结构 E2E 审计与 system 注入帧修正（规程 v1.91）
+
+- **背景**：用户真机测试工作区 `/root/workspace/测试a` 时，模型自述「system 提示词只有 base system prompt，规程挂在第一条 user 消息里」；核对真实会话日志（`/tmp/session-testa.jsonl`）发现 turn 1 的 `system/message` 中确有 `agent-team-playbook:instructions@100` section，规程核心在 system 提示词，模型自述是误读。用户要求建立真实 E2E 抓取模型实际收到的上下文内容/结构并审查，以后按实际结构与内容是否符合预期来审计；并询问是否真机实测过各种配置、多轮、中途改配置/改文件。
+- **决定**：①新增 `scripts/e2e-context-structure.mjs`（并入 `npm run e2e`，另有 `npm run e2e:context`）：用隔离 headless profile + 模拟 OpenAI 兼容 provider 抓请求，再起真实 `dsh web` host 同进程多轮，覆盖 system/user/off、多轮、中途改配置、外部/工具改核心、提醒同请求、systemOrder/summary/maxBytes；另加真实 DeepSeek Messages 协议场景断言 in-history `role=system` 更新；②`frameInstruction(text,label,mode)` 按角色区分：system 模式改为「【协作规程 · 系统级常驻指令】…系统提示词的一部分」不套 `<system-reminder>`，user 模式保留原帧；`inject-attach` 缓存键加 `injectMode`；③`03` S5 补充实际上下文抓取审计要求；新增 `docs/workflow/practices/004-实际上下文结构审计.md` 并在核心 §8 加索引行；④版本升至包 1.52.17 / 核心 v1.91；不发布 npm / Release / 市场更新。
+- **验证**：`npm test`、`npm run check`、`npm run e2e`（含新脚本）、`npm run smoke:pack` 通过；真机会话日志 turn 8 的 `@-1000` section 生效、`@100` 退休是当时 `systemOrder=-1000` 的预期行为（配置后来改回 100）。

@@ -1,4 +1,4 @@
-# AGENTS.md（常驻核心 · v1.90）
+# AGENTS.md（常驻核心 · v1.91）
 
 > **定位**：团队（Lead + 队友）共享的最高工作约定。本文件是**常驻最小集**；展开细则在 `docs/workflow/rules/`，按下文 §8 索引按需查阅。
 > **声明**：本文件（工作区中的 `AGENTS.md`；启用 system 布局时为 `AGENTS.playbook.md`）及其 `docs/workflow/` 下的分册，是插件 `dsh-agent-team-playbook` 的**规程文档**，简称为「**规程文档**」。
@@ -200,6 +200,7 @@ docs/workflow/practices/             # 经验与做法库（按问题类型组�
 | 建任务板、分配任务 | `docs/workflow/rules/05-任务板.md` |
 | **审计前**（含**审计/走查中发现多个问题怎么处置**） | `docs/workflow/rules/03-流水线.md`（S4 + 审计清单 + **§3.2b 先查清查全再返工**）+ `docs/workflow/rules/08-反模式与速查.md` |
 | CI/CD 门禁 与 真机验证（**可并行，且可与 S4 重叠**） | `docs/workflow/rules/03-流水线.md`（S5：启动看产物、判定是 AND、S4 出口后才下结论） |
+| **审计上下文组装 / 注入角色与位置 / 提醒送达 / 工具暴露**（改了这些，要核对模型实际收到的请求） | `docs/workflow/rules/03-流水线.md` S5「真实端到端（E2E）覆盖要求」+ `docs/workflow/practices/004-实际上下文结构审计.md` + `scripts/e2e-context-structure.mjs`（`npm run e2e:context`） |
 | **P0 事故 / 不可逆操作** | `docs/workflow/rules/03-流水线.md` §3.2 善后 —— 先读再动手 |
 | 组队、Lead/队友职责、沟通、共享资源 | `docs/workflow/rules/06-协作细则.md` |
 | 问用户、对齐验收 | `docs/workflow/rules/07-用户交互与度量.md` |

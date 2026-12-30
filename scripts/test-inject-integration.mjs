@@ -175,7 +175,19 @@ await t('system 模式内容含核心全文', async () => {
   await A.attachInject(ctx, { injectMode: 'system' }, ROOT + '/playbook')
   const text = activeTextAt(ctx, I.DEFAULT_SYSTEM_ORDER, makeAgent([], { cwd: INSTALLED }))
   assert.ok(text.includes('事件 → 任务 → 调度器'), '应含核心章节标题')
-  assert.ok(text.startsWith('<system-reminder>'), '应是 system-reminder 帧')
+  assert.ok(!text.startsWith('<system-reminder>'), 'system 模式不应套成 user 侧的 system-reminder 帧（会被误读为低优先级提醒）')
+  assert.ok(text.includes('系统级') && text.includes('系统提示词的一部分'), 'system 模式应声明它是系统级常驻指令')
+})
+
+await t('user 模式注入保留 system-reminder 帧且不冒充系统级', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const injected = []
+  const agent = makeAgent(injected)
+  await preStep(ctx._listeners.get('agent/pre-step'), agent, { turn: 1, step: 1 })
+  const text = (injected[0]?.message?.content ?? []).map((part) => part?.text ?? '').join('')
+  assert.ok(text.startsWith('<system-reminder>'), 'user 模式保持 system-reminder 帧')
+  assert.ok(!text.includes('系统级（system 角色）'), 'user 模式不得冒充系统级指令')
 })
 
 await t('system 模式可只注入摘要（省上下文）', async () => {
