@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 真实 E2E：插件自带技能 /playbook-polish 与 /playbook-arena 可被用户手势调用并注入。
+ * 真实 E2E：插件自带技能 /playbook-polish、/playbook-arena、/playbook-audit-refine 可被用户手势调用并注入。
  *
  * 隔离 DSH_HOME + 真实 dsh headless + 模拟模型：安装当前包，断言模型请求中出现技能正文；
  * 技能为 userInvocable（可 `/名称`），modelInvocable=false（不自动进模型目录）。
@@ -96,6 +96,15 @@ if (r.status !== 0) fail(`/playbook-arena 失败：${r.stderr || r.stdout}`)
 texts = captured.flatMap((req) => (req.messages ?? []).map(textOf)).join('\n')
 if (!texts.includes('竞技场与对抗式模式')) fail('/playbook-arena 技能正文未注入')
 console.log(`✓ E2E 通过：/playbook-arena 注入（请求数 ${captured.length}）`)
+
+// 3) /playbook-audit-refine 手势应注入技能正文
+captured.length = 0
+r = await runHeadless('/playbook-audit-refine say OK')
+if (r.status !== 0) fail(`/playbook-audit-refine 失败：${r.stderr || r.stdout}`)
+texts = captured.flatMap((req) => (req.messages ?? []).map(textOf)).join('\n')
+if (!texts.includes('宏观设计审计')) fail('/playbook-audit-refine 技能正文未注入')
+if (!texts.includes('未获用户决策不进入实现')) fail('/playbook-audit-refine 缺少先经用户决策的约束')
+console.log(`✓ E2E 通过：/playbook-audit-refine 注入（请求数 ${captured.length}）`)
 
 server.close()
 cleanup()

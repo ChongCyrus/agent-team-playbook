@@ -79,7 +79,13 @@ const makeCtx = ({ systemPrompt = false, reactive = true } = {}) => {
 const preStep = (handler, agent, position, next = async () => ({ kind: 'enter', messages: [] })) => {
   const claimed = agent.inbox.nextStep.splice(0)
   agent.inbox.nextTurn.splice(0, position.turn === undefined ? 0 : 0)
-  return handler({ agent, messages: claimed, ...position }, next)
+  return handler({ agent, messages: claimed, ...position }, next).then((decision) => {
+    // 注入现在应进入本步 decision.messages（不再排队到 next-step）；记录“本步新送达”的消息
+    for (const message of decision?.messages ?? []) {
+      if (!claimed.includes(message)) agent._sink?.push({ target: 'decision', message })
+    }
+    return decision
+  })
 }
 
 /**
@@ -101,6 +107,7 @@ const makeAgent = (sink = [], options = {}) => {
       },
     },
     _events: events,
+    _sink: sink,
   }
   if (options.history === true) {
     agent.session.eventAt = (seq) => events.get(seq)
@@ -233,6 +240,26 @@ await t('user 模式注入一条 role=user 的消息', async () => {
   assert.equal(injected.length, 1)
   assert.equal(injected[0].message.role, 'user')
   assert.equal(injected[0].message.source.kind, 'agent-team-playbook-inject')
+  assert.equal(agent.inbox.nextStep.length, 0, '应在本步送达，而不是排队到 next-step')
+})
+
+await t('user 注入与该步用户消息同一次送达（插入在用户输入之后、上下文快照之前）', async () => {
+  const ctx = makeCtx()
+  await A.attachInject(ctx, { injectMode: 'user' }, ROOT + '/playbook')
+  const agent = makeAgent([])
+  const h = ctx._listeners.get('agent/pre-step')
+  const user = { id: 'u1', role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '用户消息' }] }
+  const snapshot = { id: 'ctx1', role: 'user', source: { kind: 'context', form: 'snapshot' }, content: [] }
+  const decision = await h(
+    { agent, messages: [user], turn: 1, step: 1 },
+    async () => ({ kind: 'enter', messages: [user, snapshot] }),
+  )
+  assert.deepEqual(
+    decision.messages.map((m) => m.source.kind),
+    ['user', 'agent-team-playbook-inject', 'context'],
+    '注入应与用户输入同在一次决策里，且在用户输入之后、快照之前',
+  )
+  assert.equal(agent.inbox.nextStep.length, 0, '不应排队到 next-step')
 })
 
 await t('user 模式：同一回合多个 step 只注入一次（真机契约）', async () => {

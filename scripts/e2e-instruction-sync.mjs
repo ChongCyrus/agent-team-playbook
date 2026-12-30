@@ -112,9 +112,10 @@ if (!readFileSync(path.join(workspace, 'AGENTS.md'), 'utf8').includes(MARKER)) {
   fail('bash 工具调用没有真的修改 AGENTS.md')
 }
 const textOf = (message) => (typeof message.content === 'string' ? message.content : Array.isArray(message.content) ? message.content.map((part) => part?.text ?? '').join('') : '')
-const later = captured.filter((request) => (request.messages ?? []).some((m) => m.role === 'tool'))
-if (later.length === 0) fail('没有抓到工具调用之后的模型请求')
-const texts = later.flatMap((request) => (request.messages ?? []).map(textOf)).join('\n')
+// 取工具执行后的**第一次**模型请求：提醒必须与工具结果同一步送达，而不是等下一次请求/下一轮
+const postTool = captured.find((request) => (request.messages ?? []).some((m) => m.role === 'tool'))
+if (postTool === undefined) fail('没有抓到工具调用之后的模型请求')
+const texts = (postTool.messages ?? []).map(textOf).join('\n')
 const nativeRefreshed = texts.includes(MARKER) && texts.includes('Updated instructions')
 const pluginReminded = texts.includes('检测到指令文件')
 if (!nativeRefreshed && !pluginReminded) {

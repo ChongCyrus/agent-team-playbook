@@ -4,6 +4,22 @@
 
 ## 插件包
 
+### 1.52.16
+
+**中文**
+
+- 新增「宏观设计审计 → 反馈沉淀 → 优化打磨」可选环节与技能 `/playbook-audit-refine`（命令 `/atp audit-refine`）：先审计诊断、沉淀反馈与优化方向，经用户决策后再优化实现
+- 完善规程：功能类需求要把宏观机制 / 架构 / 设计细化到后续只需考虑如何用代码实现，初始需求不能决定的宏观决策先与用户沟通；审计扩展为单 / 多 agents 针对性、相关性、由粗到细全面诊断并沉淀反馈；总纲扩展为方案 / 策划与工作流的自我进化；平时主动寻找并复用已沉淀经验，新沉淀登记到索引
+- 修复条件触发提醒（定期重读、指令文件改动同步、user 模式注入）延后到下一步或下一轮才送达的问题：现在与用户消息同一次请求送达
+- 核心字符数约 16.4k（上限 25k）
+
+**English**
+
+- Added optional stage “macro-design audit → feedback capture → refine” and skill `/playbook-audit-refine` (command `/atp audit-refine`): audit and diagnose, capture feedback and improvement directions, then optimize only after the user decides
+- Refined the protocol: feature requests must detail macro mechanisms / architecture / design until only implementation remains, and macro decisions not determined by the initial request are confirmed with the user first; audits now cover all involved mechanisms from coarse to fine with a single or multiple agents and capture feedback; self-evolution now covers both plans and workflows; proactively find and reuse recorded experience and register new entries in the index
+- Fixed condition-triggered reminders (periodic re-read, instruction-file change sync, user-mode injection) arriving a step or a turn late: they now ship in the same request as the user message
+- Core text is about 16.4k characters (limit 25k)
+
 ### 1.52.15
 
 **中文**

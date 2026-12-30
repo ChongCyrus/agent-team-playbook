@@ -71,7 +71,12 @@ const step = async (ctx, agent, turn = 1, overrides = {}) => {
   const h = ctx._listeners.get('agent/pre-step')
   const claimed = agent.inbox.nextStep.splice(0)
   const payload = { agent, messages: claimed, turn, step: 1, ...overrides }
-  return h(payload, async () => ({ kind: 'enter', messages: claimed }))
+  const decision = await h(payload, async () => ({ kind: 'enter', messages: claimed }))
+  // 本插件现在把提醒放进本步 decision.messages；记录“本步新送达”的消息
+  for (const message of decision?.messages ?? []) {
+    if (!claimed.includes(message)) agent._injected.push({ which: 'decision', msg: message })
+  }
+  return decision
 }
 
 // 真实用法：第三个参数传原始 config（工作区覆盖以 raw 为基线）
@@ -120,6 +125,29 @@ await t('第 3 轮结束后触发一次', async () => {
   assert.equal(agent._injected.length, 0, 'turn/end 本身还不该注入（要等 pre-step）')
   await step(ctx, agent)
   assert.equal(agent._injected.length, 1, '下一次 pre-step 应注入')
+})
+
+await t('到期提醒与该步用户消息同一次送达（插入在用户输入之后、上下文快照之前）', async () => {
+  const ctx = makeCtx()
+  await attachRefreshTest(ctx, { refreshIntervalTurns: 1 })
+  const agent = makeAgent()
+  await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
+  const h = ctx._listeners.get('agent/pre-step')
+  const user = { id: 'u1', role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '用户消息' }] }
+  const snapshot = { id: 'ctx1', role: 'user', source: { kind: 'context', form: 'snapshot' }, content: [] }
+  const decision = await h(
+    { agent, messages: [user], turn: 2, step: 1 },
+    async () => ({ kind: 'enter', messages: [user, snapshot] }),
+  )
+  assert.deepEqual(
+    decision.messages.map((message) => message.source.kind),
+    ['user', 'agent-team-playbook-refresh', 'context'],
+    '提醒应与用户输入同在这一次 pre-step 决策里，且在用户输入之后、快照之前',
+  )
+  assert.equal(agent.inbox.nextStep.length, 0, '不应再排队到 next-step 延后送达')
+  // 到期标记已消费：下一步不会再次提醒
+  const next = await step(ctx, agent)
+  assert.equal(next.messages.length, 0, '下一步不应重复提醒')
 })
 
 await t('第 6 轮再触发（间隔稳定）', async () => {
@@ -204,13 +232,15 @@ await t('注入内容含「不凭记忆」与分册指引', async () => {
   assert.ok(text.includes('08-反模式与速查.md'))
 })
 
-await t('注入到 next-step（不是 next-turn）', async () => {
+await t('注入到本步决策（不再排队到 next-step / next-turn）', async () => {
   const ctx = makeCtx()
   await attachRefreshTest(ctx, { refreshIntervalTurns: 1 })
   const agent = makeAgent()
   await endTurn(ctx, { id: 'sess-1', cwd: INSTALLED })
   await step(ctx, agent)
-  assert.equal(agent._injected[0].which, 'next-step')
+  assert.equal(agent._injected[0].which, 'decision')
+  assert.equal(agent.inbox.nextStep.length, 0)
+  assert.equal(agent.inbox.nextTurn.length, 0)
 })
 
 // ── 边界 ─────────────────────────────────────────────────────────────

@@ -223,13 +223,16 @@ await t('首行签名容错：版本号/文件名后自定义文字仍识别；�
   }
 })
 
-await t('附加环节命令 /atp polish 与 /atp arena 给出可执行指引', async () => {
+await t('附加环节命令 /atp polish、/atp arena、/atp audit-refine 给出可执行指引', async () => {
   const polish = IDX._handleCommand({ get: () => undefined }, { rawInput: 'polish' }, {})
   assert.equal(polish.kind, 'success')
   assert.ok(polish.text.includes('持续迭代打磨') && polish.text.includes('退出条件'), polish.text)
   const arena = IDX._handleCommand({ get: () => undefined }, { rawInput: 'arena' }, {})
   assert.equal(arena.kind, 'success')
   assert.ok(arena.text.includes('竞技场') && arena.text.includes('得分'), arena.text)
+  const audit = IDX._handleCommand({ get: () => undefined }, { rawInput: 'audit-refine' }, {})
+  assert.equal(audit.kind, 'success')
+  assert.ok(audit.text.includes('宏观设计审计') && audit.text.includes('用户决策'), audit.text)
   const custom = IDX._handleCommand({ get: () => undefined }, { rawInput: 'polish 5轮' }, {})
   assert.ok(custom.text.includes('5轮'), custom.text)
 })

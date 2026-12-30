@@ -114,11 +114,12 @@ const findSessionId = (root) => {
   return undefined
 }
 const textOf = (message) => (typeof message.content === 'string' ? message.content : Array.isArray(message.content) ? message.content.map((part) => part?.text ?? '').join('') : '')
-const requestFor = (label) => captured.filter((request) => {
+/** 本轮第一次主请求（含本轮输入，且不是标题生成请求）。 */
+const currentRequest = (start, label) => captured.slice(start).find((request) => {
   const msgs = request.messages ?? []
   if (!msgs.some((m) => m.role === 'user' && textOf(m).includes(label))) return false
   return !msgs.some((m) => textOf(m).includes('Create a concise title'))
-}).at(-1)
+})
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 try {
@@ -127,7 +128,7 @@ try {
   let res = await runHeadless(['first turn'])
   if (res.status !== 0) fail(`turn1 失败：${res.stderr || res.stdout}`)
   if (captured.length === before1) fail('turn1 没有产生模型请求')
-  let req = requestFor('first turn')
+  let req = currentRequest(before1, 'first turn')
   if (req === undefined) fail('turn1 找不到主请求')
   if (!req.messages.some((m) => m.role === 'system' && textOf(m).includes(MARKER))) {
     console.error('turn1 debug roles:', req.messages.map((m) => m.role + ':' + textOf(m).slice(0,80).replace(/\n/g,' ')));
@@ -144,7 +145,8 @@ try {
   res = await runHeadless(['--session-id', sessionId, 'second turn'])
   if (res.status !== 0) fail(`turn2 失败：${res.stderr || res.stdout}`)
   if (captured.length === before2) fail('turn2 没有产生模型请求')
-  req = requestFor('second turn')
+  // 取本轮**第一次**主请求：注入与重读提醒必须与用户输入同一次送达（回归：不能等下一步/下一轮）
+  req = currentRequest(before2, 'second turn')
   if (req === undefined) fail('turn2 找不到主请求')
   const userText2 = req.messages.filter((m) => m.role === 'user').map(textOf).join('\n')
   if (!userText2.includes(MARKER)) fail('turn2 user 模式注入缺失')
@@ -159,7 +161,7 @@ try {
   res = await runHeadless(['--session-id', sessionId, 'third turn'])
   if (res.status !== 0) fail(`turn3 失败：${res.stderr || res.stdout}`)
   if (captured.length === before3) fail('turn3 没有产生模型请求')
-  req = requestFor('third turn')
+  req = currentRequest(before3, 'third turn')
   if (req === undefined) fail('turn3 找不到主请求')
   const markerCount3 = req.messages.filter((m) => textOf(m).includes(MARKER)).length
   if (markerCount3 !== markerCount2) fail(`turn3 off 模式标记数异常（不应新增注入）：before=${markerCount2}, after=${markerCount3}`)
@@ -169,7 +171,7 @@ try {
   res = await runHeadless(['--session-id', sessionId, 'fourth turn'])
   if (res.status !== 0) fail(`turn4 失败：${res.stderr || res.stdout}`)
   if (captured.length === before4) fail('turn4 没有产生模型请求')
-  req = requestFor('fourth turn')
+  req = currentRequest(before4, 'fourth turn')
   if (req === undefined) fail('turn4 找不到主请求')
   if (!req.messages.some((m) => m.role === 'system' && textOf(m).includes(MARKER))) fail('turn4 切回 system 后 system 注入缺失')
   const total4 = req.messages.filter((m) => textOf(m).includes(MARKER)).length

@@ -103,9 +103,10 @@ Adds an `/atp` command; on web and desktop there is also a panel.
 | `/atp apply 1=overwrite 2=backup 3=rename:x` | Decide conflicts item by item (rename renames *your* file, content preserved) |
 | `/atp polish` | Extra stage "continuous polishing": real UX feel, systematic negative-feedback collection and iteration (exit condition must be confirmed first) |
 | `/atp arena` | Extra stage "arena / adversarial mode": multiple candidates compete, best combined and ranked with scores |
+| `/atp audit-refine` | Extra stage "macro-design audit → feedback capture → refine": audit and diagnose, capture feedback, then optimize after the user decides |
 | `/atp help` | Usage |
 
-Two directly invocable skills are bundled as well: `/playbook-polish` (continuous polishing) and `/playbook-arena` (arena / adversarial mode) — see `docs/workflow/extras.md`.
+Three directly invocable skills are bundled as well: `/playbook-polish` (continuous polishing), `/playbook-arena` (arena / adversarial mode), and `/playbook-audit-refine` (macro-design audit → feedback capture → refine) — see `docs/workflow/extras.md`.
 
 **Panel** (web / desktop): a “Playbook” chip on the home row (with a count when conflicts exist, including a “Settings…” menu item), a persistent “Playbook” entry below the composer once a conversation starts (opens the panel dialog), and Settings → Playbook. Parameter settings apply to the current workspace only.
 
@@ -125,9 +126,9 @@ npx dsh-agent-team-playbook init --global --inline-core  # user-global: inlined 
 
 | Mode | Effect | Resident cost |
 |---|---|---|
-| `init` (project) | New installs default to system: writes `<project>/AGENTS.playbook.md` + `docs/` + a layout marker (no duplicate native injection) | ~15.2k chars/turn |
+| `init` (project) | New installs default to system: writes `<project>/AGENTS.playbook.md` + `docs/` + a layout marker (no duplicate native injection) | ~16.4k chars/turn |
 | `init --global` | Copies to `$DSH_HOME/agent-team-playbook/`, maintains a managed block in `$DSH_HOME/AGENTS.md` (pointer) | ~300 chars/turn |
-| `init --global --inline-core` | Same, but the block inlines the core text | ~15.2k chars/turn |
+| `init --global --inline-core` | Same, but the block inlines the core text | ~16.4k chars/turn |
 
 When a same-name file exists you are asked **item by item** (overwrite / back up with a suffix / rename your file / skip / all overwrite / abort); nothing is overwritten silently, and non-interactive contexts abort by default. "Rename" keeps your original content and only changes its name. New installs default to system (core `AGENTS.playbook.md`); existing workspaces are untouched on upgrade and keep `AGENTS.md`. When switching modes, if the target core filename is occupied the panel first asks you to choose overwrite / back up / rename.
 
